@@ -18,7 +18,7 @@ if($vehicleCpp -notmatch 'TEXT\("FrontWindshield"\)'){
     $needle='    Cabin->SetCollisionEnabled(ECollisionEnabled::NoCollision);'
     $glass=@'
     Cabin->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-    auto MakeGlass=[this,&CubeMesh](const TCHAR* Name,const FVector& Location,const FVector& Scale,const FRotator& Rotation)
+    auto MakeGlass=[this](const TCHAR* Name,const FVector& Location,const FVector& Scale,const FRotator& Rotation)
     {
         UStaticMeshComponent* Glass=CreateDefaultSubobject<UStaticMeshComponent>(FName(Name));
         Glass->SetupAttachment(Chassis);
