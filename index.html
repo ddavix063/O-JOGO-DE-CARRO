@@ -27,6 +27,24 @@ for(let i=-5;i<=5;i++){roads.push({x:i*30,y:-.12,z:0,w:14,h:.2,d:600},{x:0,y:-.1
 batch(box,asphalt,roads);batch(box,concrete,side);batch(box,white,stripes);batch(box,M(0xd0d0c7),curbs);
 for(let gx=-5;gx<=5;gx++)for(let gz=-5;gz<=5;gz++){if(Math.abs(gx)<2&&Math.abs(gz)<2)continue;let n=0;for(const [ox,oz] of [[-5,-5],[5,5],[-5,5],[5,-5]]){const w=7+((gx+gz+n)&1)*2.5,d=7.5,h=10+((Math.abs(gx*13+gz*7+n*11))%7)*3.2,x=gx*30+ox,z=gz*30+oz;build[Math.abs(gx*3+gz*7+n)%build.length].push({x,y:h/2,z,w,h,d});for(let f=1;f<h/2.8;f++)for(let c=-1;c<=1;c++){windows.push({x:x+c*w*.27,y:f*2.6,z:z+d/2+.02,w:1.25,h:1.05,d:.04},{x:x+c*w*.27,y:f*2.6,z:z-d/2-.02,w:1.25,h:1.05,d:.04})}n++}for(let s of [-1,1]){const x=gx*30+s*11,z=gz*30+11;trunks.push({x,y:1.25,z,w:.45,h:2.5,d:.45});trees.push({x,y:3.25,z,w:2.8,h:3,d:2.8});poles.push({x:x+2,y:3,z,w:.14,h:6,d:.14});lamps.push({x:x+2.6,y:5.8,z,w:1.2,h:.14,d:.14})}}
 build.forEach((a,i)=>batch(box,facades[i],a));batch(box,glass,windows);batch(box,M(0x644a36),trunks);batch(new THREE.SphereGeometry(1,10,8),M(0x315744),trees);batch(box,dark,poles);batch(box,dark,lamps);
+function citySign(label,x,y,z,color=0x43dfff){const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');g.fillStyle='rgba(5,13,22,.92)';g.fillRect(0,0,512,128);g.strokeStyle='#'+color.toString(16).padStart(6,'0');g.lineWidth=8;g.strokeRect(5,5,502,118);g.fillStyle='#f2fbff';g.font='900 58px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(label,256,65);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true}));sp.position.set(x,y,z);sp.scale.set(8,2,1);scene.add(sp)}
+// Centro comercial: oficina, concessionária e posto com silhuetas próprias.
+const garage=new THREE.Group();garage.position.set(15,0,15);scene.add(garage);
+const garageWall=new THREE.Mesh(new THREE.BoxGeometry(10,4.2,8),M(0x46535b,.82,.18));garageWall.position.y=2.1;garage.add(garageWall);
+const shutter=new THREE.Mesh(new THREE.BoxGeometry(5.4,2.8,.18),M(0x18252d,.65,.25));shutter.position.set(0,1.45,4.1);garage.add(shutter);
+const garageTrim=new THREE.Mesh(new THREE.BoxGeometry(10.4,.3,8.3),M(0x101a22,.4,.35));garageTrim.position.y=4.25;garage.add(garageTrim);
+const garageGlow=new THREE.Mesh(new THREE.BoxGeometry(5.8,.12,.2),new THREE.MeshBasicMaterial({color:0x36dfff}));garageGlow.position.set(0,3.1,4.22);garage.add(garageGlow);
+citySign('OFICINA 24H',15,5.5,19.5);
+const dealer=new THREE.Group();dealer.position.set(-15,0,15);scene.add(dealer);
+const dealerBase=new THREE.Mesh(new THREE.BoxGeometry(11,4.8,8),M(0x243847,.42,.32));dealerBase.position.y=2.4;dealer.add(dealerBase);
+const dealerGlass=new THREE.Mesh(new THREE.BoxGeometry(10.7,3.3,.12),new THREE.MeshBasicMaterial({color:0x4c9ab5,transparent:true,opacity:.38}));dealerGlass.position.set(0,2.25,4.08);dealer.add(dealerGlass);
+const dealerRoof=new THREE.Mesh(new THREE.BoxGeometry(11.5,.28,8.5),M(0x101b27,.3,.45));dealerRoof.position.y=4.9;dealer.add(dealerRoof);
+citySign('AUTO CENTER',-15,6.1,19.4,0xffc857);
+const station=new THREE.Group();station.position.set(15,0,-15);scene.add(station);
+const canopy=new THREE.Mesh(new THREE.BoxGeometry(11,.35,8),M(0x172b38,.35,.35));canopy.position.y=4.2;station.add(canopy);
+for(const x of [-4.7,4.7])for(const z of [-3.2,3.2]){const col=new THREE.Mesh(new THREE.BoxGeometry(.28,4,.28),M(0xc6d3d8,.5,.3));col.position.set(x,2,z);station.add(col)}
+for(const x of [-2.5,0,2.5]){const pump=new THREE.Mesh(new THREE.BoxGeometry(.75,1.5,.65),M(0xe2e7e8,.35,.2));pump.position.set(x,.85,0);station.add(pump);const screen=new THREE.Mesh(new THREE.BoxGeometry(.48,.3,.04),new THREE.MeshBasicMaterial({color:0x42e5ff}));screen.position.set(x,1.05,.34);station.add(screen)}
+citySign('FUEL • 24H',15,5.2,-19,0x57df9b);
 const roadlights=[];for(let i=-5;i<=5;i++)for(let j=-5;j<=5;j+=2){const l=new THREE.PointLight(0x70b9ff,0,22,2);l.position.set(i*30+9,5,j*30+9);scene.add(l);roadlights.push(l)}
 // Sculpted sports coupe: tapered body shell, separate aero parts, glass canopy and detailed wheels.
 const car=new THREE.Group();scene.add(car);const nitroGlow=new THREE.PointLight(0x24dfff,0,9,2);scene.add(nitroGlow);const paint=M(0x087fa5,.23,.78),carbon=M(0x10171c,.35,.45),rubber=M(0x090c10,.8),rim=M(0x9daab1,.2,.9),head=M(0xc9f4ff,.15,.4),red=M(0xff2539,.22,.3);
