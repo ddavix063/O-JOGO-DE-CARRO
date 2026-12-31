@@ -91,6 +91,7 @@ let delivery=null;
 const jobMarker=new THREE.Mesh(new THREE.TorusGeometry(3.2,.25,8,28),new THREE.MeshBasicMaterial({color:0xffc857}));
 jobMarker.rotation.x=Math.PI/2;jobMarker.visible=false;scene.add(jobMarker);
 $('jobBtn').onclick=()=>{
+ if(delivery)return toast('Você já tem uma entrega ativa.');
  const stops=[[-120,90],[120,-90],[150,150],[-150,-150],[0,180],[180,0]];
  const p=stops[Math.floor(Math.random()*stops.length)];
  delivery={x:p[0],z:p[1]};jobMarker.position.set(p[0],2.7,p[1]);jobMarker.visible=true;
