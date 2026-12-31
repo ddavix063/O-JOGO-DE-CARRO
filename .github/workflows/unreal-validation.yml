@@ -37,6 +37,9 @@ jobs:
       - name: Install delivery jobs module
         shell: pwsh
         run: ./UnrealProject/Upgrade-UE59-Module7.ps1
+      - name: Install day/night cycle module
+        shell: pwsh
+        run: ./UnrealProject/Upgrade-UE59-Module8.ps1
       - name: Validate project descriptor and source layout
         shell: pwsh
         run: |
@@ -57,7 +60,8 @@ jobs:
             "UndergroundTrafficVehicle.cpp","UndergroundTrafficDirector.h",
             "UndergroundTrafficDirector.cpp","UndergroundCustomizationComponent.h",
             "UndergroundCustomizationComponent.cpp","UndergroundDeliveryJob.h",
-            "UndergroundDeliveryJob.cpp"
+            "UndergroundDeliveryJob.cpp","UndergroundDayNightCycle.h",
+            "UndergroundDayNightCycle.cpp"
           )
           foreach ($file in $required) {
             $matches = Get-ChildItem ./UnrealProject/Source/UndergroundGame -Recurse -Filter $file
@@ -70,14 +74,16 @@ jobs:
           $traffic = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundGameMode.cpp -Raw
           $custom = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundCustomizationComponent.cpp -Raw
           $jobs = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundDeliveryJob.cpp -Raw
+          $time = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundDayNightCycle.cpp -Raw
           if ($vehicle -notmatch "GetDriveForce" -or $vehicle -notmatch "GetEngineRPM" -or $vehicle -notmatch "GripUpgradeMultiplier") { throw "Vehicle engine/telemetry/customization integration is incomplete" }
           if ($hud -notmatch "GetCurrentGear" -or $hud -notmatch "RPMFill") { throw "Telemetry HUD is incomplete" }
           if ($career -notmatch "SaveGameToSlot" -or $career -notmatch "PurchaseVehicle") { throw "Career save/economy integration is incomplete" }
           if ($race -notmatch "RegisterCheckpoint" -or $race -notmatch "FinishRace") { throw "Race event flow is incomplete" }
-          if ($traffic -notmatch "UndergroundTrafficDirector") { throw "Traffic director is not spawned by the game mode" }
+          if ($traffic -notmatch "UndergroundTrafficDirector" -or $traffic -notmatch "UndergroundDayNightCycle") { throw "World systems are not spawned by the game mode" }
           if ($custom -notmatch "PurchaseEngineUpgrade" -or $custom -notmatch "PurchaseTireUpgrade") { throw "Customization upgrades are incomplete" }
           if ($jobs -notmatch "CompleteDelivery" -or $jobs -notmatch "FailDelivery") { throw "Delivery job flow is incomplete" }
-          Write-Host "UE 5.9 source scaffold and modules 2-7 validation passed. This does not replace an Unreal Editor C++ build."
+          if ($time -notmatch "UpdateLighting" -or $time -notmatch "SetTimeOfDay") { throw "Day/night cycle is incomplete" }
+          Write-Host "UE 5.9 source scaffold and modules 2-8 validation passed. This does not replace an Unreal Editor C++ build."
       - name: Upload generated Unreal project
         uses: actions/upload-artifact@v4
         with:
