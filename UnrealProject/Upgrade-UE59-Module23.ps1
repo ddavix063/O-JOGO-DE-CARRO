@@ -75,7 +75,8 @@ void AUndergroundRaceTrack::BuildTrack()
         for(int32 Side : {-1,1})
         {
             const FVector Edge=Mid+Normal*(Side*(RoadWidth*0.5f+65.0f));
-            Barriers->AddInstance(FTransform(FRotator(0,Yaw,0),Edge+FVector(0,0,75),FVector(Length/100.0f+0.12f,0.28f,1.5f)));
+            if(!(I>=46 && I<=50 && Side==1))
+                Barriers->AddInstance(FTransform(FRotator(0,Yaw,0),Edge+FVector(0,0,75),FVector(Length/100.0f+0.12f,0.28f,1.5f)));
         }
         if(I%2==0)
             Markings->AddInstance(FTransform(FRotator(0,Yaw,0),Mid+FVector(0,0,12),FVector(Length/100.0f*0.42f,0.035f,0.018f)));
