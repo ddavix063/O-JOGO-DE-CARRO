@@ -49,6 +49,9 @@ jobs:
       - name: Install in-game upgrade and police controls
         shell: pwsh
         run: ./UnrealProject/Upgrade-UE59-Module11.ps1
+      - name: Install nitro boost gameplay module
+        shell: pwsh
+        run: ./UnrealProject/Upgrade-UE59-Module12.ps1
       - name: Validate project descriptor and source layout
         shell: pwsh
         run: |
@@ -101,8 +104,10 @@ jobs:
           if ($jobs -notmatch "CompleteDelivery" -or $jobs -notmatch "FailDelivery") { throw "Delivery job flow is incomplete" }
           if ($time -notmatch "UpdateLighting" -or $time -notmatch "SetTimeOfDay") { throw "Day/night cycle is incomplete" }
           if ($police -notmatch "SetPursuitTarget" -or $police -notmatch "GetWantedLevel") { throw "Police pursuit flow is incomplete" }
-          foreach ($action in @("EngineUpgrade","TireUpgrade","RaiseHeat","CyclePaint")) { if ($input -notmatch $action) { throw "Missing input mapping: $action" } }
-          Write-Host "UE 5.9 source scaffold and modules 2-11 validation passed. This does not replace an Unreal Editor C++ build."
+          if ($vehicle -notmatch "ActivateNitro" -or $vehicle -notmatch "NitroForceMultiplier" -or $vehicle -notmatch "GetNitroAmount") { throw "Nitro gameplay system is incomplete" }
+          if ($hud -notmatch "NITRO" -or $input -notmatch 'ActionName="Nitro"') { throw "Nitro HUD/input integration is incomplete" }
+          foreach ($action in @("EngineUpgrade","TireUpgrade","RaiseHeat","CyclePaint","Nitro")) { if ($input -notmatch $action) { throw "Missing input mapping: $action" } }
+          Write-Host "UE 5.9 source scaffold and modules 2-12 validation passed. This does not replace an Unreal Editor C++ build."
       - name: Upload generated Unreal project
         uses: actions/upload-artifact@v4
         with:
