@@ -38,6 +38,7 @@ try {
     throw new Error("World asset loading failed: "+JSON.stringify({status:await page.locator("#loadStatus").textContent(),pageErrors,failedRequests,consoleErrors:consoleErrors.slice(-8)}));
   }
   const ready=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState());
+  if(!ready.traffic||ready.traffic.length<4||ready.traffic.some(t=>Math.abs((t.axis===0?t.z:t.x)-t.lane)>.05))throw new Error("Traffic vehicles are not aligned to their road lanes: "+JSON.stringify(ready.traffic));
   if(ready.cityModels<20)throw new Error("Expected imported small-town assets; got "+ready.cityModels);
   if(ready.trafficModels<4)throw new Error("Expected imported traffic cars; got "+ready.trafficModels);
   if(ready.activeCarVisual!=="street")throw new Error("Player car GLB did not load: "+ready.activeCarVisual);
