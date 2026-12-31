@@ -26,7 +26,7 @@ The game starts in a generated city blockout with a physics-driven starter car. 
 - Career profile, credits, XP, reputation and save/load
 - Garage ownership and vehicle purchase/select APIs
 - Five-checkpoint race circuit with automatic rewards
-- Ambient traffic vehicles
+- Ambient traffic vehicles routed along the generated city streets and opposing lanes
 - Engine and tire upgrades and paint color controls
 - Playable pickup-to-drop-off delivery contract with career rewards and live HUD objective
 - Collision damage that reduces engine output, with paid repairs
