@@ -49,13 +49,14 @@ try {
   if(overlayDisplay!=="none")throw new Error("The Enter City button did not close the start screen");
   await page.screenshot({path:"artifacts/underground-driving-view.png",fullPage:false});
   await page.bringToFront();
+  const beforeMove=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState().carPosition);
   await page.keyboard.down("w");
   const keyHeld=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState().keys.w);
   if(!keyHeld)throw new Error("W keydown was not received by the game");
   await page.waitForTimeout(1500);
   await page.keyboard.up("w");
   const moved=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState().carPosition);
-  if(Math.abs(moved.z+42)<0.1)throw new Error("Player car did not move after pressing W: "+JSON.stringify(moved));
+  if(moved.z<=beforeMove.z+0.1)throw new Error("Player car did not move forward after pressing W: "+JSON.stringify({beforeMove,moved}));
   await page.keyboard.down("a");
   await page.waitForTimeout(650);
   await page.keyboard.up("a");
