@@ -33,7 +33,7 @@ if($cpp -notmatch "SM_AsfaltoReta"){
         for(int32 I=0;I<=BlocksPerSide+1;++I)
         {
             const float O=-Half+I*BlockSpacing;
-            for(float S=-Half+BlockSpacing*0.5f;S<Half;S+=BlockSpacing)
+            for(float S=-Half+BlockSpacing*0.25f;S<Half;S+=BlockSpacing*0.5f)
             {
                 RoadTiles->AddInstance(FTransform(FRotator::ZeroRotator,FVector(S,O,-45.0f),FVector(6.0f)));
                 RoadTiles->AddInstance(FTransform(FRotator(0.0f,90.0f,0.0f),FVector(O,S,-45.0f),FVector(6.0f)));
@@ -60,4 +60,12 @@ if($cpp -notmatch "SM_AsfaltoReta"){
     $cpp=$cpp.Replace($oldRoads,$newRoads)
     [System.IO.File]::WriteAllText($cppPath,$cpp,$utf8)
 }
+$trafficDirectorPath=Join-Path $root "Source/UndergroundGame/Private/UndergroundTrafficDirector.cpp"
+$trafficDirector=[System.IO.File]::ReadAllText($trafficDirectorPath)
+$trafficDirector=$trafficDirector.Replace(",0)",",-21)")
+[System.IO.File]::WriteAllText($trafficDirectorPath,$trafficDirector,$utf8)
+$trafficVehiclePath=Join-Path $root "Source/UndergroundGame/Private/UndergroundTrafficVehicle.cpp"
+$trafficVehicle=[System.IO.File]::ReadAllText($trafficVehiclePath)
+$trafficVehicle=$trafficVehicle.Replace("FVector(0.0f,0.0f,30.0f)","FVector(0.0f,0.0f,21.0f)")
+[System.IO.File]::WriteAllText($trafficVehiclePath,$trafficVehicle,$utf8)
 Write-Host "UNDERGROUND Module 22 installed: CC0 asphalt road tiles, sidewalk edges and intersection meshes with graybox fallback."
