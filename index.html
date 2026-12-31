@@ -40,20 +40,25 @@ const loop=[[-150,-150],[150,-150],[150,150],[-150,150],[-150,-150]];for(let i=0
 for(let x=-240;x<=240;x+=12){box(circuit,1,.03,.18,x,.055,-250,line);box(circuit,1,.03,.18,x,.055,250,line)}
 // City blocks: sidewalks, plazas, distinct buildings, rooftop details and windows.
 const city=new THREE.Group();scene.add(city);
-const townRoot=new THREE.Group();city.add(townRoot);
+const townRoot=new THREE.Group();city.add(townRoot);const roundaboutRoad=new THREE.Mesh(new THREE.RingGeometry(7,17,48),road);roundaboutRoad.rotation.x=-Math.PI/2;roundaboutRoad.position.set(0,.025,0);scene.add(roundaboutRoad);
 const townPlacements=[
- {asset:"assets/town/rally_team_garage.glb",x:-90,z:30,rot:0},
- {asset:"assets/town/car_dealership_vortan.glb",x:90,z:30,rot:Math.PI},
- {asset:"assets/town/fuel_station.glb",x:-90,z:-30,rot:0},
- {asset:"assets/town/main_church.glb",x:30,z:90,rot:Math.PI},
- {asset:"assets/town/bandstand.glb",x:-30,z:-90,rot:0},
- {asset:"assets/town/town_square_fountain.glb",x:30,z:-30,rot:0},
- {asset:"assets/town/roundabout_island.glb",x:90,z:-90,rot:0},
- {asset:"assets/town/street_shop_1.glb",x:-30,z:90,rot:Math.PI},
- {asset:"assets/town/house_with_yard_1.glb",x:90,z:-30,rot:0},
  {asset:"assets/town/used_car_lot.glb",x:-90,z:-90,rot:Math.PI},
- {asset:"assets/town/house_with_yard_1.glb",x:30,z:30,rot:Math.PI},
- {asset:"assets/town/street_shop_1.glb",x:-30,z:30,rot:0}
+ {asset:"assets/town/rally_museum.glb",x:-30,z:-90,rot:0},
+ {asset:"assets/town/car_dealership_castrel.glb",x:30,z:-90,rot:Math.PI},
+ {asset:"assets/town/car_dealership_ardena.glb",x:90,z:-90,rot:0},
+ {asset:"assets/town/fuel_station.glb",x:-90,z:-30,rot:0},
+ {asset:"assets/town/used_car_warehouse.glb",x:-30,z:-30,rot:Math.PI},
+ {asset:"assets/town/main_church.glb",x:30,z:-30,rot:0},
+ {asset:"assets/town/house_with_yard_1.glb",x:90,z:-30,rot:Math.PI},
+ {asset:"assets/town/rally_team_garage.glb",x:-90,z:30,rot:0},
+ {asset:"assets/town/street_shop_1.glb",x:-30,z:30,rot:Math.PI},
+ {asset:"assets/town/motorsport_federation_headquarters.glb",x:30,z:30,rot:0},
+ {asset:"assets/town/car_dealership_vortan.glb",x:90,z:30,rot:Math.PI},
+ {asset:"assets/town/car_dealership_nimbo.glb",x:-90,z:90,rot:0},
+ {asset:"assets/town/town_square_fountain.glb",x:-30,z:90,rot:0},
+ {asset:"assets/town/bandstand.glb",x:30,z:90,rot:Math.PI},
+ {asset:"assets/town/car_dealership_hoshiro.glb",x:90,z:90,rot:Math.PI},
+ {asset:"assets/town/roundabout_island.glb",x:0,z:0,rot:0}
 ];
 const streetLampPositions=[[-150,-150],[150,-150],[-150,150],[150,150],[-150,0],[150,0],[0,-150],[0,150]];
 const racePropPlacements=[
@@ -64,7 +69,8 @@ const racePropPlacements=[
  {asset:"assets/race/steel_guard_rail.glb",x:-35,z:-160,rot:0},
  {asset:"assets/race/steel_guard_rail.glb",x:35,z:-160,rot:0},
  {asset:"assets/race/plastic_barrier_red.glb",x:-5,z:-140,rot:0},
- {asset:"assets/race/plastic_barrier_red.glb",x:5,z:-140,rot:0}
+ {asset:"assets/race/plastic_barrier_red.glb",x:5,z:-140,rot:0},
+ {asset:"assets/town/road_gantry.glb",x:0,z:120,rot:0}
 ];
 const car=new THREE.Group();scene.add(car);const wheels=[];const shell=new THREE.Group();car.add(shell);
 const paint=new THREE.MeshPhysicalMaterial({color:0x087fa5,metalness:.68,roughness:.22,clearcoat:1,clearcoatRoughness:.08});let paintMaterials=[paint];function applyPaint(hex){paintMaterials.forEach(m=>m.color&&m.color.setHex(hex));}
