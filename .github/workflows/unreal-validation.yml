@@ -144,6 +144,7 @@ jobs:
           $vehicleHeader = Get-Content ./UnrealProject/Source/UndergroundGame/Public/UndergroundVehiclePawn.h -Raw
           if ($vehicle -notmatch "ActivateNitro" -or $vehicleHeader -notmatch "NitroForceMultiplier" -or $vehicleHeader -notmatch "GetNitroAmount") { throw "Nitro gameplay system is incomplete" }
           if ($hud -notmatch "NITRO" -or $input -notmatch 'ActionName="Nitro"') { throw "Nitro HUD/input integration is incomplete" }
+          if ($hud -match "GetOwningPawn" -or $hud -notmatch "GetOwningPlayerController") { throw "HUD player-pawn lookup is not valid" }
           foreach ($action in @("EngineUpgrade","TireUpgrade","RaiseHeat","CyclePaint","Nitro","EngineSwap")) { if ($input -notmatch $action) { throw "Missing input mapping: $action" } }
           Write-Host "UE 5.9 source scaffold and modules 2-18 validation passed. This does not replace an Unreal Editor C++ build."
       - name: Upload generated Unreal project
