@@ -109,7 +109,8 @@ private:
     FVector TrackCenter=FVector::ZeroVector;
     float Phase=0.0f;
     float SpeedScale=1.0f;
-    float LaneOffset=0.0f;\n    bool bUsesCC0Car=false;
+    float LaneOffset=0.0f;
+    bool bUsesCC0Car=false;
 };
 '@
 $files["Source/UndergroundGame/Private/UndergroundAIRival.cpp"]=@'
@@ -120,7 +121,8 @@ AUndergroundAIRival::AUndergroundAIRival()
 {
     PrimaryActorTick.bCanEverTick=true;
     static ConstructorHelpers::FObjectFinder<UStaticMesh> Cube(TEXT("/Engine/BasicShapes/Cube.Cube"));
-    static ConstructorHelpers::FObjectFinder<UStaticMesh> Cylinder(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));\n    static ConstructorHelpers::FObjectFinder<UStaticMesh> Car(TEXT("/Game/UNDERGROUND/CC0CityKit/SM_Carro.SM_Carro"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Cylinder(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Car(TEXT("/Game/UNDERGROUND/CC0CityKit/SM_Carro.SM_Carro"));
     Body=CreateDefaultSubobject<UStaticMeshComponent>(TEXT("RivalBody"));
     SetRootComponent(Body);
     if(Car.Succeeded()){Body->SetStaticMesh(Car.Object);Body->SetRelativeScale3D(FVector(4.0f));bUsesCC0Car=true;}else if(Cube.Succeeded()){Body->SetStaticMesh(Cube.Object);Body->SetRelativeScale3D(FVector(2.25f,0.92f,0.28f));}
@@ -138,6 +140,7 @@ AUndergroundAIRival::AUndergroundAIRival()
         Wheel->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         Wheels.Add(Wheel);
     }
+    if(bUsesCC0Car){Cabin->SetVisibility(false,false);for(UStaticMeshComponent* Wheel:Wheels)if(Wheel)Wheel->SetVisibility(false,false);}
 }
 void AUndergroundAIRival::ConfigureRival(float InPhase,float InSpeedScale,int32 InNumber)
 {
@@ -145,14 +148,16 @@ void AUndergroundAIRival::ConfigureRival(float InPhase,float InSpeedScale,int32 
     Phase=InPhase;
     SpeedScale=InSpeedScale;
     LaneOffset=static_cast<float>((InNumber%3)-1)*360.0f;
-    const float VehicleZ=bUsesCC0Car?1.0f:43.0f;\n    const FVector Pos=TrackCenter+FVector((5600.0f+LaneOffset)*FMath::Cos(Phase),(3400.0f+LaneOffset)*FMath::Sin(Phase),VehicleZ);
+    const float VehicleZ=bUsesCC0Car?1.0f:43.0f;
+    const FVector Pos=TrackCenter+FVector((5600.0f+LaneOffset)*FMath::Cos(Phase),(3400.0f+LaneOffset)*FMath::Sin(Phase),VehicleZ);
     SetActorLocation(Pos);
 }
 void AUndergroundAIRival::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
     Phase=FMath::Fmod(Phase+DeltaSeconds*0.55f*SpeedScale,2.0f*PI);
-    const float VehicleZ=bUsesCC0Car?1.0f:43.0f;\n    const FVector Pos=TrackCenter+FVector((5600.0f+LaneOffset)*FMath::Cos(Phase),(3400.0f+LaneOffset)*FMath::Sin(Phase),VehicleZ);
+    const float VehicleZ=bUsesCC0Car?1.0f:43.0f;
+    const FVector Pos=TrackCenter+FVector((5600.0f+LaneOffset)*FMath::Cos(Phase),(3400.0f+LaneOffset)*FMath::Sin(Phase),VehicleZ);
     const FVector Tangent(-5600.0f*FMath::Sin(Phase),3400.0f*FMath::Cos(Phase),0.0f);
     SetActorLocationAndRotation(Pos,Tangent.Rotation());
 }
@@ -166,7 +171,8 @@ foreach($entry in $files.GetEnumerator()){
 $modePath=Join-Path $root "Source/UndergroundGame/Private/UndergroundGameMode.cpp"
 $mode=[System.IO.File]::ReadAllText($modePath)
 $mode=$mode.Replace('#include "UndergroundCityGenerator.h"','#include "UndergroundRaceTrack.h"'+$nl+'#include "UndergroundAIRival.h"')
-$mode=[regex]::Replace($mode,'(?m)^\s*GetWorld\(\)->SpawnActor<AUnderground(?:CityGenerator|TrafficDirector|DayNightCycle|PoliceDirector|DeliveryMission)>.*;\r?\n','')
+$mode=[regex]::Replace($mode,'(?m)^\s*GetWorld\(\)->SpawnActor<AUnderground(?:CityGenerator|TrafficDirector|DayNightCycle|PoliceDirector|DeliveryMission)>.*;\r?
+','')
 $trackSpawn='    GetWorld()->SpawnActor<AUndergroundRaceTrack>(AUndergroundRaceTrack::StaticClass(),FVector::ZeroVector,FRotator::ZeroRotator,P);'
 if($mode -notmatch 'SpawnActor<AUndergroundRaceTrack>'){
     $needle='    P.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;'
