@@ -99,7 +99,8 @@ private:
     UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> Cabin;
     UPROPERTY(VisibleAnywhere) TArray<TObjectPtr<UStaticMeshComponent>> Wheels;
     float Phase=0.0f;
-    float SpeedScale=1.0f;\n    float LaneOffset=0.0f;
+    float SpeedScale=1.0f;
+    float LaneOffset=0.0f;
 };
 '@
 $files["Source/UndergroundGame/Private/UndergroundAIRival.cpp"]=@'
