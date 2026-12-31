@@ -90,7 +90,7 @@ endlocal
 $cityHPath=Join-Path $root "Source/UndergroundGame/Public/UndergroundCityGenerator.h"
 $cityH=[System.IO.File]::ReadAllText($cityHPath)
 if($cityH -notmatch "ResidentialSimple"){
-    $extra=[Environment]::NewLine+'    UPROPERTY(VisibleAnywhere) TObjectPtr<UInstancedStaticMeshComponent> ResidentialSimple;'+[Environment]::NewLine+'    UPROPERTY(VisibleAnywhere) TObjectPtr<UInstancedStaticMeshComponent> ResidentialMedium;'+[Environment]::NewLine+'    UPROPERTY(VisibleAnywhere) TObjectPtr<UInstancedStaticMeshComponent> Commercial;'+[Environment]::NewLine+'    UPROPERTY(VisibleAnywhere) TObjectPtr<UInstancedStaticMeshComponent> GasStation;'+[Environment]::NewLine+'    UPROPERTY(VisibleAnywhere) TObjectPtr<UInstancedStaticMeshComponent> Workshop;'+[Environment]::NewLine+'    UPROPERTY(VisibleAnywhere) TObjectPtr<UInstancedStaticMeshComponent> Vegetation;'+[Environment]::NewLine+'    UPROPERTY() bool bHasCC0CityAssets=false;'
+    $extra=[Environment]::NewLine+'    UPROPERTY(VisibleAnywhere) TObjectPtr<UInstancedStaticMeshComponent> ResidentialSimple;'+[Environment]::NewLine+'    UPROPERTY(VisibleAnywhere) TObjectPtr<UInstancedStaticMeshComponent> ResidentialMedium;'+[Environment]::NewLine+'    UPROPERTY(VisibleAnywhere) TObjectPtr<UInstancedStaticMeshComponent> Commercial;'+[Environment]::NewLine+'    UPROPERTY(VisibleAnywhere) TObjectPtr<UInstancedStaticMeshComponent> GasStation;'+[Environment]::NewLine+'    UPROPERTY(VisibleAnywhere) TObjectPtr<UInstancedStaticMeshComponent> Workshop;'+[Environment]::NewLine+'    UPROPERTY(VisibleAnywhere) TObjectPtr<UInstancedStaticMeshComponent> Vegetation;'+[Environment]::NewLine+'    UPROPERTY(VisibleAnywhere) TObjectPtr<UInstancedStaticMeshComponent> AsphaltStraight;'+[Environment]::NewLine+'    UPROPERTY(VisibleAnywhere) TObjectPtr<UInstancedStaticMeshComponent> AsphaltCrossings;'+[Environment]::NewLine+'    UPROPERTY(VisibleAnywhere) TObjectPtr<UInstancedStaticMeshComponent> Sidewalks;'+[Environment]::NewLine+'    UPROPERTY() bool bHasCC0CityAssets=false;'+[Environment]::NewLine+'    UPROPERTY() bool bHasCC0RoadAssets=false;'
     $cityH=$cityH.Replace("TObjectPtr<UInstancedStaticMeshComponent> Buildings;","TObjectPtr<UInstancedStaticMeshComponent> Buildings;"+$extra)
     [System.IO.File]::WriteAllText($cityHPath,$cityH,$utf8)
 }
@@ -98,10 +98,13 @@ $cityCppPath=Join-Path $root "Source/UndergroundGame/Private/UndergroundCityGene
 $cityCpp=[System.IO.File]::ReadAllText($cityCppPath)
 if($cityCpp -notmatch "SM_CasaSimples"){
     $needle='    Buildings = CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("Buildings"));'+[Environment]::NewLine+'    Buildings->SetupAttachment(Ground);'
-    $replacement=$needle+[Environment]::NewLine+'    ResidentialSimple=CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("ResidentialSimple")); ResidentialSimple->SetupAttachment(Ground);'+[Environment]::NewLine+'    ResidentialMedium=CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("ResidentialMedium")); ResidentialMedium->SetupAttachment(Ground);'+[Environment]::NewLine+'    Commercial=CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("Commercial")); Commercial->SetupAttachment(Ground);'+[Environment]::NewLine+'    GasStation=CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("GasStation")); GasStation->SetupAttachment(Ground);'+[Environment]::NewLine+'    Workshop=CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("Workshop")); Workshop->SetupAttachment(Ground);'+[Environment]::NewLine+'    Vegetation=CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("Vegetation")); Vegetation->SetupAttachment(Ground);'
+    $replacement=$needle+[Environment]::NewLine+'    ResidentialSimple=CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("ResidentialSimple")); ResidentialSimple->SetupAttachment(Ground);'+[Environment]::NewLine+'    ResidentialMedium=CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("ResidentialMedium")); ResidentialMedium->SetupAttachment(Ground);'+[Environment]::NewLine+'    Commercial=CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("Commercial")); Commercial->SetupAttachment(Ground);'+[Environment]::NewLine+'    GasStation=CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("GasStation")); GasStation->SetupAttachment(Ground);'+[Environment]::NewLine+'    Workshop=CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("Workshop")); Workshop->SetupAttachment(Ground);'+[Environment]::NewLine+'    Vegetation=CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("Vegetation")); Vegetation->SetupAttachment(Ground);
+    AsphaltStraight=CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("AsphaltStraight")); AsphaltStraight->SetupAttachment(Ground);
+    AsphaltCrossings=CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("AsphaltCrossings")); AsphaltCrossings->SetupAttachment(Ground);
+    Sidewalks=CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("Sidewalks")); Sidewalks->SetupAttachment(Ground);'
     $cityCpp=$cityCpp.Replace($needle,$replacement)
     $needle='    if (Cube.Succeeded()) { Ground->SetStaticMesh(Cube.Object); Roads->SetStaticMesh(Cube.Object); Buildings->SetStaticMesh(Cube.Object); }'
-    $replacement=$needle+[Environment]::NewLine+'    static ConstructorHelpers::FObjectFinder<UStaticMesh> HouseSimple(TEXT("/Game/UNDERGROUND/CC0CityKit/SM_CasaSimples.SM_CasaSimples"));'+[Environment]::NewLine+'    static ConstructorHelpers::FObjectFinder<UStaticMesh> HouseMedium(TEXT("/Game/UNDERGROUND/CC0CityKit/SM_CasaMedia.SM_CasaMedia"));'+[Environment]::NewLine+'    static ConstructorHelpers::FObjectFinder<UStaticMesh> Shop(TEXT("/Game/UNDERGROUND/CC0CityKit/SM_LojaEsquina.SM_LojaEsquina"));'+[Environment]::NewLine+'    static ConstructorHelpers::FObjectFinder<UStaticMesh> Fuel(TEXT("/Game/UNDERGROUND/CC0CityKit/SM_PostoCombustivel.SM_PostoCombustivel"));'+[Environment]::NewLine+'    static ConstructorHelpers::FObjectFinder<UStaticMesh> Repair(TEXT("/Game/UNDERGROUND/CC0CityKit/SM_Oficina.SM_Oficina"));'+[Environment]::NewLine+'    static ConstructorHelpers::FObjectFinder<UStaticMesh> Trees(TEXT("/Game/UNDERGROUND/CC0CityKit/SM_ArvoresMata.SM_ArvoresMata"));'+[Environment]::NewLine+'    if(HouseSimple.Succeeded()) ResidentialSimple->SetStaticMesh(HouseSimple.Object);'+[Environment]::NewLine+'    if(HouseMedium.Succeeded()) ResidentialMedium->SetStaticMesh(HouseMedium.Object);'+[Environment]::NewLine+'    if(Shop.Succeeded()) Commercial->SetStaticMesh(Shop.Object);'+[Environment]::NewLine+'    if(Fuel.Succeeded()) GasStation->SetStaticMesh(Fuel.Object);'+[Environment]::NewLine+'    if(Repair.Succeeded()) Workshop->SetStaticMesh(Repair.Object);'+[Environment]::NewLine+'    if(Trees.Succeeded()) Vegetation->SetStaticMesh(Trees.Object);'+[Environment]::NewLine+'    bHasCC0CityAssets=HouseSimple.Succeeded() && HouseMedium.Succeeded() && Shop.Succeeded() && Fuel.Succeeded() && Repair.Succeeded();'+[Environment]::NewLine+'    for(UInstancedStaticMeshComponent* Component : {ResidentialSimple.Get(),ResidentialMedium.Get(),Commercial.Get(),GasStation.Get(),Workshop.Get(),Vegetation.Get()}) if(Component) Component->SetCollisionProfileName(TEXT("BlockAll"));'
+    $replacement=$needle+[Environment]::NewLine+'    static ConstructorHelpers::FObjectFinder<UStaticMesh> HouseSimple(TEXT("/Game/UNDERGROUND/CC0CityKit/SM_CasaSimples.SM_CasaSimples"));'+[Environment]::NewLine+'    static ConstructorHelpers::FObjectFinder<UStaticMesh> HouseMedium(TEXT("/Game/UNDERGROUND/CC0CityKit/SM_CasaMedia.SM_CasaMedia"));'+[Environment]::NewLine+'    static ConstructorHelpers::FObjectFinder<UStaticMesh> Shop(TEXT("/Game/UNDERGROUND/CC0CityKit/SM_LojaEsquina.SM_LojaEsquina"));'+[Environment]::NewLine+'    static ConstructorHelpers::FObjectFinder<UStaticMesh> Fuel(TEXT("/Game/UNDERGROUND/CC0CityKit/SM_PostoCombustivel.SM_PostoCombustivel"));'+[Environment]::NewLine+'    static ConstructorHelpers::FObjectFinder<UStaticMesh> Repair(TEXT("/Game/UNDERGROUND/CC0CityKit/SM_Oficina.SM_Oficina"));'+[Environment]::NewLine+'    static ConstructorHelpers::FObjectFinder<UStaticMesh> Trees(TEXT("/Game/UNDERGROUND/CC0CityKit/SM_ArvoresMata.SM_ArvoresMata"));'+[Environment]::NewLine+'    static ConstructorHelpers::FObjectFinder<UStaticMesh> Asphalt(TEXT("/Game/UNDERGROUND/CC0CityKit/SM_AsfaltoReta.SM_AsfaltoReta"));'+[Environment]::NewLine+'    static ConstructorHelpers::FObjectFinder<UStaticMesh> Crossings(TEXT("/Game/UNDERGROUND/CC0CityKit/SM_AsfaltoCruzamento.SM_AsfaltoCruzamento"));'+[Environment]::NewLine+'    static ConstructorHelpers::FObjectFinder<UStaticMesh> Sidewalk(TEXT("/Game/UNDERGROUND/CC0CityKit/SM_Calcada.SM_Calcada"));'+[Environment]::NewLine+'    if(HouseSimple.Succeeded()) ResidentialSimple->SetStaticMesh(HouseSimple.Object);'+[Environment]::NewLine+'    if(HouseMedium.Succeeded()) ResidentialMedium->SetStaticMesh(HouseMedium.Object);'+[Environment]::NewLine+'    if(Shop.Succeeded()) Commercial->SetStaticMesh(Shop.Object);'+[Environment]::NewLine+'    if(Fuel.Succeeded()) GasStation->SetStaticMesh(Fuel.Object);'+[Environment]::NewLine+'    if(Repair.Succeeded()) Workshop->SetStaticMesh(Repair.Object);'+[Environment]::NewLine+'    if(Trees.Succeeded()) Vegetation->SetStaticMesh(Trees.Object);'+[Environment]::NewLine+'    if(Asphalt.Succeeded()) AsphaltStraight->SetStaticMesh(Asphalt.Object);'+[Environment]::NewLine+'    if(Crossings.Succeeded()) AsphaltCrossings->SetStaticMesh(Crossings.Object);'+[Environment]::NewLine+'    if(Sidewalk.Succeeded()) Sidewalks->SetStaticMesh(Sidewalk.Object);'+[Environment]::NewLine+'    bHasCC0RoadAssets=Asphalt.Succeeded() && Crossings.Succeeded() && Sidewalk.Succeeded();'+[Environment]::NewLine+'    bHasCC0CityAssets=HouseSimple.Succeeded() && HouseMedium.Succeeded() && Shop.Succeeded() && Fuel.Succeeded() && Repair.Succeeded();'+[Environment]::NewLine+'    for(UInstancedStaticMeshComponent* Component : {ResidentialSimple.Get(),ResidentialMedium.Get(),Commercial.Get(),GasStation.Get(),Workshop.Get(),Vegetation.Get(),AsphaltStraight.Get(),AsphaltCrossings.Get(),Sidewalks.Get()}) if(Component) Component->SetCollisionProfileName(TEXT("BlockAll"));'
     $cityCpp=$cityCpp.Replace($needle,$replacement)
     $cityCpp=$cityCpp.Replace('    FRandomStream R(20261231);','    if(!bHasCC0CityAssets) {'+[Environment]::NewLine+'    FRandomStream R(20261231);')
     $insert=@'
@@ -138,6 +141,49 @@ if($cityCpp -notmatch "SM_CasaSimples"){
     $cityCpp=$cityCpp.Replace('for(int32 X=0;X<BlocksPerSide;++X) for(int32 Y=0;Y<BlocksPerSide;++Y)','for(int32 X=0;X<=BlocksPerSide;++X) for(int32 Y=0;Y<=BlocksPerSide;++Y)')
     $cityCpp=$cityCpp.Replace('(X-(BlocksPerSide-1)*0.5f)*BlockSpacing+BlockSpacing*0.5f','(X-BlocksPerSide*0.5f)*BlockSpacing')
     $cityCpp=$cityCpp.Replace('(Y-(BlocksPerSide-1)*0.5f)*BlockSpacing+BlockSpacing*0.5f','(Y-BlocksPerSide*0.5f)*BlockSpacing')
+    $oldRoad=@'
+    for (int32 I = 0; I <= BlocksPerSide + 1; ++I)
+    {
+        const float O = -Half + I * BlockSpacing;
+        Roads->AddInstance(FTransform(FRotator::ZeroRotator, FVector(0,O,-5), FVector(Half/50.0f,6.5f,0.05f)));
+        Roads->AddInstance(FTransform(FRotator::ZeroRotator, FVector(O,0,-5), FVector(6.5f,Half/50.0f,0.05f)));
+    }
+'@
+    $newRoad=@'
+    if(!bHasCC0RoadAssets)
+    {
+        for (int32 I = 0; I <= BlocksPerSide + 1; ++I)
+        {
+            const float O = -Half + I * BlockSpacing;
+            Roads->AddInstance(FTransform(FRotator::ZeroRotator, FVector(0,O,-5), FVector(Half/50.0f,6.5f,0.05f)));
+            Roads->AddInstance(FTransform(FRotator::ZeroRotator, FVector(O,0,-5), FVector(6.5f,Half/50.0f,0.05f)));
+        }
+    }
+    else
+    {
+        for(int32 I=0;I<6;++I)
+        {
+            const float Street=-6000.0f+I*2400.0f;
+            for(int32 Segment=0;Segment<5;++Segment)
+            {
+                const float Mid=-4800.0f+Segment*2400.0f;
+                AsphaltStraight->AddInstance(FTransform(FRotator::ZeroRotator,FVector(Mid,Street,0.0f),FVector(12.0f,6.5f,0.1f)));
+                AsphaltStraight->AddInstance(FTransform(FRotator(0.0f,90.0f,0.0f),FVector(Street,Mid,0.0f),FVector(12.0f,6.5f,0.1f)));
+                Sidewalks->AddInstance(FTransform(FRotator::ZeroRotator,FVector(Mid,Street+850.0f,0.0f),FVector(12.0f,2.0f,0.1f)));
+                Sidewalks->AddInstance(FTransform(FRotator::ZeroRotator,FVector(Mid,Street-850.0f,0.0f),FVector(12.0f,2.0f,0.1f)));
+                Sidewalks->AddInstance(FTransform(FRotator(0.0f,90.0f,0.0f),FVector(Street+850.0f,Mid,0.0f),FVector(12.0f,2.0f,0.1f)));
+                Sidewalks->AddInstance(FTransform(FRotator(0.0f,90.0f,0.0f),FVector(Street-850.0f,Mid,0.0f),FVector(12.0f,2.0f,0.1f)));
+            }
+            for(int32 J=0;J<6;++J)
+            {
+                const float CrossStreet=-6000.0f+J*2400.0f;
+                AsphaltCrossings->AddInstance(FTransform(FRotator::ZeroRotator,FVector(Street,CrossStreet,0.0f),FVector(6.5f,6.5f,0.1f)));
+            }
+        }
+    }
+'@
+    $cityCpp=$cityCpp.Replace($oldRoad,$newRoad)
+    $cityCpp=$cityCpp.Replace('FVector(0,0,-70)','FVector(0,0,-45)')
     [System.IO.File]::WriteAllText($cityCppPath,$cityCpp,$utf8)
 }
 $trafficCppPath=Join-Path $root "Source/UndergroundGame/Private/UndergroundTrafficVehicle.cpp"
