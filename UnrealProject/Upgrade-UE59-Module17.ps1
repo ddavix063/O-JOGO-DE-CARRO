@@ -186,6 +186,39 @@ if($cityCpp -notmatch "SM_CasaSimples"){
     $cityCpp=$cityCpp.Replace('FVector(0,0,-70)','FVector(0,0,-45)')
     [System.IO.File]::WriteAllText($cityCppPath,$cityCpp,$utf8)
 }
+$vehicleHeaderPath=Join-Path $root "Source/UndergroundGame/Public/UndergroundVehiclePawn.h"
+$vehicleHeader=[System.IO.File]::ReadAllText($vehicleHeaderPath)
+if($vehicleHeader -notmatch "BodyShell"){
+    $vehicleHeader=$vehicleHeader.Replace("UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> Cabin;","UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> Cabin;"+[Environment]::NewLine+"    UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> BodyShell;")
+    [System.IO.File]::WriteAllText($vehicleHeaderPath,$vehicleHeader,$utf8)
+}
+$vehicleCppPath=Join-Path $root "Source/UndergroundGame/Private/UndergroundVehiclePawn.cpp"
+$vehicleCpp=[System.IO.File]::ReadAllText($vehicleCppPath)
+if($vehicleCpp -notmatch "BodyShell->SetStaticMesh"){
+    $begin=$vehicleCpp.IndexOf("void AUndergroundVehiclePawn::BeginPlay()")
+    if($begin -lt 0){throw "Could not locate vehicle BeginPlay after constructor"}
+    $close=$vehicleCpp.LastIndexOf("}",$begin)
+    if($close -lt 0){throw "Could not locate vehicle constructor closing brace"}
+    $body=@'
+    BodyShell=CreateDefaultSubobject<UStaticMeshComponent>(TEXT("BodyShell"));
+    BodyShell->SetupAttachment(Chassis);
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> StarterCar(TEXT("/Game/UNDERGROUND/CC0CityKit/SM_Carro.SM_Carro"));
+    if(StarterCar.Succeeded())
+    {
+        BodyShell->SetStaticMesh(StarterCar.Object);
+        BodyShell->SetRelativeScale3D(FVector(4.0f));
+        BodyShell->SetRelativeLocation(FVector(0.0f,0.0f,-14.0f));
+        BodyShell->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        BodyShell->ComponentTags.Add(FName("Paintable"));
+        Chassis->SetVisibility(false,false);
+        Cabin->SetVisibility(false,false);
+        for(UStaticMeshComponent* Part:BodyDetails) if(Part) Part->SetVisibility(false,false);
+        for(UStaticMeshComponent* Wheel:WheelMeshes) if(Wheel) Wheel->SetVisibility(false,false);
+    }
+'@
+    $vehicleCpp=$vehicleCpp.Insert($close,$body+[Environment]::NewLine)
+    [System.IO.File]::WriteAllText($vehicleCppPath,$vehicleCpp,$utf8)
+}
 $trafficCppPath=Join-Path $root "Source/UndergroundGame/Private/UndergroundTrafficVehicle.cpp"
 $trafficCpp=[System.IO.File]::ReadAllText($trafficCppPath)
 if($trafficCpp -notmatch "SM_Carro"){
