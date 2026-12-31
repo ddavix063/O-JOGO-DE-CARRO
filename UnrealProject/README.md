@@ -19,6 +19,7 @@ The game starts in a generated city blockout with a physics-driven starter car. 
 - H — repair collision damage for $1,000
 - 3 — swap engine preset for $8,000 (I4, V6, V8, turbo I4 or rotary)
 - F — refuel at the gas station near the west side of the city (price depends on how empty the tank is)
+- E — accept another randomly generated delivery contract after completing one
 - Delivery — drive into the yellow pickup marker, then follow the delivery marker to the drop-off
 
 ## Included systems
@@ -32,7 +33,7 @@ The game starts in a generated city blockout with a physics-driven starter car. 
 - Five-checkpoint race circuit with automatic rewards
 - Ambient traffic vehicles routed through continuous one-way loops, using the CC0 car mesh when imported
 - Engine and tire upgrades, paint color controls and five paid engine-swap profiles
-- Playable pickup-to-drop-off delivery contract with career rewards and live HUD objective
+- Repeatable randomized pickup-to-drop-off delivery contracts with career rewards and live HUD objective
 - Collision damage that reduces engine output, with paid repairs
 - More detailed car silhouette: hood, deck, bumpers, grille, side skirts, spoiler, mirrors, headlights and tail lights
 - Automatic headlight and tail-light switching at night
@@ -43,7 +44,7 @@ The game starts in a generated city blockout with a physics-driven starter car. 
 ## Generate the project
 Run from the repository root in PowerShell:
 1. `powershell -ExecutionPolicy Bypass -File .\UnrealProject\Setup-UE59.ps1`
-2. Run `Upgrade-UE59-Module2.ps1` through `Upgrade-UE59-Module19.ps1` in numeric order using the same command pattern.
+2. Run `Upgrade-UE59-Module2.ps1` through `Upgrade-UE59-Module20.ps1` in numeric order using the same command pattern.
 3. Open `UnrealProject\UNDERGROUND.uproject` in Unreal Engine 5.9 and let Unreal Build Tool compile.
 4. To package a Windows build after the Unreal C++ project compiles successfully, run `UnrealProject\Package-UNDERGROUND-Win64.bat`. It uses Unreal Automation Tool to build, cook, stage and archive a Win64 Development build into `UnrealProject\Build\Win64`.
 5. To use the included CC0 city/car models, run `UnrealProject\Import-CC0Assets.bat` after installing Unreal Engine 5.9 at its default path. Otherwise, open the project and use **Tools → Execute Python Script**, selecting `UnrealProject\Import-CC0Assets.py`. Restart the editor after import so the city generator can load the meshes.
