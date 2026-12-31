@@ -82,7 +82,7 @@ jobs:
       - name: Install modular asphalt roads and intersections
         shell: pwsh
         run: ./UnrealProject/Upgrade-UE59-Module22.ps1
-      - name: Replace city with closed circuit and AI rivals
+      - name: Add optional race circuit and AI rivals (preserve open city)
         shell: pwsh
         run: ./UnrealProject/Upgrade-UE59-Module23.ps1
       - name: Install car glass, body kits and wheel packages
@@ -123,7 +123,8 @@ jobs:
           $career = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundCareerSubsystem.cpp -Raw
           $hud = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundHUD.cpp -Raw
           $input = Get-Content ./UnrealProject/Config/DefaultInput.ini -Raw
-          if ($world -notmatch "UndergroundRaceTrack" -or $world -notmatch "UndergroundAIRival" -or $world -notmatch "UndergroundRaceCheckpoint" -or $world -match "SpawnActor<AUndergroundCityGenerator>" -or $world -match "SpawnActor<AUndergroundTrafficDirector>" -or $world -match "SpawnActor<AUndergroundPoliceDirector>") { throw "Game mode is not restricted to circuit racing" }
+          if ($world -notmatch "UndergroundCityGenerator" -or $world -notmatch "UndergroundTrafficDirector" -or $world -notmatch "UndergroundDayNightCycle" -or $world -notmatch "UndergroundPoliceDirector" -or $world -notmatch "UndergroundRaceCheckpoint" -or $world -notmatch "UndergroundDeliveryMission" -or $world -notmatch "UndergroundRaceTrack" -or $world -notmatch "UndergroundAIRival") { throw "Open city systems or optional race venue are missing from the game mode" }
+          if ($track -notmatch "Ground->AddInstance" -or $track -notmatch "Barriers" -or $track -notmatch "RadiusX" -or $rival -notmatch "TrackCenter" -or $rival -notmatch "SetActorLocationAndRotation") { throw "Optional race circuit and AI rival path are incomplete" }
           if ($track -notmatch "BuildTrack" -or $track -notmatch "Barriers" -or $track -notmatch "RoadWidth" -or $track -notmatch "PitArea" -or $track -notmatch "GarageBuilding") { throw "Track, barriers or pit garage are incomplete" }
           if ($rival -notmatch "ConfigureRival" -or $rival -notmatch "SetActorLocationAndRotation" -or $rival -notmatch "0.82f") { throw "AI rival circuit movement or pace is incomplete" }
           if ($vehicle -notmatch "GetDriveForce" -or $vehicle -notmatch "ActivateNitro" -or $vehicle -notmatch "FrontWindshield" -or $vehicle -notmatch "RearWindow" -or $vehicle -notmatch "ApplyBodyKitLevel" -or $vehicle -notmatch "ApplyWheelPackageLevel") { throw "Player car driving or visual systems are incomplete" }
