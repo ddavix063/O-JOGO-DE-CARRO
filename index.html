@@ -95,7 +95,7 @@ box(shell,.16,.62,.16,-.92,1.48,-3.08,trim);box(shell,.16,.62,.16,.92,1.48,-3.08
 for(const side of [-1,1]){const exhaust=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.28,12),rim);exhaust.rotation.x=Math.PI/2;exhaust.position.set(side*.72,.48,-3.58);shell.add(exhaust)}
 
 // Traffic vehicles give scale and movement to the streets.
-const traffic=[];for(let i=0;i<(lowPowerDevice?5:8);i++){const g=new THREE.Group(),axis=i%2,dir=i%2?1:-1,lane=(axis===0?-dir:dir)*4,longitudinal=(i-4)*22;g.position.set(axis?lane:longitudinal,0,axis?longitudinal:lane);scene.add(g);traffic.push({g,axis,dir,lane,speed:8+i%5,currentSpeed:8+i%5})}
+const traffic=[];for(let i=0;i<(lowPowerDevice?5:8);i++){const g=new THREE.Group(),axis=i%2,dir=Math.floor(i/2)%2===0?1:-1,lane=(axis===0?-dir:dir)*4,longitudinal=(i-4)*22;g.position.set(axis?lane:longitudinal,0,axis?longitudinal:lane);scene.add(g);traffic.push({g,axis,dir,lane,speed:8+i%5,currentSpeed:8+i%5})}
 let velocity=0,steer=0,heading=0,night=false,paused=true,camMode=0,cash=2500;let lastImpact=0,worldReady=false;const keys={},touch={};let last=performance.now(),started=false;
 const vec=new THREE.Vector3(),camOffset=new THREE.Vector3();
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1800)}
