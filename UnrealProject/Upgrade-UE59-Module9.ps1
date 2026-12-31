@@ -157,7 +157,7 @@ void AUndergroundPoliceDirector::UpdatePursuit()
     const int32 Desired=FMath::Clamp((Level+1)/2,1,3);
     while (PoliceUnits.Num()<Desired)
     {
-        const FVector Spawn=Player->GetActorLocation()-Player->GetActorForwardVector()*1800.0f+FVector(0,0,30);
+        const FVector Spawn=Player->GetActorLocation()-Player->GetActorForwardVector()*1800.0f+FVector(0,0,50);
         FActorSpawnParameters Params; Params.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
         AUndergroundPoliceVehicle* Unit=GetWorld()->SpawnActor<AUndergroundPoliceVehicle>(AUndergroundPoliceVehicle::StaticClass(),Spawn,Player->GetActorRotation(),Params);
         if (!Unit) break;
