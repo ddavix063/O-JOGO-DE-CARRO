@@ -67,6 +67,9 @@ jobs:
       - name: Download CC0 city and vehicle assets
         shell: pwsh
         run: ./UnrealProject/Upgrade-UE59-Module17.ps1
+      - name: Install engine swap presets
+        shell: pwsh
+        run: ./UnrealProject/Upgrade-UE59-Module18.ps1
       - name: Validate project descriptor and source layout
         shell: pwsh
         run: |
@@ -101,6 +104,8 @@ jobs:
             if ($matches.Count -ne 1) { throw "Missing or duplicate source file: $file" }
           }
           $vehicle = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundVehiclePawn.cpp -Raw
+          $engine = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundEngineComponent.cpp -Raw
+          $engineHeader = Get-Content ./UnrealProject/Source/UndergroundGame/Public/UndergroundEngineComponent.h -Raw
           $trafficScript = Get-Content ./UnrealProject/Upgrade-UE59-Module5.ps1 -Raw
           $policeScript = Get-Content ./UnrealProject/Upgrade-UE59-Module9.ps1 -Raw
           $hud = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundHUD.cpp -Raw
@@ -135,11 +140,12 @@ jobs:
           if ($cc0Assets.Count -ne 10 -or !(Test-Path ./UnrealProject/Import-CC0Assets.py) -or $city -notmatch "SM_CasaSimples" -or $city -notmatch "SM_PostoCombustivel" -or $city -notmatch "SM_Oficina" -or $city -notmatch "X<=BlocksPerSide" -or $city -notmatch "X-BlocksPerSide\*0.5f") { throw "CC0 city asset/grid integration is incomplete" }
           if ($time -notmatch "UpdateLighting" -or $time -notmatch "SetTimeOfDay" -or $time -notmatch "VehicleLights" -or $time -notmatch "bNight") { throw "Day/night cycle and automatic vehicle lighting are incomplete" }
           if ($police -notmatch "SetPursuitTarget" -or $police -notmatch "GetWantedLevel") { throw "Police pursuit flow is incomplete" }
+          if ($engine -notmatch "CycleEnginePreset" -or $engine -notmatch "V8 5.0L" -or $engineHeader -notmatch "GetPresetName" -or $vehicle -notmatch "SwapEnginePreset" -or $vehicle -notmatch "TrySpendCredits\(8000\)" -or $hud -notmatch "SWAP \[3\]" -or $input -notmatch "EngineSwap") { throw "Engine swap presets are incomplete" }
           $vehicleHeader = Get-Content ./UnrealProject/Source/UndergroundGame/Public/UndergroundVehiclePawn.h -Raw
           if ($vehicle -notmatch "ActivateNitro" -or $vehicleHeader -notmatch "NitroForceMultiplier" -or $vehicleHeader -notmatch "GetNitroAmount") { throw "Nitro gameplay system is incomplete" }
           if ($hud -notmatch "NITRO" -or $input -notmatch 'ActionName="Nitro"') { throw "Nitro HUD/input integration is incomplete" }
-          foreach ($action in @("EngineUpgrade","TireUpgrade","RaiseHeat","CyclePaint","Nitro")) { if ($input -notmatch $action) { throw "Missing input mapping: $action" } }
-          Write-Host "UE 5.9 source scaffold and modules 2-17 validation passed. This does not replace an Unreal Editor C++ build."
+          foreach ($action in @("EngineUpgrade","TireUpgrade","RaiseHeat","CyclePaint","Nitro","EngineSwap")) { if ($input -notmatch $action) { throw "Missing input mapping: $action" } }
+          Write-Host "UE 5.9 source scaffold and modules 2-18 validation passed. This does not replace an Unreal Editor C++ build."
       - name: Upload generated Unreal project
         uses: actions/upload-artifact@v4
         with:
