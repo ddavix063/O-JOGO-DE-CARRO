@@ -1,4 +1,4 @@
-name: Publish game to GitHub Pages
+name: Validate and publish UNDERGROUND mobile circuit
 on:
   push:
     branches: ["main"]
@@ -19,9 +19,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Download selected CC0 Brazilian city assets
-        run: node scripts/download-city-kit-assets.mjs
-      - name: Validate game JavaScript and bundled GLB files
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate JavaScript syntax
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -31,30 +33,20 @@ jobs:
           if len(scripts) != 1:
               raise SystemExit(f"Expected one module script, found {len(scripts)}")
           Path("/tmp/game-check.mjs").write_text(scripts[0], encoding="utf-8")
-          assets = list(Path("assets").rglob("*.glb"))
-          if len(assets) < 15:
-              raise SystemExit(f"Expected at least 15 bundled GLB models, found {len(assets)}")
-          for asset in assets:
-              if asset.read_bytes()[:4] != b"glTF":
-                  raise SystemExit(f"Invalid GLB header: {asset}")
-          references = sorted(set(re.findall(r"""[\"'](assets/[^\"']+\.glb)[\"']""", html)))
-          missing = [asset for asset in references if not Path(asset).is_file()]
-          if missing:
-              raise SystemExit("Missing referenced GLB assets:\\n" + "\\n".join(missing))
-          print(f"Validated {len(assets)} bundled GLB models and all {len(references)} referenced asset paths")
+          print("Extracted the single Three.js game module.")
           PY
           node --check /tmp/game-check.mjs
-      - name: Install browser smoke-test tools
+      - name: Install browser test tools
         run: |
           npm install --no-save playwright@1.56.1
           npx playwright install --with-deps chromium
-      - name: Run real browser gameplay smoke test
-        run: node tests/smoke.mjs
+      - name: Run mobile and desktop gameplay tests
+        run: node tests/mobile-circuit.mjs
       - name: Save browser screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: underground-browser-test
+          name: underground-mobile-circuit-test
           path: artifacts/
           if-no-files-found: ignore
       - name: Configure Pages
