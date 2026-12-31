@@ -6,7 +6,7 @@ try {
     & (Join-Path $PSScriptRoot "Setup-UE59.ps1")
     if (!$?) { throw "Base Unreal project generation failed." }
 
-    for ($module = 2; $module -le 27; $module++) {
+    for ($module = 2; $module -le 28; $module++) {
         $scriptPath = Join-Path $PSScriptRoot ("Upgrade-UE59-Module{0}.ps1" -f $module)
         if (!(Test-Path $scriptPath)) {
             throw "Missing project module script: $scriptPath"
