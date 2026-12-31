@@ -43,6 +43,8 @@ try {
   if(ready.cityModels<20)throw new Error("Expected imported small-town assets; got "+ready.cityModels);
   if(ready.cityKitModels<7)throw new Error("Expected Brazilian city-kit props to load: "+ready.cityKitModels);
   if(ready.cityKitBuildings<8)throw new Error("Expected the expanded Brazilian town buildings: "+ready.cityKitBuildings);
+  if(ready.cityOuterBuildings<10)throw new Error("The outer town district did not load its low-power building set: "+ready.cityOuterBuildings);
+  if(ready.traffic.length<7)throw new Error("Expanded city traffic population is too low: "+ready.traffic.length);
   if(ready.pedestrians<3||ready.pedestrianAnimations!==ready.pedestrians)throw new Error("Animated pedestrian population failed to load: "+JSON.stringify({count:ready.pedestrians,animations:ready.pedestrianAnimations}));
   if(ready.carCatalogue?.length!==20||ready.loadedCarModels!==20||ready.carButtons?.length!==19)throw new Error("Expanded 20-car dealership did not load completely: "+JSON.stringify({catalogue:ready.carCatalogue?.length,loaded:ready.loadedCarModels,buttons:ready.carButtons?.length}));
   if(ready.trafficModels<4)throw new Error("Expected imported traffic cars; got "+ready.trafficModels);

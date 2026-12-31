@@ -23,7 +23,27 @@ const packs = [
       "models/publicos/escola.glb",
       "models/publicos/hospital.glb",
       "models/residencial/casa_media.glb",
-      "models/transporte/rodoviaria.glb"
+      "models/transporte/rodoviaria.glb",
+      "models/comercial/loja_esquina.glb",
+      "models/comercial/restaurante.glb",
+      "models/comercial/hotel.glb",
+      "models/comercial/predio_misto.glb",
+      "models/comercial/posto_recarga.glb",
+      "models/comercial/escritorio.glb",
+      "models/comercial/galeria_salas.glb",
+      "models/comercial/shopping.glb",
+      "models/residencial/casa_alto_padrao.glb",
+      "models/residencial/casa_economica.glb",
+      "models/residencial/casa_sobrado.glb",
+      "models/residencial/predio_apartamentos.glb",
+      "models/residencial/conjunto_habitacional.glb",
+      "models/industrial/fabrica.glb",
+      "models/industrial/galpao.glb",
+      "models/industrial/torrefacao_cafe.glb",
+      "models/industrial/olaria.glb",
+      "models/publicos/posto_saude.glb",
+      "models/lazer/estadio.glb",
+      "models/lazer/campo_varzea.glb"
     ]
   },
   {
