@@ -2,6 +2,7 @@
 $ErrorActionPreference="Stop"
 $root=Join-Path (Get-Location) "UnrealProject"
 $utf8=New-Object System.Text.UTF8Encoding($false)
+$nl=[Environment]::NewLine
 
 $trafficDirectorPath=Join-Path $root "Source/UndergroundGame/Private/UndergroundTrafficDirector.cpp"
 $trafficDirector=[System.IO.File]::ReadAllText($trafficDirectorPath)
@@ -43,14 +44,14 @@ if (Car.Succeeded()) {
         UStaticMesh* SelectedMesh=Car.Object;
         float SelectedScale=5.0f;
         const int32 Variant=FMath::RandRange(0,99);
-        if(Variant>=40 && Variant<50 && ElectricCar.Succeeded()){SelectedMesh=ElectricCar.Object;SelectedScale=5.0f;VehicleSpeedMultiplier=1.05f;}
-        else if(Variant>=50 && Variant<60 && Taxi.Succeeded()){SelectedMesh=Taxi.Object;SelectedScale=5.0f;VehicleSpeedMultiplier=0.95f;}
-        else if(Variant>=60 && Variant<70 && Ambulance.Succeeded()){SelectedMesh=Ambulance.Object;SelectedScale=4.2f;VehicleSpeedMultiplier=0.90f;}
-        else if(Variant>=70 && Variant<80 && Truck.Succeeded()){SelectedMesh=Truck.Object;SelectedScale=4.0f;VehicleSpeedMultiplier=0.78f;}
-        else if(Variant>=80 && Variant<85 && Bus.Succeeded()){SelectedMesh=Bus.Object;SelectedScale=3.0f;VehicleSpeedMultiplier=0.70f;}
-        else if(Variant>=85 && Variant<90 && FireTruck.Succeeded()){SelectedMesh=FireTruck.Object;SelectedScale=4.0f;VehicleSpeedMultiplier=0.82f;}
-        else if(Variant>=90 && Variant<95 && GarbageTruck.Succeeded()){SelectedMesh=GarbageTruck.Object;SelectedScale=4.0f;VehicleSpeedMultiplier=0.72f;}
-        else if(Variant>=95 && WaterTruck.Succeeded()){SelectedMesh=WaterTruck.Object;SelectedScale=4.0f;VehicleSpeedMultiplier=0.72f;}
+        if(Variant>=60 && Variant<70 && ElectricCar.Succeeded()){SelectedMesh=ElectricCar.Object;SelectedScale=5.0f;VehicleSpeedMultiplier=1.05f;}
+        else if(Variant>=70 && Variant<80 && Taxi.Succeeded()){SelectedMesh=Taxi.Object;SelectedScale=5.0f;VehicleSpeedMultiplier=0.95f;}
+        else if(Variant>=80 && Variant<85 && Ambulance.Succeeded()){SelectedMesh=Ambulance.Object;SelectedScale=4.2f;VehicleSpeedMultiplier=0.90f;}
+        else if(Variant>=85 && Variant<90 && Truck.Succeeded()){SelectedMesh=Truck.Object;SelectedScale=4.0f;VehicleSpeedMultiplier=0.78f;}
+        else if(Variant>=90 && Variant<93 && Bus.Succeeded()){SelectedMesh=Bus.Object;SelectedScale=3.0f;VehicleSpeedMultiplier=0.70f;}
+        else if(Variant>=93 && Variant<96 && FireTruck.Succeeded()){SelectedMesh=FireTruck.Object;SelectedScale=4.0f;VehicleSpeedMultiplier=0.82f;}
+        else if(Variant>=96 && Variant<99 && GarbageTruck.Succeeded()){SelectedMesh=GarbageTruck.Object;SelectedScale=4.0f;VehicleSpeedMultiplier=0.72f;}
+        else if(Variant>=99 && WaterTruck.Succeeded()){SelectedMesh=WaterTruck.Object;SelectedScale=4.0f;VehicleSpeedMultiplier=0.72f;}
         Body->SetStaticMesh(SelectedMesh);
         Body->SetRelativeScale3D(FVector(SelectedScale));
         bUsesCC0Car=true;
@@ -59,6 +60,6 @@ if (Car.Succeeded()) {
 if(!$trafficVehicle.Contains($oldCar)){throw "Base traffic car setup block not found"}
 $trafficVehicle=$trafficVehicle.Replace($oldCar,$newCar)
 $trafficVehicle=$trafficVehicle.Replace('Body->SetRelativeLocation(FVector(0.0f,0.0f,50.0f))','Body->SetRelativeLocation(FVector::ZeroVector)')
-$trafficVehicle=$trafficVehicle.Replace('Route=Points; CruiseSpeed=FMath::Clamp(Speed,250.0f,1100.0f); TargetIndex=1;','Route=Points;'+$nl+'    const float HeightOffset=bUsesCC0Car?21.0f:63.0f;'+$nl+'    for(FVector& Point:Route) Point.Z+=HeightOffset;'+$nl+'    CruiseSpeed=FMath::Clamp(Speed*VehicleSpeedMultiplier,250.0f,1100.0f); TargetIndex=1;')
+$trafficVehicle=$trafficVehicle.Replace('Route=Points; CruiseSpeed=FMath::Clamp(Speed,250.0f,1100.0f); TargetIndex=1;','Route=Points;'+$nl+'    const float HeightOffset=bUsesCC0Car?21.0f:42.0f;'+$nl+'    for(FVector& Point:Route) Point.Z+=HeightOffset;'+$nl+'    CruiseSpeed=FMath::Clamp(Speed*VehicleSpeedMultiplier,250.0f,1100.0f); TargetIndex=1;')
 [System.IO.File]::WriteAllText($trafficVehiclePath,$trafficVehicle,$utf8)
 Write-Host "UNDERGROUND Module 22 installed: traffic follows block-level road loops and sits on the imported asphalt."
