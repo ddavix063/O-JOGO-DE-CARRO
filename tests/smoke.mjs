@@ -41,7 +41,7 @@ try {
   if(!ready.traffic||ready.traffic.length<4||ready.traffic.some(t=>Math.abs((t.axis===0?t.z:t.x)-t.lane)>.05))throw new Error("Traffic vehicles are not aligned to their road lanes: "+JSON.stringify(ready.traffic));
   if(!ready.traffic.some(t=>t.dir>0)||!ready.traffic.some(t=>t.dir<0))throw new Error("Traffic must include vehicles travelling in both directions: "+JSON.stringify(ready.traffic));
   if(ready.cityModels<20)throw new Error("Expected imported small-town assets; got "+ready.cityModels);
-  if(ready.cityKitModels<7)throw new Error("Expected Brazilian city-kit props to load: "+ready.cityKitModels);
+  if(ready.cityKitModels<14)throw new Error("Expected expanded Brazilian city vegetation and street props: "+ready.cityKitModels);
   if(ready.cityKitBuildings<8)throw new Error("Expected the expanded Brazilian town buildings: "+ready.cityKitBuildings);
   if(ready.cityOuterBuildings<10)throw new Error("The outer town district did not load its low-power building set: "+ready.cityOuterBuildings);
   if(ready.traffic.length<7)throw new Error("Expanded city traffic population is too low: "+ready.traffic.length);
@@ -80,6 +80,10 @@ try {
   await page.evaluate(()=>window.__UNDERGROUND_TEST__.teleport(-42,-60));
   const asphalt=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState().onRoad);
   if(!asphalt)throw new Error("Road surface detection failed");
+  await page.evaluate(()=>window.__UNDERGROUND_TEST__.teleport(-210,-210));
+  const circuitRoad=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState().onRoad);
+  if(!circuitRoad)throw new Error("Race circuit asphalt was not recognized as road surface");
+  await page.evaluate(()=>window.__UNDERGROUND_TEST__.teleport(-42,-60));
   await page.locator("#raceStart").click();
   if(!(await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState().raceActive)))throw new Error("Race did not start");
   const route=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getRaceRoute());
