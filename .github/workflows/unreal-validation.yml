@@ -55,6 +55,9 @@ jobs:
       - name: Install playable delivery route
         shell: pwsh
         run: ./UnrealProject/Upgrade-UE59-Module13.ps1
+      - name: Install vehicle damage and repair system
+        shell: pwsh
+        run: ./UnrealProject/Upgrade-UE59-Module14.ps1
       - name: Validate project descriptor and source layout
         shell: pwsh
         run: |
@@ -77,7 +80,8 @@ jobs:
             "UndergroundTrafficDirector.cpp","UndergroundCustomizationComponent.h",
             "UndergroundCustomizationComponent.cpp","UndergroundDeliveryJob.h",
             "UndergroundDeliveryJob.cpp","UndergroundDeliveryMission.h",
-            "UndergroundDeliveryMission.cpp","UndergroundDayNightCycle.h",
+            "UndergroundDeliveryMission.cpp","UndergroundVehicleDamageComponent.h",
+            "UndergroundVehicleDamageComponent.cpp","UndergroundDayNightCycle.h",
             "UndergroundDayNightCycle.cpp","UndergroundWantedComponent.h",
             "UndergroundWantedComponent.cpp","UndergroundPoliceVehicle.h",
             "UndergroundPoliceVehicle.cpp","UndergroundPoliceDirector.h",
@@ -96,6 +100,7 @@ jobs:
           $custom = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundCustomizationComponent.cpp -Raw
           $jobs = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundDeliveryJob.cpp -Raw
           $delivery = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundDeliveryMission.cpp -Raw
+          $damage = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundVehicleDamageComponent.cpp -Raw
           $time = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundDayNightCycle.cpp -Raw
           $police = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundPoliceDirector.cpp -Raw
           $input = Get-Content ./UnrealProject/Config/DefaultInput.ini -Raw
@@ -108,13 +113,14 @@ jobs:
           if ($custom -notmatch "PurchaseEngineUpgrade" -or $custom -notmatch "PurchaseTireUpgrade") { throw "Customization upgrades are incomplete" }
           if ($jobs -notmatch "CompleteDelivery" -or $jobs -notmatch "FailDelivery") { throw "Delivery job flow is incomplete" }
           if ($delivery -notmatch "WaitingForPickup" -or $delivery -notmatch "CarryingPackage" -or $delivery -notmatch "AddCredits" -or $delivery -notmatch "DropoffLocation" -or $hud -notmatch "DELIVERY") { throw "Playable delivery route/HUD integration is incomplete" }
+          if ($damage -notmatch "HandleImpact" -or $damage -notmatch "GetEngineOutputMultiplier" -or $damage -notmatch "TrySpendCredits" -or $hud -notmatch "VEHICLE CONDITION" -or $input -notmatch "RepairCar") { throw "Vehicle damage/repair integration is incomplete" }
           if ($time -notmatch "UpdateLighting" -or $time -notmatch "SetTimeOfDay") { throw "Day/night cycle is incomplete" }
           if ($police -notmatch "SetPursuitTarget" -or $police -notmatch "GetWantedLevel") { throw "Police pursuit flow is incomplete" }
           $vehicleHeader = Get-Content ./UnrealProject/Source/UndergroundGame/Public/UndergroundVehiclePawn.h -Raw
           if ($vehicle -notmatch "ActivateNitro" -or $vehicleHeader -notmatch "NitroForceMultiplier" -or $vehicleHeader -notmatch "GetNitroAmount") { throw "Nitro gameplay system is incomplete" }
           if ($hud -notmatch "NITRO" -or $input -notmatch 'ActionName="Nitro"') { throw "Nitro HUD/input integration is incomplete" }
           foreach ($action in @("EngineUpgrade","TireUpgrade","RaiseHeat","CyclePaint","Nitro")) { if ($input -notmatch $action) { throw "Missing input mapping: $action" } }
-          Write-Host "UE 5.9 source scaffold and modules 2-13 validation passed. This does not replace an Unreal Editor C++ build."
+          Write-Host "UE 5.9 source scaffold and modules 2-14 validation passed. This does not replace an Unreal Editor C++ build."
       - name: Upload generated Unreal project
         uses: actions/upload-artifact@v4
         with:
