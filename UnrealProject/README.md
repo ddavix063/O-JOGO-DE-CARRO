@@ -21,6 +21,8 @@ The player car uses a physics-driven chassis and chase camera. Garage progressio
 - C — cycle paint color
 - 4 — purchase next body kit
 - 5 — purchase next wheel package
+- 6 — buy/select V8 Muscle ($15,000)
+- 7 — buy/select Turbo Track ($22,000)
 - H — repair collision damage
 - Tuning and repairs — use the pit garage beside the start/finish straight
 
@@ -32,6 +34,7 @@ The player car uses a physics-driven chassis and chase camera. Garage progressio
 - Engine torque curve and six-speed automatic transmission
 - Speed, RPM, gear, nitro and career HUD
 - Engine upgrades and five engine swap profiles
+- Buy/select V8 Muscle and Turbo Track cars with distinct engine, mass and grip profiles
 - Tire grip upgrades, three body-kit levels, three wheel packages and paint customization
 - Hood, bumpers, grille, side skirts, spoiler, mirrors, headlights, tail lights and tinted windows
 - Collision damage and paid repairs
