@@ -15,7 +15,7 @@ if($vehicleCpp -notmatch 'TEXT\("BodyKit"\)'){
     $vehicleCpp=$vehicleCpp.Replace('Input->BindAction(TEXT("EngineSwap"), IE_Pressed, this, &AUndergroundVehiclePawn::SwapEnginePreset);','Input->BindAction(TEXT("EngineSwap"), IE_Pressed, this, &AUndergroundVehiclePawn::SwapEnginePreset);'+$nl+'    Input->BindAction(TEXT("BodyKit"), IE_Pressed, this, &AUndergroundVehiclePawn::BuyBodyKit);'+$nl+'    Input->BindAction(TEXT("WheelPackage"), IE_Pressed, this, &AUndergroundVehiclePawn::BuyWheelPackage);')
 }
 if($vehicleCpp -notmatch 'TEXT\("FrontWindshield"\)'){
-    $needle='    Cabin->SetCollisionEnabled(ECollisionEnabled::NoCollision);'
+    $needle='    Cabin->SetCollisionEnabled(ECollisionEnabled::NoCollision);`n    if(!bHasCC0BodyShell)`n    {'
     $glass=@'
     Cabin->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     auto MakeGlass=[this](const TCHAR* Name,const FVector& Location,const FVector& Scale,const FRotator& Rotation)
