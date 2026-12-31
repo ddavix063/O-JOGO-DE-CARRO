@@ -131,6 +131,10 @@ if($cityCpp -notmatch "SM_CasaSimples"){
 '@
     $last=$cityCpp.LastIndexOf("}")
     $cityCpp=$cityCpp.Insert($last,$insert+[Environment]::NewLine)
+    $cityCpp=$cityCpp.Replace('for (int32 X=0; X<BlocksPerSide; ++X) for (int32 Y=0; Y<BlocksPerSide; ++Y)','for (int32 X=0; X<=BlocksPerSide; ++X) for (int32 Y=0; Y<=BlocksPerSide; ++Y)')
+    $cityCpp=$cityCpp.Replace('for(int32 X=0;X<BlocksPerSide;++X) for(int32 Y=0;Y<BlocksPerSide;++Y)','for(int32 X=0;X<=BlocksPerSide;++X) for(int32 Y=0;Y<=BlocksPerSide;++Y)')
+    $cityCpp=$cityCpp.Replace('(X-(BlocksPerSide-1)*0.5f)*BlockSpacing+BlockSpacing*0.5f','(X-BlocksPerSide*0.5f)*BlockSpacing')
+    $cityCpp=$cityCpp.Replace('(Y-(BlocksPerSide-1)*0.5f)*BlockSpacing+BlockSpacing*0.5f','(Y-BlocksPerSide*0.5f)*BlockSpacing')
     [System.IO.File]::WriteAllText($cityCppPath,$cityCpp,$utf8)
 }
 $trafficCppPath=Join-Path $root "Source/UndergroundGame/Private/UndergroundTrafficVehicle.cpp"
