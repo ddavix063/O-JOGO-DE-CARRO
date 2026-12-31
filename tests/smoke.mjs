@@ -42,6 +42,8 @@ try {
   if(!ready.traffic.some(t=>t.dir>0)||!ready.traffic.some(t=>t.dir<0))throw new Error("Traffic must include vehicles travelling in both directions: "+JSON.stringify(ready.traffic));
   if(ready.cityModels<20)throw new Error("Expected imported small-town assets; got "+ready.cityModels);
   if(ready.cityKitModels<7)throw new Error("Expected Brazilian city-kit props to load: "+ready.cityKitModels);
+  if(ready.cityKitBuildings<8)throw new Error("Expected the expanded Brazilian town buildings: "+ready.cityKitBuildings);
+  if(ready.pedestrians<3||ready.pedestrianAnimations!==ready.pedestrians)throw new Error("Animated pedestrian population failed to load: "+JSON.stringify({count:ready.pedestrians,animations:ready.pedestrianAnimations}));
   if(ready.trafficModels<4)throw new Error("Expected imported traffic cars; got "+ready.trafficModels);
   if(ready.activeCarVisual!=="street")throw new Error("Player car GLB did not load: "+ready.activeCarVisual);
   if(!ready.engineKeys.includes("v6")||!ready.engineKeys.includes("v8")||ready.engineButtons.length!==3)throw new Error("Engine swap catalogue/buttons mismatch: "+JSON.stringify({keys:ready.engineKeys,buttons:ready.engineButtons}));
@@ -50,6 +52,10 @@ try {
   await page.locator("#play").click();
   const overlayDisplay=await page.locator("#start").evaluate(e=>getComputedStyle(e).display);
   if(overlayDisplay!=="none")throw new Error("The Enter City button did not close the start screen");
+  const pedestrianStart=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState().pedestrianPositions);
+  await page.waitForTimeout(1400);
+  const pedestrianEnd=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState().pedestrianPositions);
+  if(!pedestrianStart.some((p,i)=>Math.hypot(p.x-pedestrianEnd[i].x,p.z-pedestrianEnd[i].z)>.35))throw new Error("Pedestrians did not walk along their sidewalk routes: "+JSON.stringify({pedestrianStart,pedestrianEnd}));
   await page.screenshot({path:"artifacts/underground-driving-view.png",fullPage:false});
   await page.bringToFront();
   const beforeMove=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState().carPosition);

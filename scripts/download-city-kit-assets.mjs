@@ -3,24 +3,55 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const destination = path.join(root, "assets", "city-kit");
-const source = "https://raw.githubusercontent.com/kayquer/kit-cidade-lowpoly/main/models";
-const files = [
-  "mobiliario/semaforo.glb",
-  "mobiliario/ponto_onibus.glb",
-  "mobiliario/banco_praca.glb",
-  "mobiliario/lixeira.glb",
-  "vegetacao/ipe_amarelo.glb",
-  "vegetacao/buriti.glb"
+const packs = [
+  {
+    repository: "kayquer/kit-cidade-lowpoly",
+    destination: "city-kit",
+    maxBytes: 150 * 1024,
+    files: [
+      "mobiliario/semaforo.glb",
+      "mobiliario/ponto_onibus.glb",
+      "mobiliario/banco_praca.glb",
+      "mobiliario/lixeira.glb",
+      "vegetacao/ipe_amarelo.glb",
+      "vegetacao/buriti.glb",
+      "models/comercial/feira_livre.glb",
+      "models/comercial/mercado.glb",
+      "models/industrial/oficina.glb",
+      "models/lazer/clube.glb",
+      "models/parques/parque.glb",
+      "models/publicos/escola.glb",
+      "models/publicos/hospital.glb",
+      "models/residencial/casa_media.glb",
+      "models/transporte/rodoviaria.glb"
+    ]
+  },
+  {
+    repository: "kayquer/low-poly-characters-rigged-animated",
+    destination: "pedestrians",
+    maxBytes: 500 * 1024,
+    files: [
+      "models/crowd_spectator_man_blue_tshirt.glb",
+      "models/crowd_spectator_woman_pink_tshirt.glb",
+      "models/crowd_spectator_old_man_straw_hat.glb",
+      "models/crowd_spectator_woman_green_polo.glb",
+      "models/crowd_mechanic_man_navy_overalls.glb",
+      "models/crowd_marshal_man_orange_vest.glb"
+    ]
+  }
 ];
-await mkdir(destination, { recursive: true });
-for (const relative of files) {
-  const response = await fetch(`${source}/${relative}`);
-  if (!response.ok) throw new Error(`Could not download ${relative}: HTTP ${response.status}`);
-  const data = Buffer.from(await response.arrayBuffer());
-  if (data.subarray(0, 4).toString("ascii") !== "glTF") throw new Error(`Invalid GLB: ${relative}`);
-  if (data.length > 150 * 1024) throw new Error(`Unexpectedly large city asset: ${relative} (${data.length} bytes)`);
-  const filename = path.basename(relative);
-  await writeFile(path.join(destination, filename), data);
-  console.log(`Downloaded CC0 city asset: ${filename} (${data.length} bytes)`);
+for (const pack of packs) {
+  const destination = path.join(root, "assets", pack.destination);
+  await mkdir(destination, { recursive: true });
+  for (const relative of pack.files) {
+    const url = `https://raw.githubusercontent.com/${pack.repository}/main/${relative}`;
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`Could not download ${relative}: HTTP ${response.status}`);
+    const data = Buffer.from(await response.arrayBuffer());
+    if (data.subarray(0, 4).toString("ascii") !== "glTF") throw new Error(`Invalid GLB: ${relative}`);
+    if (data.length > pack.maxBytes) throw new Error(`Unexpectedly large asset: ${relative} (${data.length} bytes)`);
+    const filename = path.basename(relative);
+    await writeFile(path.join(destination, filename), data);
+    console.log(`Downloaded CC0 ${pack.destination} asset: ${filename} (${data.length} bytes)`);
+  }
 }
