@@ -2,6 +2,8 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+using UnityEngine.EventSystems;
 using Underground.Vehicle;
 using Underground.World;
 
@@ -46,6 +48,7 @@ namespace Underground.EditorTools
             CreateStartLine(world.transform, paint);
             GameObject car = CreateCar(world.transform, bodyPaint, rubber);
             CreateCamera(car.transform);
+            CreateMobileControls(car.GetComponent<VehicleInputRouter>());
 
             var sun = GameObject.Find("Directional Light");
             if (sun != null)
@@ -186,6 +189,67 @@ namespace Underground.EditorTools
             line.transform.position = new Vector3(0f, 0.265f, -48f);
             line.transform.localScale = new Vector3(12.8f, 0.018f, 0.55f);
             line.GetComponent<Renderer>().sharedMaterial = material;
+        }
+
+
+        private static void CreateMobileControls(VehicleInputRouter input)
+        {
+            var canvasObject = new GameObject("Mobile Driving Controls",
+                typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            Canvas canvas = canvasObject.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = 0.5f;
+
+            if (Object.FindObjectOfType<EventSystem>() == null)
+                new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
+
+            CreateControlButton(canvas.transform, input, "LEFT", VehicleTouchButton.Control.SteerLeft,
+                Vector2.zero, Vector2.zero, new Vector2(170f, 170f), new Vector2(115f, 110f));
+            CreateControlButton(canvas.transform, input, "RIGHT", VehicleTouchButton.Control.SteerRight,
+                Vector2.zero, Vector2.zero, new Vector2(365f, 170f), new Vector2(115f, 110f));
+            CreateControlButton(canvas.transform, input, "GAS", VehicleTouchButton.Control.Accelerate,
+                Vector2.one, Vector2.one, new Vector2(-155f, 175f), new Vector2(145f, 145f));
+            CreateControlButton(canvas.transform, input, "BRAKE", VehicleTouchButton.Control.Brake,
+                Vector2.one, Vector2.one, new Vector2(-330f, 125f), new Vector2(120f, 110f));
+            CreateControlButton(canvas.transform, input, "REV", VehicleTouchButton.Control.Reverse,
+                Vector2.one, Vector2.one, new Vector2(-475f, 110f), new Vector2(105f, 95f));
+            CreateControlButton(canvas.transform, input, "HANDBRAKE", VehicleTouchButton.Control.Handbrake,
+                Vector2.one, Vector2.one, new Vector2(-160f, 335f), new Vector2(145f, 70f));
+        }
+
+        private static void CreateControlButton(Transform parent, VehicleInputRouter input, string label,
+            VehicleTouchButton.Control control, Vector2 anchorMin, Vector2 anchorMax,
+            Vector2 anchoredPosition, Vector2 size)
+        {
+            var button = new GameObject("Touch " + label, typeof(RectTransform), typeof(Image), typeof(VehicleTouchButton));
+            button.transform.SetParent(parent, false);
+            RectTransform rect = button.GetComponent<RectTransform>();
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = anchoredPosition;
+            rect.sizeDelta = size;
+            button.GetComponent<Image>().color = new Color(0.035f, 0.055f, 0.08f, 0.72f);
+            button.GetComponent<VehicleTouchButton>().Configure(input, control);
+
+            var labelObject = new GameObject("Label", typeof(RectTransform), typeof(Text));
+            labelObject.transform.SetParent(button.transform, false);
+            RectTransform labelRect = labelObject.GetComponent<RectTransform>();
+            labelRect.anchorMin = Vector2.zero;
+            labelRect.anchorMax = Vector2.one;
+            labelRect.offsetMin = Vector2.zero;
+            labelRect.offsetMax = Vector2.zero;
+            Text text = labelObject.GetComponent<Text>();
+            text.text = label;
+            text.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+            text.fontSize = 27;
+            text.fontStyle = FontStyle.Bold;
+            text.alignment = TextAnchor.MiddleCenter;
+            text.color = Color.white;
+            text.raycastTarget = false;
         }
 
         private static Material MakeMaterial(string name, Color color, float metallic, float smoothness)
