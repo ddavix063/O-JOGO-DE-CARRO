@@ -37,14 +37,13 @@ landmark(-65,-65,'GARAGEM 24H',0x14a7c8);landmark(65,65,'AUTO CENTER',0xd18a31);
 // Street lights and trees around sidewalks.
 const lampMat=new THREE.MeshStandardMaterial({color:0x202a30,metalness:.65,roughness:.4}),lampGlow=new THREE.MeshBasicMaterial({color:0xffe8ad});
 for(let a=-360;a<=360;a+=60)for(let side of [-1,1]){for(let z of [-360,360]){const x=a+side*12;box(city,.35,7,.35,x,3.5,z,lampMat);box(city,2,.18,.4,x+side*.8,6.9,z,lampGlow)}for(let x of [-360,360]){const z=a+side*12;box(city,.35,7,.35,x,3.5,z,lampMat);box(city,.4,.18,2,x,6.9,z+side*.8,lampGlow)}}
-const car=new THREE.Group();scene.add(car);const shell=new THREE.Group();car.add(shell);
+const car=new THREE.Group();scene.add(car);const wheels=[];const shell=new THREE.Group();car.add(shell);
 const paint=new THREE.MeshPhysicalMaterial({color:0x087fa5,metalness:.68,roughness:.22,clearcoat:1,clearcoatRoughness:.08});
 box(shell,3.5,.72,7,0,1,0,paint);box(shell,2.8,.9,3.6,0,1.75,-.35,paint);const cabin=box(shell,2.65,.85,3.25,0,1.8,-.4,glass);
 box(shell,2.85,.12,1.2,0,1.25,2.5,paint);box(shell,3.3,.15,.45,0,.72,3.45,mat(0x111820));box(shell,3.3,.16,.45,0,.72,-3.45,mat(0x111820));
 for(let side of [-1,1]){box(shell,.1,.65,2.3,side*1.76,1.55,-.2,mat(0x10202a));for(let z of [-2.25,2.25]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.66,.66,.38,24),rubber);wheel.rotation.z=Math.PI/2;wheel.position.set(side*1.78,.68,z);wheel.castShadow=true;car.add(wheel);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.4,20),rim);hub.rotation.z=Math.PI/2;hub.position.copy(wheel.position);car.add(hub);wheel.userData.spin=true;wheel.userData.side=side;wheel.userData.z=z;wheels.push(wheel)}}
 for(let x of [-1.15,1.15]){const head=new THREE.Mesh(new THREE.BoxGeometry(.72,.18,.08),new THREE.MeshBasicMaterial({color:0xd9f4ff}));head.position.set(x,1.15,3.52);shell.add(head);const tail=new THREE.Mesh(new THREE.BoxGeometry(.72,.18,.08),new THREE.MeshBasicMaterial({color:0xff2538}));tail.position.set(x,1.15,-3.52);shell.add(tail)}
 const headLights=[];for(let x of [-1.1,1.1]){const l=new THREE.SpotLight(0xd6efff,0,65,.38,.5,1.2);l.position.set(x,1.4,3.2);l.target.position.set(x,0,30);car.add(l,l.target);headLights.push(l)}
-const wheels=[]; // wheel references are added below during construction
 // Traffic vehicles give scale and movement to the streets.
 const traffic=[];for(let i=0;i<14;i++){const g=new THREE.Group(),c=new THREE.MeshStandardMaterial({color:[0xc6cbd0,0x9b332b,0x273f59,0xd2ad49,0x33383d][i%5],metalness:.45,roughness:.3});box(g,2.7,.8,5,0,.85,0,c);box(g,2.2,.7,2.5,0,1.5,-.25,glass);const axis=i%2;g.position.set(axis?((i%3)-1)*120:(i-7)*32,0,axis?(i-7)*32:((i%3)-1)*120);scene.add(g);traffic.push({g,axis,dir:i%2?1:-1,speed:8+i%7})}
 // Decorative roadside tree groups outside the dense center.
