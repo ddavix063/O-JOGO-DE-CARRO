@@ -41,11 +41,11 @@ namespace Underground.World
                 int next = (i + 1) % count;
                 int ti = i * 6;
                 triangles[ti] = i * 2;
-                triangles[ti + 1] = next * 2 + 1;
-                triangles[ti + 2] = i * 2 + 1;
+                triangles[ti + 1] = i * 2 + 1;
+                triangles[ti + 2] = next * 2 + 1;
                 triangles[ti + 3] = i * 2;
-                triangles[ti + 4] = next * 2;
-                triangles[ti + 5] = next * 2 + 1;
+                triangles[ti + 4] = next * 2 + 1;
+                triangles[ti + 5] = next * 2;
             }
 
             var mesh = new Mesh { name = "UNDERGROUND_AsphaltCircuit" };
