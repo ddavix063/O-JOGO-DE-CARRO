@@ -5,7 +5,7 @@ The following models are bundled with UNDERGROUND and remain under their origina
 - City/town models: Kayque Rotondo, Retro Town Buildings Low Poly 3D — https://github.com/kayquer/retro-town-buildings-low-poly-3d
 - Vehicle models: Kayque Rotondo, Rally Cars Low Poly 3D Models — https://github.com/kayquer/rally-cars-low-poly-3d-models
 - Race props: Kayque Rotondo, Race Track & Street Props Low Poly 3D — https://github.com/kayquer/race-track-street-props-low-poly-3d
-- Additional city buildings, street props and Brazilian vegetation: Kayque Rotondo, Kit Cidade Low Poly — https://github.com/kayquer/kit-cidade-lowpoly (CC0 1.0; downloaded during deployment by `scripts/download-city-kit-assets.mjs`).
+- Additional city buildings, street props, gas station, workshop, cars and Brazilian vegetation: Kayque Rotondo, Kit Cidade Low Poly — https://github.com/kayquer/kit-cidade-lowpoly (CC0 1.0; source files downloaded by `UnrealProject/Upgrade-UE59-Module17.ps1`; original license included at `UnrealProject/Content/SourceAssets/CC0CityKit/LICENSE-CC0-1.0.txt`).
 - Animated pedestrians and crowd characters: Kayque Rotondo, Low Poly Characters: Rigged & Animated 3D People — https://github.com/kayquer/low-poly-characters-rigged-animated (CC0 1.0; six crowd variants and five named story characters downloaded during deployment).
 
 ## Art-direction status
