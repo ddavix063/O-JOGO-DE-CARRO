@@ -79,7 +79,11 @@ if(!lowPower){sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-260;sun.
 scene.add(sun);
 
 const mat=(color,roughness=.8,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
-const asphalt=mat(0x242b31,.95), asphaltEdge=mat(0x343b40,.9), grass=mat(0x47704b,1), grassDark=mat(0x34583d,1), white=mat(0xf3f0e8,.7), yellow=mat(0xf5c64b,.7), red=mat(0xd93438,.7), barrierWhite=mat(0xe6e5dd,.8), rubber=mat(0x111418,.98), glass= new THREE.MeshStandardMaterial({color:0x152b39,metalness:.35,roughness:.2}), dark=mat(0x101820,.65), lamp= new THREE.MeshStandardMaterial({color:0xffe1a2,emissive:0xffa72b,emissiveIntensity:1.7});
+const asphalt=mat(0xb5b9bd,.96), asphaltEdge=mat(0x343b40,.9), grass=mat(0x47704b,1), grassDark=mat(0x34583d,1), white=mat(0xf3f0e8,.7), yellow=mat(0xf5c64b,.7), red=mat(0xd93438,.7), barrierWhite=mat(0xe6e5dd,.8), rubber=mat(0x111418,.98), glass= new THREE.MeshStandardMaterial({color:0x152b39,metalness:.35,roughness:.2}), dark=mat(0x101820,.65), lamp= new THREE.MeshStandardMaterial({color:0xffe1a2,emissive:0xffa72b,emissiveIntensity:1.7});
+const asphaltCanvas=document.createElement("canvas");asphaltCanvas.width=256;asphaltCanvas.height=256;
+const asphaltCtx=asphaltCanvas.getContext("2d");asphaltCtx.fillStyle="#292f35";asphaltCtx.fillRect(0,0,256,256);
+for(let i=0;i<5200;i++){const shade=30+Math.random()*55;asphaltCtx.fillStyle="rgba("+shade+","+shade+","+shade+",0.16)";const s=Math.random()*1.8+.35;asphaltCtx.fillRect(Math.random()*256,Math.random()*256,s,s);}
+const asphaltTexture=new THREE.CanvasTexture(asphaltCanvas);asphaltTexture.wrapS=THREE.RepeatWrapping;asphaltTexture.wrapT=THREE.RepeatWrapping;asphaltTexture.repeat.set(12,8);asphaltTexture.colorSpace=THREE.SRGBColorSpace;asphalt.map=asphaltTexture;asphalt.needsUpdate=true;
 const trackPoints=[
  [-138,-10],[-128,-75],[-91,-126],[-25,-144],[49,-132],[112,-94],[143,-34],[137,36],[102,96],[43,132],[-28,139],[-94,111],[-137,58],[-151,18]
 ].map(([x,z])=>new THREE.Vector3(x,0,z));
@@ -104,11 +108,15 @@ function addStrip(offset,width,material,y=.085,segments=420){
 addStrip(-ROAD_WIDTH*.5+.48,.72,red,.09);addStrip(ROAD_WIDTH*.5-.48,.72,red,.09);
 addStrip(-ROAD_WIDTH*.5+1.05,.12,white,.095);addStrip(ROAD_WIDTH*.5-1.05,.12,white,.095);
 // Dashed center line.
-for(let i=0;i<84;i++){if(i%2)continue;const f=frameAt(i/84),g=new THREE.BoxGeometry(.16,.025,5.2),m=new THREE.Mesh(g,yellow);m.position.set(f.p.x,.115,f.p.z);m.rotation.y=Math.atan2(f.d.x,f.d.z);scene.add(m);}
+const centerDashGeometry=new THREE.BoxGeometry(.16,.025,5.2),centerDash=new THREE.InstancedMesh(centerDashGeometry,yellow,42),dashDummy=new THREE.Object3D();
+for(let i=0;i<84;i++){if(i%2)continue;const f=frameAt(i/84);dashDummy.position.set(f.p.x,.115,f.p.z);dashDummy.rotation.set(0,Math.atan2(f.d.x,f.d.z),0);dashDummy.updateMatrix();centerDash.setMatrixAt(i/2,dashDummy.matrix);}centerDash.instanceMatrix.needsUpdate=true;scene.add(centerDash);
 function box(w,h,d,material,x,y,z,parent=scene){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);parent.add(m);return m;}
 // segmented red-white safety rails, outside edge and corner tire stacks
-for(let i=0;i<SAMPLES;i+=3){const f=frames[i];for(const side of [-1,1]){const p=f.p.clone().addScaledVector(f.n,side*(ROAD_WIDTH*.5+1.45));const rail=box(.38,1.05,4.6,(Math.floor(i/3)%2?red:barrierWhite),p.x,.58,p.z);rail.rotation.y=Math.atan2(f.d.x,f.d.z);}}
-for(let i=0;i<48;i++){const f=frameAt(i/48),p=f.p.clone().addScaledVector(f.n,ROAD_WIDTH*.5+3.5);const tire=new THREE.Mesh(new THREE.TorusGeometry(.72,.24,8,14),rubber);tire.rotation.y=Math.atan2(f.d.x,f.d.z);tire.position.set(p.x,.72,p.z);scene.add(tire);}
+const railRed=new THREE.InstancedMesh(new THREE.BoxGeometry(.38,1.05,4.6),red,140),railWhite=new THREE.InstancedMesh(new THREE.BoxGeometry(.38,1.05,4.6),barrierWhite,140),railDummy=new THREE.Object3D();let ri=0,wi=0;
+for(let i=0;i<SAMPLES;i+=3){const f=frames[i];for(const side of [-1,1]){const p=f.p.clone().addScaledVector(f.n,side*(ROAD_WIDTH*.5+1.45));railDummy.position.set(p.x,.58,p.z);railDummy.rotation.set(0,Math.atan2(f.d.x,f.d.z),0);railDummy.updateMatrix();if(Math.floor(i/3)%2){railWhite.setMatrixAt(wi++,railDummy.matrix);}else{railRed.setMatrixAt(ri++,railDummy.matrix);}}}
+railRed.count=ri;railWhite.count=wi;railRed.instanceMatrix.needsUpdate=true;railWhite.instanceMatrix.needsUpdate=true;scene.add(railRed,railWhite);
+const tireStacks=new THREE.InstancedMesh(new THREE.TorusGeometry(.72,.24,8,14),rubber,24),tireDummy=new THREE.Object3D();
+for(let i=0;i<24;i++){const f=frameAt(i/24),p=f.p.clone().addScaledVector(f.n,ROAD_WIDTH*.5+3.5);tireDummy.position.set(p.x,.72,p.z);tireDummy.rotation.set(0,Math.atan2(f.d.x,f.d.z),0);tireDummy.updateMatrix();tireStacks.setMatrixAt(i,tireDummy.matrix);}tireStacks.instanceMatrix.needsUpdate=true;scene.add(tireStacks);
 // start/finish stripe and overhead gantry
 const start=frameAt(0),startYaw=Math.atan2(start.d.x,start.d.z);
 for(let i=0;i<12;i++){const x=-ROAD_WIDTH/2+(i+.5)*ROAD_WIDTH/12;const tile=box(ROAD_WIDTH/12,.025,2.2,(i%2?dark:white),start.p.x+start.n.x*x,.13,start.p.z+start.n.z*x);tile.rotation.y=startYaw;}
@@ -117,17 +125,22 @@ for(const side of [-1,1]){const p=start.p.clone().addScaledVector(start.n,side*(
 const sign=box(ROAD_WIDTH-1,.85,.2,mat(0x0b1720,.45),start.p.x,6.0,start.p.z);sign.rotation.y=startYaw;
 // Trees and trackside lights.
 const treeTrunk=mat(0x60432c),treeLeaf=mat(0x2c6541),treeLeaf2=mat(0x39784a);
-for(let i=0;i<82;i++){const t=(i/82),f=frameAt(t),side=i%2?1:-1,dist=ROAD_WIDTH/2+12+(i%4)*5,p=f.p.clone().addScaledVector(f.n,side*dist);const group=new THREE.Group();group.position.set(p.x,0,p.z);const h=3.5+(i%5)*.55;const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.36,h*.55,6),treeTrunk);trunk.position.y=h*.275;group.add(trunk);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.8+(i%3)*.25,1),i%2?treeLeaf:treeLeaf2);crown.position.y=h*.8;group.add(crown);scene.add(group);}
+const trunks=new THREE.InstancedMesh(new THREE.CylinderGeometry(.22,.36,2.2,6),treeTrunk,52),leavesA=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1.9,1),treeLeaf,26),leavesB=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(2.05,1),treeLeaf2,26),treeDummy=new THREE.Object3D();
+for(let i=0;i<52;i++){const f=frameAt(i/52),side=i%2?1:-1,dist=ROAD_WIDTH/2+12+(i%4)*5,p=f.p.clone().addScaledVector(f.n,side*dist),h=3.5+(i%5)*.55;treeDummy.position.set(p.x,h*.275,p.z);treeDummy.scale.set(1,h*.55/2.2,1);treeDummy.updateMatrix();trunks.setMatrixAt(i,treeDummy.matrix);treeDummy.position.y=h*.8;treeDummy.scale.setScalar(1+(i%3)*.08);treeDummy.updateMatrix();(i%2?leavesA:leavesB).setMatrixAt(Math.floor(i/2),treeDummy.matrix);}trunks.instanceMatrix.needsUpdate=true;leavesA.instanceMatrix.needsUpdate=true;leavesB.instanceMatrix.needsUpdate=true;scene.add(trunks,leavesA,leavesB);
 const poleMat=mat(0x26343d,.55,.55);
-for(let i=0;i<18;i++){const f=frameAt(i/18),side=i%2?1:-1,p=f.p.clone().addScaledVector(f.n,side*(ROAD_WIDTH/2+5));const pole=box(.2,8,.2,poleMat,p.x,4,p.z);const arm=box(2.2,.14,.14,poleMat,p.x-side*.9,7.7,p.z);const bulb=new THREE.Mesh(new THREE.SphereGeometry(.25,8,6),lamp);bulb.position.set(p.x-side*1.8,7.65,p.z);scene.add(bulb);}
+const poles=new THREE.InstancedMesh(new THREE.BoxGeometry(.2,8,.2),poleMat,18),arms=new THREE.InstancedMesh(new THREE.BoxGeometry(2.2,.14,.14),poleMat,18),bulbs=new THREE.InstancedMesh(new THREE.SphereGeometry(.25,8,6),lamp,18),lightDummy=new THREE.Object3D();
+for(let i=0;i<18;i++){const f=frameAt(i/18),side=i%2?1:-1,p=f.p.clone().addScaledVector(f.n,side*(ROAD_WIDTH/2+5));lightDummy.position.set(p.x,4,p.z);lightDummy.rotation.set(0,0,0);lightDummy.updateMatrix();poles.setMatrixAt(i,lightDummy.matrix);lightDummy.position.set(p.x-side*.9,7.7,p.z);lightDummy.updateMatrix();arms.setMatrixAt(i,lightDummy.matrix);lightDummy.position.set(p.x-side*1.8,7.65,p.z);lightDummy.updateMatrix();bulbs.setMatrixAt(i,lightDummy.matrix);}poles.instanceMatrix.needsUpdate=true;arms.instanceMatrix.needsUpdate=true;bulbs.instanceMatrix.needsUpdate=true;scene.add(poles,arms,bulbs);
 // Low grandstands on two long straights.
 const standMat=mat(0x52636c),seatRed=mat(0x9f3035),seatBlue=mat(0x256b8b);
-for(const t of [.19,.68]){const f=frameAt(t);for(let row=0;row<4;row++){const p=f.p.clone().addScaledVector(f.n,ROAD_WIDTH/2+12+row*1.5);const tier=box(34,.5,1.25,standMat,p.x,1+row*.58,p.z);tier.rotation.y=Math.atan2(f.d.x,f.d.z);for(let seat=0;seat<12;seat++){const s=box(.65,.35,.6,(seat+row)%3?seatBlue:seatRed,p.x-15+seat*2.7,1.5+row*.58,p.z);s.rotation.y=tier.rotation.y;}}}
+const standSeatsBlue=new THREE.InstancedMesh(new THREE.BoxGeometry(.65,.35,.6),seatBlue,48),standSeatsRed=new THREE.InstancedMesh(new THREE.BoxGeometry(.65,.35,.6),seatRed,48),seatDummy=new THREE.Object3D();let sb=0,sr=0;
+for(const t of [.19,.68]){const f=frameAt(t),yaw=Math.atan2(f.d.x,f.d.z);for(let row=0;row<4;row++){const p=f.p.clone().addScaledVector(f.n,ROAD_WIDTH/2+12+row*1.5);const tier=box(34,.5,1.25,standMat,p.x,1+row*.58,p.z);tier.rotation.y=yaw;for(let seat=0;seat<12;seat++){seatDummy.position.set(p.x-15+seat*2.7,1.5+row*.58,p.z);seatDummy.rotation.set(0,yaw,0);seatDummy.updateMatrix();if((seat+row)%3){standSeatsBlue.setMatrixAt(sb++,seatDummy.matrix);}else{standSeatsRed.setMatrixAt(sr++,seatDummy.matrix);}}}}
+standSeatsBlue.count=sb;standSeatsRed.count=sr;standSeatsBlue.instanceMatrix.needsUpdate=true;standSeatsRed.instanceMatrix.needsUpdate=true;scene.add(standSeatsBlue,standSeatsRed);
 // Paddock buildings in the infield, stylized but grounded.
 const garageMat=mat(0x172b38),roofMat=mat(0x9aaab2,.7,.25);
 for(let i=0;i<3;i++){const f=frameAt(.42+i*.045),p=f.p.clone().addScaledVector(f.n,-34);const building=box(18,5,10,garageMat,p.x,2.5,p.z);building.rotation.y=Math.atan2(f.d.x,f.d.z);const roof=box(19,.5,11,roofMat,p.x,5.2,p.z);roof.rotation.y=building.rotation.y;}
 // Trackside painted kerb blocks on inner apexes.
-for(const t of [.12,.25,.39,.53,.72,.88]){const f=frameAt(t);for(const side of [-1,1])for(let j=0;j<4;j++){const p=f.p.clone().addScaledVector(f.n,side*(ROAD_WIDTH/2+1.1));const curb=box(.65,.18,2.1,j%2?white:red,p.x,.12+j*.001,p.z);curb.rotation.y=Math.atan2(f.d.x,f.d.z);}}
+const kerbsRed=new THREE.InstancedMesh(new THREE.BoxGeometry(.65,.18,2.1),red,24),kerbsWhite=new THREE.InstancedMesh(new THREE.BoxGeometry(.65,.18,2.1),white,24),kerbDummy=new THREE.Object3D();let kr=0,kw=0;
+for(const t of [.12,.25,.39,.53,.72,.88]){const f=frameAt(t),yaw=Math.atan2(f.d.x,f.d.z);for(const side of [-1,1])for(let j=0;j<4;j++){const p=f.p.clone().addScaledVector(f.n,side*(ROAD_WIDTH/2+1.1));kerbDummy.position.set(p.x,.12,p.z);kerbDummy.rotation.set(0,yaw,0);kerbDummy.updateMatrix();if(j%2){kerbsWhite.setMatrixAt(kw++,kerbDummy.matrix);}else{kerbsRed.setMatrixAt(kr++,kerbDummy.matrix);}}}kerbsRed.instanceMatrix.needsUpdate=true;kerbsWhite.instanceMatrix.needsUpdate=true;scene.add(kerbsRed,kerbsWhite);
 const carPaints=[0x16a6cf,0xe23b3f,0xf0b842,0x5e9b73,0xd8dfe4,0x8a69c5];
 function createCar(color,isPlayer=false){
  const g=new THREE.Group(),paint=mat(color,.34,.58),trim=mat(0x10151a,.7,.05),windowMat=new THREE.MeshStandardMaterial({color:0x142d3c,metalness:.38,roughness:.18});
