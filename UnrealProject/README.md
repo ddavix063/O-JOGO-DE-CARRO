@@ -42,6 +42,7 @@ Run from the repository root in PowerShell:
 1. `powershell -ExecutionPolicy Bypass -File .\UnrealProject\Setup-UE59.ps1`
 2. Run `Upgrade-UE59-Module2.ps1` through `Upgrade-UE59-Module17.ps1` in numeric order using the same command pattern.
 3. Open `UnrealProject\UNDERGROUND.uproject` in Unreal Engine 5.9 and let Unreal Build Tool compile.
+4. To use the included CC0 city/car models, run `UnrealProject\Import-CC0Assets.bat` after installing Unreal Engine 5.9 at its default path. Otherwise, open the project and use **Tools → Execute Python Script**, selecting `UnrealProject\Import-CC0Assets.py`. Restart the editor after import so the city generator can load the meshes.
 
 ## Honest validation status
 GitHub Actions runs all PowerShell generators, checks generated source files and key system integration, and uploads the generated project artifact. It does **not** have Unreal Engine 5.9 installed, so it cannot run Unreal Build Tool, launch the Editor, simulate the car or package a Windows executable. The starter player car, police vehicles and checkpoint markers still use primitive placeholder meshes. The city and ambient traffic can use the included CC0 models after the import step. This is a playable-foundation prototype, not a polished final game.
