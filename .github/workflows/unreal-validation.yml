@@ -97,6 +97,8 @@ jobs:
       - name: Install playable AI circuit race event
         shell: pwsh
         run: ./UnrealProject/Upgrade-UE59-Module27.ps1
+      - name: Check generated C++ structure
+        run: python ./UnrealProject/Validate-SourceStructure.py ./UnrealProject/Source/UndergroundGame
       - name: Validate circuit racing and car systems
         shell: pwsh
         run: |
