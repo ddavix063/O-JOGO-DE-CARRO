@@ -91,7 +91,7 @@ jobs:
       - name: Install pit garage and tune AI opponents
         shell: pwsh
         run: ./UnrealProject/Upgrade-UE59-Module25.ps1
-      - name: Validate circuit racing and car systems
+      - name: Install four-wheel raycast suspension\n        shell: pwsh\n        run: ./UnrealProject/Upgrade-UE59-Module26.ps1\n      - name: Validate circuit racing and car systems
         shell: pwsh
         run: |
           $project = Get-Content ./UnrealProject/UNDERGROUND.uproject -Raw | ConvertFrom-Json
@@ -152,6 +152,7 @@ jobs:
           if ($vehicle -notmatch "FrontWindshield" -or $vehicle -notmatch "RearWindow") { throw "Fallback glass geometry is missing" }
           if ($vehicle -notmatch "ApplyBodyKitLevel" -or $vehicle -notmatch "ApplyWheelPackageLevel") { throw "Player body kit/wheel methods are missing" }
           if ($vehicle -notmatch "BodyShell->SetStaticMesh" -or $vehicle -notmatch "SM_Carro") { throw "CC0 player car body shell is missing" }
+          if ($vehicle -notmatch "ApplySuspensionForces" -or $vehicle -notmatch "LineTraceSingleByChannel" -or $vehicle -notmatch "AddForceAtLocation" -or $vehicle -notmatch "GetWheelContactCount" -or $hud -notmatch "WHEEL CONTACT") { throw "Four-wheel suspension physics/telemetry is incomplete" }
           if ($vehicle -notmatch "Part->SetVisibility\(Level>0" -or $vehicle -notmatch "Wheel->SetVisibility\(Level>0") { throw "Body kit/wheel package visual toggles are missing" }
           if ($custom -notmatch "PurchaseEngineUpgrade" -or $custom -notmatch "PurchaseTireUpgrade" -or $custom -notmatch "PurchaseBodyKit" -or $custom -notmatch "PurchaseWheelPackage") { throw "Garage customization purchases are incomplete" }
           if ($race -notmatch "RegisterCheckpoint" -or $race -notmatch "FinishRace" -or $checkpoint -notmatch "OnCheckpointOverlap") { throw "Circuit race and checkpoint flow are incomplete" }
