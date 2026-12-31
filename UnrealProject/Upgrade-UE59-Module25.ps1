@@ -12,28 +12,18 @@ if($trackH -notmatch "PitArea"){
 $trackCppPath=Join-Path $root "Source/UndergroundGame/Private/UndergroundRaceTrack.cpp"
 $trackCpp=[System.IO.File]::ReadAllText($trackCppPath)
 if($trackCpp -notmatch 'TEXT\("PitArea"\)'){
-    $trackCpp=$trackCpp.Replace('Markings->SetupAttachment(Asphalt);','Markings->SetupAttachment(Asphalt);'+$nl+'    PitArea=CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("PitArea"));PitArea->SetupAttachment(Asphalt);'+$nl+'    GarageBuilding=CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("GarageBuilding"));GarageBuilding->SetupAttachment(Asphalt);')
-    $trackCpp=$trackCpp.Replace('if(Cube.Succeeded()){Asphalt->SetStaticMesh(Cube.Object);Barriers->SetStaticMesh(Cube.Object);Markings->SetStaticMesh(Cube.Object);}',
-    'if(Cube.Succeeded()){Asphalt->SetStaticMesh(Cube.Object);Barriers->SetStaticMesh(Cube.Object);Markings->SetStaticMesh(Cube.Object);PitArea->SetStaticMesh(Cube.Object);GarageBuilding->SetStaticMesh(Cube.Object);}')
-    $needle='    // Start/finish stripe across the full track.'
+    $trackCpp=$trackCpp.Replace('Markings->SetupAttachment(Ground);','Markings->SetupAttachment(Ground);'+$nl+'    PitArea=CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("PitArea"));PitArea->SetupAttachment(Ground);'+$nl+'    GarageBuilding=CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("GarageBuilding"));GarageBuilding->SetupAttachment(Ground);')
+    $trackCpp=$trackCpp.Replace('Markings->SetStaticMesh(Cube.Object);','Markings->SetStaticMesh(Cube.Object);PitArea->SetStaticMesh(Cube.Object);GarageBuilding->SetStaticMesh(Cube.Object);')
+    $needle='    // Checkered start/finish stripe across the main straight.'
     $addition=@'
-    // Dedicated pit apron and garage, placed just outside the start/finish bend.
+    // Pit apron and garage sit just outside the start/finish bend.
     PitArea->SetCollisionProfileName(TEXT("BlockAll"));
     PitArea->AddInstance(FTransform(FRotator::ZeroRotator,FVector(0.0f,-2500.0f,-42.0f),FVector(12.0f,9.0f,0.16f)));
     GarageBuilding->SetCollisionProfileName(TEXT("BlockAll"));
     GarageBuilding->AddInstance(FTransform(FRotator::ZeroRotator,FVector(0.0f,-1900.0f,185.0f),FVector(6.0f,4.0f,2.2f)));
 '@
+    if(!$trackCpp.Contains($needle)){throw "Could not locate start/finish section for pit garage"}
     $trackCpp=$trackCpp.Replace($needle,$addition+$needle)
     [System.IO.File]::WriteAllText($trackCppPath,$trackCpp,$utf8)
 }
-$rivalPath=Join-Path $root "Source/UndergroundGame/Private/UndergroundAIRival.cpp"
-$rival=[System.IO.File]::ReadAllText($rivalPath)
-$rival=$rival.Replace('DeltaSeconds*0.55f*SpeedScale','DeltaSeconds*0.82f*SpeedScale')
-[System.IO.File]::WriteAllText($rivalPath,$rival,$utf8)
-$hudPath=Join-Path $root "Source/UndergroundGame/Private/UndergroundHUD.cpp"
-$hud=[System.IO.File]::ReadAllText($hudPath)
-if($hud -notmatch "PIT GARAGE"){
-    $hud=$hud.Replace('TEXT("UNDERGROUND  |  W/S GAS  A/D STEER  SPACE BRAKE  SHIFT HANDBRAKE  R RESET")','TEXT("UNDERGROUND  |  W/S GAS  A/D STEER  SPACE BRAKE  SHIFT HANDBRAKE  R RESET  |  PIT GARAGE")')
-    [System.IO.File]::WriteAllText($hudPath,$hud,$utf8)
-}
-Write-Host "UNDERGROUND Module 25 installed: physical pit apron and garage area, tuned AI pace."
+Write-Host "UNDERGROUND Module 25 installed: pit apron and garage building."
