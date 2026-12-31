@@ -22,7 +22,7 @@ The game starts in a generated city blockout with a physics-driven starter car. 
 - Physics-driven car pawn and chase camera
 - Torque curve and six-speed automatic transmission
 - Speed, RPM and gear HUD
-- Procedural city layout with CC0 Brazilian houses, shops, gas station, workshop and vegetation (after the included Interchange import step)
+- 5×5 aligned city blocks with CC0 Brazilian houses, shops, gas station, workshop and vegetation (after the included Interchange import step)
 - Procedural graybox fallback when optional assets are not imported
 - Career profile, credits, XP, reputation and save/load
 - Garage ownership and vehicle purchase/select APIs
