@@ -57,6 +57,8 @@ try {
   await page.screenshot({path:"artifacts/underground-city-ready.png",fullPage:false});
   await page.locator("#play").click();
   const overlayDisplay=await page.locator("#start").evaluate(e=>getComputedStyle(e).display);
+  const entryState=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState());
+  if(entryState.cameraDistance>28||Math.abs(entryState.cameraPosition.x+42)>0.2||Math.abs(entryState.cameraPosition.z+75)>0.2)throw new Error("Entry camera did not snap behind the player car: "+JSON.stringify({cameraDistance:entryState.cameraDistance,cameraPosition:entryState.cameraPosition,carPosition:entryState.carPosition}));
   if(overlayDisplay!=="none")throw new Error("The Enter City button did not close the start screen");
   const pedestrianStart=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState().pedestrianPositions);
   await page.waitForTimeout(1400);
