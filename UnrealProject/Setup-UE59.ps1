@@ -424,25 +424,34 @@ void AUndergroundPlayerController::BeginPlay()
 '@
 
 $files["README.md"] = @'
-# UNDERGROUND — Unreal Engine 5.9 prototype
+# UNDERGROUND — Unreal Engine 5.9
 
-The Unreal implementation is separate from the existing browser and Unity versions.
-
-The generator creates a C++ UE 5.9 project with a physics-driven placeholder car, chase camera, keyboard controls, a deterministic graybox city, and a basic speed display. This is an early playable foundation, not the finished open-world game.
+Focused closed-circuit racing prototype. The game generates one asphalt circuit with a main straight, sweeping bends, barriers, road markings, a start/finish stripe and a pit garage. Five scripted AI rivals circulate the track. Finish the five checkpoints to earn $5,000 and 750 XP.
 
 ## Controls
-- W/S: accelerate / reverse
-- A/D: steer
-- Space: brake
-- Left Shift: handbrake
-- R: reset car
+- W / S — accelerate / reverse
+- A / D — steer
+- Space — brake
+- Left Shift — handbrake
+- R — reset car
+- N — nitro
+- 1 — engine upgrade
+- 2 — tire grip upgrade
+- 3 — engine swap
+- C — cycle paint
+- 4 — buy next body kit
+- 5 — buy next wheel package
+- 6 — buy/select V8 Muscle ($15,000)
+- 7 — buy/select Turbo Track ($22,000)
+- H — repair damage
+- Tuning, car purchases and repairs are available at the pit garage.
 
 ## Setup
-Run this script from the repository root, then open UnrealProject/UNDERGROUND.uproject in Unreal Engine 5.9. Let Unreal Build Tool compile the C++ module and press Play.
+Run Setup-UE59.ps1, then Upgrade-UE59-Module2.ps1 through Upgrade-UE59-Module26.ps1 in numeric order. Open UNDERGROUND.uproject in Unreal Engine 5.9 and let Unreal Build Tool compile the C++ module. Import the optional CC0 car model with Import-CC0Assets.bat or Import-CC0Assets.py.
 
 ## Validation
-The source has not yet been compiled or run in the Unreal Editor in this environment. C++ build, in-editor physics, and packaged Windows build must still be validated. The first car is a primitive placeholder, not a final vehicle asset.
-'@
+GitHub Actions validates project generation and source integration. It does not have Unreal Engine 5.9 installed, so it cannot compile the C++ project, run in-editor physics or package a Windows executable. The AI rivals use scripted track-following; a real editor playtest is still required.
+'@@
 
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 foreach ($entry in $files.GetEnumerator()) {
