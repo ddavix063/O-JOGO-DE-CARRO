@@ -46,6 +46,7 @@ try {
   if(ready.cityOuterBuildings<10)throw new Error("The outer town district did not load its low-power building set: "+ready.cityOuterBuildings);
   if(ready.traffic.length<7)throw new Error("Expanded city traffic population is too low: "+ready.traffic.length);
   if(ready.pedestrians<3||ready.pedestrianAnimations!==ready.pedestrians)throw new Error("Animated pedestrian population failed to load: "+JSON.stringify({count:ready.pedestrians,animations:ready.pedestrianAnimations}));
+  if(ready.npcs<3||ready.npcAnimations!==ready.npcs)throw new Error("Named story NPCs failed to load with idle animations: "+JSON.stringify({npcs:ready.npcs,animations:ready.npcAnimations,names:ready.npcNames}));
   if(ready.carCatalogue?.length!==20||ready.loadedCarModels!==20||ready.carButtons?.length!==19)throw new Error("Expanded 20-car dealership did not load completely: "+JSON.stringify({catalogue:ready.carCatalogue?.length,loaded:ready.loadedCarModels,buttons:ready.carButtons?.length}));
   if(ready.trafficModels<4)throw new Error("Expected imported traffic cars; got "+ready.trafficModels);
   if(ready.activeCarVisual!=="street")throw new Error("Player car GLB did not load: "+ready.activeCarVisual);
@@ -100,6 +101,16 @@ try {
   await page.locator('[data-car="sport"]').click();
   const selected=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState().activeCarVisual);
   if(selected!=="sport")throw new Error("Garage did not switch to the purchased GLB car: "+selected);
+  await page.locator("#garageClose").click();
+  await page.evaluate(()=>window.__UNDERGROUND_TEST__.teleport(-18,30));
+  await page.waitForFunction(()=>window.__UNDERGROUND_TEST__.getState().nearbyNpc==="Zélia Brandão",null,{timeout:5000});
+  await page.keyboard.press("e");
+  await page.waitForFunction(()=>window.__UNDERGROUND_TEST__.getState().npcDialogOpen===true,null,{timeout:3000});
+  const npcName=await page.locator("#npcName").textContent();
+  if(npcName!=="Zélia Brandão")throw new Error("Wrong NPC dialogue opened: "+npcName);
+  await page.locator("#npcAction").click();
+  if(!(await page.locator("#garage").isVisible()))throw new Error("Zélia's workshop action did not open the garage");
+  await page.locator("#garageClose").click();
   await page.screenshot({path:"artifacts/underground-garage-car.png",fullPage:false});
   if(pageErrors.length)throw new Error("Browser page errors: "+pageErrors.join(" | "));
   const criticalFailures=failedRequests.filter(x=>x.includes("/assets/")||x.includes("cdn.jsdelivr.net"));

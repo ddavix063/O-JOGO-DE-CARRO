@@ -64,6 +64,18 @@ const packs = [
     ]
   },
   {
+    repository: "kayquer/low-poly-characters-rigged-animated",
+    destination: "npcs",
+    maxBytes: 450 * 1024,
+    files: [
+      "models/mentor_zelia.glb",
+      "models/rival_driver_breno.glb",
+      "models/head_mechanic_dito.glb",
+      "models/radio_host_lu.glb",
+      "models/driver_academy_head_rafa.glb"
+    ]
+  },
+  {
     repository: "kayquer/rally-cars-low-poly-3d-models",
     destination: "cars",
     maxBytes: 300 * 1024,
