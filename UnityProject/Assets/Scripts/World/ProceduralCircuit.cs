@@ -5,25 +5,49 @@ namespace Underground.World
     [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer), typeof(MeshCollider))]
     public sealed class ProceduralCircuit : MonoBehaviour
     {
-        [Header("Oval circuit dimensions")]
-        [SerializeField, Min(30f)] private float straightLength = 150f;
+        [Header("Stadium circuit dimensions")]
+        [SerializeField, Min(30f)] private float straightLength = 155f;
         [SerializeField, Min(20f)] private float endRadius = 48f;
-        [SerializeField, Min(6f)] private float roadWidth = 12f;
-        [SerializeField, Range(32, 256)] private int curveSegments = 48;
-        [SerializeField] private float roadThickness = 0.25f;
+        [SerializeField, Min(6f)] private float roadWidth = 13f;
+        [SerializeField, Range(8, 96)] private int straightSegments = 40;
+        [SerializeField, Range(16, 128)] private int curveSegments = 48;
+        [SerializeField, Min(0.01f)] private float roadThickness = 0.25f;
 
         public void Build()
         {
-            int half = Mathf.Max(16, curveSegments);
-            int count = half * 2 + 2;
-            float halfStraight = straightLength * 0.5f;
+            int count = straightSegments * 2 + curveSegments * 2;
+            float half = straightLength * 0.5f;
             var center = new Vector3[count];
-            for (int i = 0; i < count; i++)
+            int index = 0;
+
+            // Lower straight: travel from left to right.
+            for (int i = 0; i < straightSegments; i++)
             {
-                float t = (float)i / count * Mathf.PI * 2f;
-                float x = Mathf.Cos(t) * (halfStraight + endRadius);
-                float z = Mathf.Sin(t) * endRadius;
-                center[i] = new Vector3(x, 0f, z);
+                float x = -half + straightLength * i / straightSegments;
+                center[index++] = new Vector3(x, 0f, -endRadius);
+            }
+
+            // Right 180-degree end.
+            for (int i = 0; i < curveSegments; i++)
+            {
+                float angle = Mathf.Lerp(-90f, 90f, (float)i / curveSegments) * Mathf.Deg2Rad;
+                center[index++] = new Vector3(half + Mathf.Cos(angle) * endRadius, 0f,
+                    Mathf.Sin(angle) * endRadius);
+            }
+
+            // Upper straight: travel from right to left.
+            for (int i = 0; i < straightSegments; i++)
+            {
+                float x = half - straightLength * i / straightSegments;
+                center[index++] = new Vector3(x, 0f, endRadius);
+            }
+
+            // Left 180-degree end.
+            for (int i = 0; i < curveSegments; i++)
+            {
+                float angle = Mathf.Lerp(90f, 270f, (float)i / curveSegments) * Mathf.Deg2Rad;
+                center[index++] = new Vector3(-half + Mathf.Cos(angle) * endRadius, 0f,
+                    Mathf.Sin(angle) * endRadius);
             }
 
             var vertices = new Vector3[count * 2];
@@ -35,8 +59,8 @@ namespace Underground.World
                 Vector3 side = Vector3.Cross(tangent, Vector3.up).normalized;
                 vertices[i * 2] = center[i] - side * roadWidth * 0.5f;
                 vertices[i * 2 + 1] = center[i] + side * roadWidth * 0.5f;
-                uv[i * 2] = new Vector2(0f, (float)i / count * 8f);
-                uv[i * 2 + 1] = new Vector2(1f, (float)i / count * 8f);
+                uv[i * 2] = new Vector2(0f, (float)i / count * 12f);
+                uv[i * 2 + 1] = new Vector2(1f, (float)i / count * 12f);
 
                 int next = (i + 1) % count;
                 int ti = i * 6;
@@ -48,7 +72,7 @@ namespace Underground.World
                 triangles[ti + 5] = next * 2;
             }
 
-            var mesh = new Mesh { name = "UNDERGROUND_AsphaltCircuit" };
+            var mesh = new Mesh { name = "UNDERGROUND_StadiumCircuit" };
             mesh.indexFormat = vertices.Length > 65535
                 ? UnityEngine.Rendering.IndexFormat.UInt32
                 : UnityEngine.Rendering.IndexFormat.UInt16;
