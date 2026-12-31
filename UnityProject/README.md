@@ -45,12 +45,13 @@ Open this `UnityProject` folder from Unity Hub. Let Package Manager resolve depe
 The MCP server is local to the computer running Unity. ChatGPT on a separate mobile session does not automatically control that computer.
 
 ## First Editor validation
-1. Inspect Console and Package Manager errors.
-2. Create and assign a URP Asset with Universal Renderer under `Assets/Settings`.
-3. Run **UNDERGROUND → Prepare Development Sandbox**.
-4. Create a vehicle prefab with four correctly configured WheelColliders and a licensed temporary mesh.
-5. Enter Play Mode and validate acceleration, direction changes, steering, braking, suspension, camera obstruction and FOV.
-6. Record results and any errors before claiming the prototype is playable.
+1. Inspect Console and Package Manager errors after the automatic scene build.
+2. Create and assign a URP Asset with Universal Renderer under `Assets/Settings` if the project has no active render pipeline asset.
+3. Run **UNDERGROUND → Validate Current Circuit Scene** and resolve all errors.
+4. Enter Play Mode and cross the start line, then checkpoints 1, 2 and 3 in order. Confirm the lap timer advances only after a valid lap.
+5. Validate acceleration, reverse, steering direction, braking, handbrake, suspension, camera obstruction and FOV.
+6. Test mobile hold controls on a touch device and profile CPU/GPU before making a release build.
+7. Record actual Editor and device results; do not infer success from a Git commit.
 
 ## Art and asset policy
 The game target is a detailed, believable single-circuit racing experience. The existing CC0 low-poly asset packs are starter content only, not final high-fidelity art. Final cars, roads, buildings, vegetation, decals, audio and animations need appropriate licensed assets and documented sources in `ASSET_CREDITS.md`. Never copy proprietary content from Gran Turismo, Forza or Need for Speed.
