@@ -11,7 +11,7 @@ try {
         if (!(Test-Path $scriptPath)) {
             throw "Missing project module script: $scriptPath"
         }
-        Write-Host ("Installing module {0}/27..." -f $module)
+        Write-Host ("Installing module {0}/28..." -f $module)
         & $scriptPath
         if (!$?) { throw ("Project module {0} failed." -f $module) }
     }
