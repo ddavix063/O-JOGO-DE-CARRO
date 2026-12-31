@@ -77,7 +77,8 @@ namespace Underground.EditorTools
                 sun.shadowStrength = 0.82f;
             }
 
-            AssetDatabase.SaveAssets();\n            EditorSceneManagerMarkDirty();
+            AssetDatabase.SaveAssets();
+            EditorSceneManagerMarkDirty();
             Debug.Log("UNDERGROUND: Circuit art pass applied. Inspect the scene and validate in Play Mode.");
         }
 
