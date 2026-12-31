@@ -11,18 +11,16 @@ The game starts in a generated city blockout with a physics-driven starter car. 
 - Space — brake
 - Left Shift — handbrake
 - R — reset car
-- 1 — buy engine upgrade ($2,500)
-- 2 — buy tire grip upgrade ($2,000)
-- 3 — buy and cycle to the next engine preset ($8,000)
+- N — activate rechargeable nitro
+- 1 — buy engine upgrade ($2,500) at the workshop
+- 2 — buy tire grip upgrade ($2,000) at the workshop
+- 3 — cycle to the next engine preset ($8,000) at the workshop
 - C — cycle paint color
 - P — raise wanted heat and trigger police pursuit
 - H — repair collision damage for $1,000 at the workshop
-- 1/2/3 — buy upgrades or swap engine presets at the workshop
-- 3 — swap engine preset for $8,000 (I4, V6, V8, turbo I4 or rotary)
-- F — refuel at the gas station near the west side of the city (price depends on how empty the tank is)
-- E — accept another randomly generated delivery contract after completing one
-- Delivery — drive into the yellow pickup marker, then follow the delivery marker to the drop-off
-
+- F — refuel at the gas station on the west side of the city
+- E — accept another randomized delivery contract after completing one
+- Delivery — drive into the yellow pickup marker, then follow the marker to the drop-off
 ## Included systems
 - Physics-driven car pawn and chase camera
 - Torque curve and six-speed automatic transmission
