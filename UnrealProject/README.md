@@ -26,7 +26,7 @@ The game starts in a generated city blockout with a physics-driven starter car. 
 - Career profile, credits, XP, reputation and save/load
 - Garage ownership and vehicle purchase/select APIs
 - Five-checkpoint race circuit with automatic rewards
-- Ambient traffic vehicles routed through continuous one-way loops on the generated city streets
+- Ambient traffic vehicles routed through continuous one-way loops on the generated city streets, positioned at road height
 - Engine and tire upgrades and paint color controls
 - Playable pickup-to-drop-off delivery contract with career rewards and live HUD objective
 - Collision damage that reduces engine output, with paid repairs
@@ -34,7 +34,7 @@ The game starts in a generated city blockout with a physics-driven starter car. 
 - Automatic headlight and tail-light switching at night
 - Timed delivery-job API
 - Dynamic day/night lighting
-- Wanted heat and police pursuit system
+- Wanted heat and police pursuit system with road-level police spawns
 
 ## Generate the project
 Run from the repository root in PowerShell:
