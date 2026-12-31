@@ -31,6 +31,7 @@ The player car has an imported low-poly body, tinted windows, body-kit and wheel
 - B — buy the next vehicle at the city workshop or circuit pit garage
 - M — switch between owned vehicles at the city workshop or circuit pit garage
 - V — sell the selected non-starter vehicle at the city workshop or circuit pit garage
+- Gamepad — right trigger accelerate, left trigger reverse, left stick steer, right shoulder brake, B handbrake, Y nitro, Menu reset
 
 Dealership catalog: Electric Coupe — $18,000; Taxi Sport — $22,000; Utility Truck — $28,000. Resale returns 70% of the purchase price.
 - Delivery — drive into the pickup marker, then follow the marker to the drop-off
@@ -52,6 +53,7 @@ Dealership catalog: Electric Coupe — $18,000; Taxi Sport — $22,000; Utility 
 - Three body-kit levels and three wheel packages
 - Five paid engine-swap profiles, engine and tire upgrades, paint controls and automatic transmission
 - Nitro boost with recharge
+- XInput-compatible gamepad driving controls
 - Collision damage and paid repairs
 - Career profile, credits, XP, reputation, garage ownership and save/load
 
@@ -63,7 +65,7 @@ From the repository root in PowerShell, run one command:
 powershell -ExecutionPolicy Bypass -File .\UnrealProject\Build-UNDERGROUND-Project.ps1
 ```
 
-The generator runs Setup and all 29 gameplay modules in order, downloads the CC0 source assets and prepares the Unreal project. Then:
+The generator runs Setup and all 30 gameplay modules in order, downloads the CC0 source assets and prepares the Unreal project. Then:
 
 1. Open `UnrealProject\UNDERGROUND.uproject` in Unreal Engine 5.9.
 2. On Windows, use Visual Studio 2022 with the C++ desktop workload and a Windows 10/11 SDK. Let Unreal Build Tool compile the project.
