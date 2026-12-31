@@ -111,6 +111,21 @@ try {
   await page.locator("#npcAction").click();
   if(!(await page.locator("#garage").isVisible()))throw new Error("Zélia's workshop action did not open the garage");
   await page.locator("#garageClose").click();
+  await page.evaluate(()=>window.__UNDERGROUND_TEST__.teleport(-42,-60));
+  await page.locator("#night").click();
+  await page.locator("#raceStart").click();
+  const illegalStart=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState());
+  if(!illegalStart.illegalRace||illegalStart.wantedLevel!==1||illegalStart.policeActive!==2)throw new Error("Night race did not activate the police pursuit: "+JSON.stringify(illegalStart));
+  const policeBefore=illegalStart.policePositions;
+  await page.waitForTimeout(1200);
+  const policeAfter=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState().policePositions);
+  if(!policeBefore.some((p,i)=>Math.hypot(p.x-policeAfter[i].x,p.z-policeAfter[i].z)>.2))throw new Error("Police vehicles did not pursue the player");
+  const illegalRoute=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getRaceRoute());
+  for(let index=0;index<illegalRoute.length;index++){const point=illegalRoute[index];await page.evaluate(({x,z})=>window.__UNDERGROUND_TEST__.teleport(x,z),point);await page.waitForFunction(expected=>{const state=window.__UNDERGROUND_TEST__.getState();return state.raceCheckpoint>expected||!state.raceActive;},index,{timeout:15000});}
+  await page.waitForFunction(()=>window.__UNDERGROUND_TEST__.getState().raceActive===false,null,{timeout:15000});
+  const afterIllegal=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState());
+  if(afterIllegal.illegalRace||afterIllegal.policeActive!==0||afterIllegal.wantedLevel!==0||afterIllegal.cash<11000)throw new Error("Night race escape/reward cleanup failed: "+JSON.stringify(afterIllegal));
+  await page.locator("#night").click();
   await page.screenshot({path:"artifacts/underground-garage-car.png",fullPage:false});
   if(pageErrors.length)throw new Error("Browser page errors: "+pageErrors.join(" | "));
   const criticalFailures=failedRequests.filter(x=>x.includes("/assets/")||x.includes("cdn.jsdelivr.net"));
