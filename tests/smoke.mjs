@@ -26,7 +26,7 @@ try {
   page.on("requestfailed",r=>failedRequests.push(r.url()+" "+(r.failure()?.errorText||"failed")));
   page.on("console",m=>{if(m.type()==="error")consoleErrors.push(m.text())});
   await page.goto("http://127.0.0.1:4173/",{waitUntil:"domcontentloaded",timeout:120000});
-  await page.waitForFunction(()=>window.__UNDERGROUND_TEST__?.getState().worldReady===true,{timeout:120000});
+  await page.waitForFunction(()=>window.__UNDERGROUND_TEST__?.getState().worldReady===true,null,{timeout:120000});
   const ready=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState());
   if(ready.cityModels<20)throw new Error("Expected imported small-town assets; got "+ready.cityModels);
   if(ready.trafficModels<4)throw new Error("Expected imported traffic cars; got "+ready.trafficModels);
@@ -45,13 +45,13 @@ try {
   if(!(await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState().raceActive)))throw new Error("Race did not start");
   const route=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getRaceRoute());
   for(const point of route){await page.evaluate(({x,z})=>window.__UNDERGROUND_TEST__.teleport(x,z),point);await page.waitForTimeout(180);}
-  await page.waitForFunction(()=>window.__UNDERGROUND_TEST__.getState().raceActive===false,{timeout:5000});
+  await page.waitForFunction(()=>window.__UNDERGROUND_TEST__.getState().raceActive===false,null,{timeout:5000});
   const afterRace=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState().cash);
   if(afterRace<5000)throw new Error("Race reward was not paid");
   await page.locator("#deliveryStart").click();
   if(!(await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState().deliveryActive)))throw new Error("Delivery job did not start");
   await page.evaluate(()=>window.__UNDERGROUND_TEST__.teleport(-65,-65));
-  await page.waitForFunction(()=>window.__UNDERGROUND_TEST__.getState().deliveryActive===false,{timeout:5000});
+  await page.waitForFunction(()=>window.__UNDERGROUND_TEST__.getState().deliveryActive===false,null,{timeout:5000});
   await page.locator("#garageOpen").click();
   await page.locator('[data-car="sport"]').click();
   const selected=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState().activeCarVisual);
