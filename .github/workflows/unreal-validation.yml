@@ -94,6 +94,9 @@ jobs:
       - name: Install four-wheel raycast suspension
         shell: pwsh
         run: ./UnrealProject/Upgrade-UE59-Module26.ps1
+      - name: Install playable AI circuit race event
+        shell: pwsh
+        run: ./UnrealProject/Upgrade-UE59-Module27.ps1
       - name: Validate circuit racing and car systems
         shell: pwsh
         run: |
@@ -142,6 +145,7 @@ jobs:
           $hud = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundHUD.cpp -Raw
           $input = Get-Content ./UnrealProject/Config/DefaultInput.ini -Raw
           if ($world -notmatch "UndergroundCityGenerator" -or $world -notmatch "UndergroundTrafficDirector" -or $world -notmatch "UndergroundDayNightCycle" -or $world -notmatch "UndergroundPoliceDirector" -or $world -notmatch "UndergroundRaceCheckpoint" -or $world -notmatch "UndergroundDeliveryMission" -or $world -notmatch "UndergroundRaceTrack" -or $world -notmatch "UndergroundAIRival") { throw "Open city systems or optional race venue are missing from the game mode" }
+          if ($world -notmatch "CircuitRaceEvent" -or $world -notmatch "CircuitCheckpoints" -or $hud -notmatch "TRACK CIRCUIT") { throw "Playable AI circuit race event is incomplete" }
           if ($city -notmatch "AsphaltStraight" -or $city -notmatch "AsphaltCrossings" -or $city -notmatch "Sidewalks" -or $city -notmatch "bHasCC0RoadAssets" -or $city -notmatch "FVector\(0,0,-45\)") { throw "Open city asphalt and sidewalk grid is incomplete" }
           if ($traffic -notmatch "RoadX1" -or $traffic -notmatch "RoadY1" -or $traffic -notmatch "RoadX2" -or $traffic -notmatch "RoadY2" -or $traffic -notmatch "LaneOffset") { throw "Ambient traffic is not following the city grid" }
           if ($delivery -notmatch "MakeRoadObjective" -or $delivery -notmatch "StartNextDelivery" -or $delivery -notmatch "DropoffLocation") { throw "Repeatable city delivery contracts are incomplete" }
