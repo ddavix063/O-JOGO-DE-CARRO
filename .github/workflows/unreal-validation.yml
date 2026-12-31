@@ -88,6 +88,9 @@ jobs:
       - name: Install car glass, body kits and wheel packages
         shell: pwsh
         run: ./UnrealProject/Upgrade-UE59-Module24.ps1
+      - name: Install pit garage and tune AI opponents
+        shell: pwsh
+        run: ./UnrealProject/Upgrade-UE59-Module25.ps1
       - name: Validate project descriptor and source layout
         shell: pwsh
         run: |
@@ -151,6 +154,7 @@ jobs:
           $rival = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundAIRival.cpp -Raw
           $vehicleVisuals = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundVehiclePawn.cpp -Raw
           $customization = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundCustomizationComponent.cpp -Raw
+          $pit = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundRaceTrack.cpp -Raw
           if ($vehicle -notmatch "GetDriveForce" -or $vehicle -notmatch "GetEngineRPM" -or $vehicle -notmatch "GripUpgradeMultiplier" -or $vehicle -notmatch "UndergroundWantedComponent" -or $vehicle -notmatch "BuyEngineUpgrade" -or $vehicle -notmatch "RaiseWantedHeat") { throw "Vehicle systems/input integration is incomplete" }
           if ($hud -notmatch "GetCurrentGear" -or $hud -notmatch "RPMFill" -or $hud -notmatch "STREET CIRCUIT" -or $hud -notmatch "CREDITS" -or $hud -notmatch "ENGINE UPGRADE") { throw "Telemetry/career HUD is incomplete" }
           if ($career -notmatch "SaveGameToSlot" -or $career -notmatch "PurchaseVehicle") { throw "Career save/economy integration is incomplete" }
