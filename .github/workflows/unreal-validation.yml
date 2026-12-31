@@ -142,6 +142,7 @@ jobs:
           $city = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundCityGenerator.cpp -Raw
           $trafficDirector = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundTrafficDirector.cpp -Raw
           $trafficVehicle = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundTrafficVehicle.cpp -Raw
+          $trafficVehicle = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundTrafficVehicle.cpp -Raw
           $delivery = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundDeliveryMission.cpp -Raw
           $damage = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundVehicleDamageComponent.cpp -Raw
           $custom = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundCustomizationComponent.cpp -Raw
@@ -181,6 +182,8 @@ jobs:
           if ($delivery -notmatch "StartNextDelivery" -or $vehicle -notmatch "AcceptNextDelivery" -or $hud -notmatch "NEXT DELIVERY" -or $input -notmatch "DeliveryAccept" -or $input -notmatch "Key=E") { throw "Repeatable delivery contracts are incomplete" }
           if ($vehicle -notmatch "IsNearWorkshop" -or $vehicle -notmatch "4800.0f,0.0f,0.0f" -or $vehicle -notmatch "15000.0f,-2500.0f,0.0f") { throw "Workshop and pit garage service zones are incomplete" }
           if ($city -notmatch "AsphaltStraight" -or $city -notmatch "AsphaltCrossings" -or $city -notmatch "Sidewalks" -or $city -notmatch "bHasCC0RoadAssets") { throw "CC0 city roads, crossings and sidewalks are incomplete" }
+          if ($track -notmatch "SM_AsfaltoReta" -or $track -notmatch "BasicShapeMaterial" -or $track -notmatch "SM_Oficina") { throw "Textured circuit asphalt, ground or pit garage assets are incomplete" }
+          if ($trafficVehicle -notmatch "SM_CarroEletrico" -or $trafficVehicle -notmatch "SM_Taxi" -or $trafficVehicle -notmatch "SM_Ambulancia" -or $trafficVehicle -notmatch "SM_Onibus" -or $trafficVehicle -notmatch "VehicleSpeedMultiplier") { throw "Varied city traffic vehicle models are incomplete" }
           if ($trafficDirector -notmatch "RoadX1" -or $trafficDirector -notmatch "RoadY1" -or $trafficDirector -notmatch "LaneOffset") { throw "Ambient traffic is not following the road grid" }
           if ($vehicle -notmatch "ActivateNitro" -or $hud -notmatch "NITRO" -or $input -notmatch "Nitro") { throw "Nitro gameplay integration is incomplete" }
           if (!$vehicle.Contains("SwapEnginePreset") -or !$vehicle.Contains("TrySpendCredits(8000)") -or !$hud.Contains("SWAP [3]") -or !$input.Contains("EngineSwap")) { throw "Engine swap presets are incomplete" }
