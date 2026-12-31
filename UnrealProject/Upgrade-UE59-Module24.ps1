@@ -121,7 +121,7 @@ if($input -notmatch 'ActionName="WheelPackage"'){$input+=$nl+'+ActionMappings=(A
 [System.IO.File]::WriteAllText($inputPath,$input,$utf8)
 $hudPath=Join-Path $root "Source/UndergroundGame/Private/UndergroundHUD.cpp"
 $hud=[System.IO.File]::ReadAllText($hudPath)
-if($hud -notmatch "BODY KIT \\[4\\]"){
+if(!$hud.Contains("BODY KIT [4]")){
     $close=$hud.LastIndexOf("}")
     if($close -lt 0){throw "Could not locate DrawHUD closing brace for body-kit controls"}
     $hudLine=$nl+'    Canvas->SetDrawColor(FColor(120,205,255));'+$nl+'    Canvas->DrawText(Font,TEXT("BODY KIT [4] $3,500  |  WHEEL PACKAGE [5] $2,800"),42.0f,530.0f,0.30f,0.30f);'+$nl
