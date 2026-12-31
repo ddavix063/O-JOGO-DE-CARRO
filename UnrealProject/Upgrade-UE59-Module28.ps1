@@ -49,10 +49,12 @@ $vehicleCppPath=Join-Path $root "Source/UndergroundGame/Private/UndergroundVehic
 $vehicleCpp=[System.IO.File]::ReadAllText($vehicleCppPath)
 if($vehicleCpp -notmatch "ElectricVehicleMesh")
 {
-    $starterFinder='static ConstructorHelpers::FObjectFinder<UStaticMesh> StarterCar(TEXT("/Game/UNDERGROUND/CC0CityKit/SM_Carro.SM_Carro"));'
-    $finders=$starterFinder+$nl+'    static ConstructorHelpers::FObjectFinder<UStaticMesh> ElectricCar(TEXT("/Game/UNDERGROUND/CC0CityKit/SM_CarroEletrico.SM_CarroEletrico"));'+$nl+'    static ConstructorHelpers::FObjectFinder<UStaticMesh> TaxiCar(TEXT("/Game/UNDERGROUND/CC0CityKit/SM_Taxi.SM_Taxi"));'+$nl+'    static ConstructorHelpers::FObjectFinder<UStaticMesh> UtilityTruck(TEXT("/Game/UNDERGROUND/CC0CityKit/SM_Caminhao.SM_Caminhao"));'+$nl+'    if(ElectricCar.Succeeded()) ElectricVehicleMesh=ElectricCar.Object;'+$nl+'    if(TaxiCar.Succeeded()) TaxiVehicleMesh=TaxiCar.Object;'+$nl+'    if(UtilityTruck.Succeeded()) TruckVehicleMesh=UtilityTruck.Object;'
-    if(!$vehicleCpp.Contains($starterFinder)){throw "Could not locate starter car asset finder"}
-    $vehicleCpp=$vehicleCpp.Replace($starterFinder,$finders)
+    $starterFinderIndex=$vehicleCpp.IndexOf('static ConstructorHelpers::FObjectFinder<UStaticMesh> StarterCar(')
+    if($starterFinderIndex -lt 0){throw "Could not locate starter car asset finder"}
+    $finderLineEnd=$vehicleCpp.IndexOf($nl,$starterFinderIndex)
+    if($finderLineEnd -lt 0){throw "Could not locate end of starter car finder line"}
+    $extraFinders=$nl+'    static ConstructorHelpers::FObjectFinder<UStaticMesh> ElectricCar(TEXT("/Game/UNDERGROUND/CC0CityKit/SM_CarroEletrico.SM_CarroEletrico"));'+$nl+'    static ConstructorHelpers::FObjectFinder<UStaticMesh> TaxiCar(TEXT("/Game/UNDERGROUND/CC0CityKit/SM_Taxi.SM_Taxi"));'+$nl+'    static ConstructorHelpers::FObjectFinder<UStaticMesh> UtilityTruck(TEXT("/Game/UNDERGROUND/CC0CityKit/SM_Caminhao.SM_Caminhao"));'+$nl+'    if(ElectricCar.Succeeded()) ElectricVehicleMesh=ElectricCar.Object;'+$nl+'    if(TaxiCar.Succeeded()) TaxiVehicleMesh=TaxiCar.Object;'+$nl+'    if(UtilityTruck.Succeeded()) TruckVehicleMesh=UtilityTruck.Object;'
+    $vehicleCpp=$vehicleCpp.Insert($finderLineEnd,$extraFinders)
     $vehicleCpp=$vehicleCpp.Replace('        bHasCC0BodyShell=true;','        bHasCC0BodyShell=true;'+$nl+'        StandardVehicleMesh=StarterCar.Object;')
 }
 $oldBegin='void AUndergroundVehiclePawn::BeginPlay() { Super::BeginPlay(); Chassis->WakeAllRigidBodies(); }'
