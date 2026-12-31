@@ -94,6 +94,7 @@ jobs:
       - name: Install four-wheel raycast suspension
         shell: pwsh
         run: ./UnrealProject/Upgrade-UE59-Module26.ps1
+      - name: Validate circuit racing and car systems
         shell: pwsh
         run: |
           $project = Get-Content ./UnrealProject/UNDERGROUND.uproject -Raw | ConvertFrom-Json
