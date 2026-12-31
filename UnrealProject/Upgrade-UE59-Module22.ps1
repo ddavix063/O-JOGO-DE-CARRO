@@ -62,7 +62,7 @@ if($cpp -notmatch "SM_AsfaltoReta"){
 }
 $trafficDirectorPath=Join-Path $root "Source/UndergroundGame/Private/UndergroundTrafficDirector.cpp"
 $trafficDirector=[System.IO.File]::ReadAllText($trafficDirectorPath)
-$routePattern='(?s)        const int32 StreetIndex=Random\\.RandRange\\(0,4\\);.*?        \\};'
+$routePattern='(?s)        const int32 StreetIndex=Random\.RandRange\(0,4\);.*?        \\};'
 $newRoute=@'
         const int32 BlockX=Random.RandRange(0,4);
         const int32 BlockY=Random.RandRange(0,4);
