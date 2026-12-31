@@ -46,6 +46,9 @@ jobs:
       - name: Install playable street circuit
         shell: pwsh
         run: ./UnrealProject/Upgrade-UE59-Module10.ps1
+      - name: Install in-game upgrade and police controls
+        shell: pwsh
+        run: ./UnrealProject/Upgrade-UE59-Module11.ps1
       - name: Validate project descriptor and source layout
         shell: pwsh
         run: |
@@ -87,17 +90,19 @@ jobs:
           $jobs = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundDeliveryJob.cpp -Raw
           $time = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundDayNightCycle.cpp -Raw
           $police = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundPoliceDirector.cpp -Raw
-          if ($vehicle -notmatch "GetDriveForce" -or $vehicle -notmatch "GetEngineRPM" -or $vehicle -notmatch "GripUpgradeMultiplier" -or $vehicle -notmatch "UndergroundWantedComponent") { throw "Vehicle systems integration is incomplete" }
-          if ($hud -notmatch "GetCurrentGear" -or $hud -notmatch "RPMFill" -or $hud -notmatch "STREET CIRCUIT" -or $hud -notmatch "CREDITS") { throw "Telemetry/career HUD is incomplete" }
+          $input = Get-Content ./UnrealProject/Config/DefaultInput.ini -Raw
+          if ($vehicle -notmatch "GetDriveForce" -or $vehicle -notmatch "GetEngineRPM" -or $vehicle -notmatch "GripUpgradeMultiplier" -or $vehicle -notmatch "UndergroundWantedComponent" -or $vehicle -notmatch "BuyEngineUpgrade" -or $vehicle -notmatch "RaiseWantedHeat") { throw "Vehicle systems/input integration is incomplete" }
+          if ($hud -notmatch "GetCurrentGear" -or $hud -notmatch "RPMFill" -or $hud -notmatch "STREET CIRCUIT" -or $hud -notmatch "CREDITS" -or $hud -notmatch "ENGINE UPGRADE") { throw "Telemetry/career HUD is incomplete" }
           if ($career -notmatch "SaveGameToSlot" -or $career -notmatch "PurchaseVehicle") { throw "Career save/economy integration is incomplete" }
           if ($race -notmatch "RegisterCheckpoint" -or $race -notmatch "FinishRace") { throw "Race event flow is incomplete" }
-          if ($checkpoint -notmatch "OnCheckpointOverlap" -or $checkpoint -notmatch "RegisterCheckpoint") { throw "Playable checkpoint triggers are incomplete" }
+          if ($checkpoint -notmatch "OnCheckpointOverlap" -or $checkpoint -notmatch "RegisterCheckpoint" -or $checkpoint -notmatch "ECC_PhysicsBody") { throw "Playable checkpoint triggers are incomplete" }
           if ($world -notmatch "UndergroundTrafficDirector" -or $world -notmatch "UndergroundDayNightCycle" -or $world -notmatch "UndergroundPoliceDirector" -or $world -notmatch "UndergroundRaceCheckpoint") { throw "World systems/race circuit are not spawned by the game mode" }
           if ($custom -notmatch "PurchaseEngineUpgrade" -or $custom -notmatch "PurchaseTireUpgrade") { throw "Customization upgrades are incomplete" }
           if ($jobs -notmatch "CompleteDelivery" -or $jobs -notmatch "FailDelivery") { throw "Delivery job flow is incomplete" }
           if ($time -notmatch "UpdateLighting" -or $time -notmatch "SetTimeOfDay") { throw "Day/night cycle is incomplete" }
           if ($police -notmatch "SetPursuitTarget" -or $police -notmatch "GetWantedLevel") { throw "Police pursuit flow is incomplete" }
-          Write-Host "UE 5.9 source scaffold and modules 2-10 validation passed. This does not replace an Unreal Editor C++ build."
+          foreach ($action in @("EngineUpgrade","TireUpgrade","RaiseHeat","CyclePaint")) { if ($input -notmatch $action) { throw "Missing input mapping: $action" } }
+          Write-Host "UE 5.9 source scaffold and modules 2-11 validation passed. This does not replace an Unreal Editor C++ build."
       - name: Upload generated Unreal project
         uses: actions/upload-artifact@v4
         with:
