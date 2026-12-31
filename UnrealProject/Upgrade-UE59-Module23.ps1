@@ -165,14 +165,28 @@ foreach($entry in $files.GetEnumerator()){
 }
 $modePath=Join-Path $root "Source/UndergroundGame/Private/UndergroundGameMode.cpp"
 $mode=[System.IO.File]::ReadAllText($modePath)
-if($mode -notmatch "UndergroundRaceTrack.h"){
-    $mode=$mode.Replace('#include "UndergroundCityGenerator.h"','#include "UndergroundCityGenerator.h"'+$nl+'#include "UndergroundRaceTrack.h"'+$nl+'#include "UndergroundAIRival.h"')
+$mode=$mode.Replace('#include "UndergroundCityGenerator.h"','#include "UndergroundRaceTrack.h"'+$nl+'#include "UndergroundAIRival.h"')
+$mode=[regex]::Replace($mode,'(?m)^\s*GetWorld\(\)->SpawnActor<AUnderground(?:CityGenerator|TrafficDirector|DayNightCycle|PoliceDirector|DeliveryMission)>.*;\r?\n','')
+$trackSpawn='    GetWorld()->SpawnActor<AUndergroundRaceTrack>(AUndergroundRaceTrack::StaticClass(),FVector::ZeroVector,FRotator::ZeroRotator,P);'
+if($mode -notmatch 'SpawnActor<AUndergroundRaceTrack>'){
+    $needle='    P.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;'
+    $mode=$mode.Replace($needle,$needle+$nl+$trackSpawn+$nl+'    for(int32 I=0;I<5;++I){AUndergroundAIRival* Rival=GetWorld()->SpawnActor<AUndergroundAIRival>(AUndergroundAIRival::StaticClass(),FVector::ZeroVector,FRotator::ZeroRotator,P);if(Rival)Rival->ConfigureRival(4.62f+I*0.035f,0.92f+I*0.035f,I+1);}')
 }
-if($mode -notmatch "SpawnActor<AUndergroundRaceTrack>"){
-    $needle='GetWorld()->SpawnActor<AUndergroundCityGenerator>(AUndergroundCityGenerator::StaticClass(), FVector::ZeroVector, FRotator::ZeroRotator, P);'
-    $addition=$needle+$nl+'    GetWorld()->SpawnActor<AUndergroundRaceTrack>(AUndergroundRaceTrack::StaticClass(),FVector(15000.0f,0.0f,0.0f),FRotator::ZeroRotator,P);'+$nl+'    for(int32 I=0;I<5;++I){AUndergroundAIRival* Rival=GetWorld()->SpawnActor<AUndergroundAIRival>(AUndergroundAIRival::StaticClass(),FVector(15000.0f,0.0f,0.0f),FRotator::ZeroRotator,P);if(Rival)Rival->ConfigureRival(0.35f+I*0.32f,0.92f+I*0.035f,I+1);}'
-    if(!$mode.Contains($needle)){throw "Could not find city generator spawn point to add the optional race venue"}
-    $mode=$mode.Replace($needle,$addition)
+if($mode -notmatch 'SpawnActor<AUndergroundAIRival>'){
+    $mode=$mode.Replace($trackSpawn,$trackSpawn+$nl+'    for(int32 I=0;I<5;++I){AUndergroundAIRival* Rival=GetWorld()->SpawnActor<AUndergroundAIRival>(AUndergroundAIRival::StaticClass(),FVector::ZeroVector,FRotator::ZeroRotator,P);if(Rival)Rival->ConfigureRival(4.62f+I*0.035f,0.92f+I*0.035f,I+1);}')
 }
+$mode=$mode.Replace('FVector(3500,-1200,120),FVector(6000,-1200,120),FVector(6000,1200,120),FVector(-1200,1200,120),FVector(-1200,-1200,120)','FVector(3000,-2900,120),FVector(5400,0,120),FVector(0,3200,120),FVector(-5400,0,120),FVector(-3000,-2900,120)')
 [System.IO.File]::WriteAllText($modePath,$mode,$utf8)
-Write-Host "UNDERGROUND Module 23 installed: optional closed circuit and five AI rivals beyond the city, preserving the open-world systems."
+$controllerPath=Join-Path $root "Source/UndergroundGame/Private/UndergroundPlayerController.cpp"
+$controller=[System.IO.File]::ReadAllText($controllerPath)
+$controller=$controller.Replace('FVector(0,-1200,180), FRotator::ZeroRotator','FVector(0,-3400,180), FRotator(0,0,0)')
+[System.IO.File]::WriteAllText($controllerPath,$controller,$utf8)
+$vehiclePath=Join-Path $root "Source/UndergroundGame/Private/UndergroundVehiclePawn.cpp"
+$vehicle=[System.IO.File]::ReadAllText($vehiclePath)
+$vehicle=$vehicle.Replace('FVector(3600.0f,0.0f,0.0f)','FVector(0.0f,-2550.0f,0.0f)')
+[System.IO.File]::WriteAllText($vehiclePath,$vehicle,$utf8)
+$rivalPath=Join-Path $root "Source/UndergroundGame/Private/UndergroundAIRival.cpp"
+$rival=[System.IO.File]::ReadAllText($rivalPath)
+$rival=$rival.Replace('DeltaSeconds*0.55f*SpeedScale','DeltaSeconds*0.82f*SpeedScale')
+[System.IO.File]::WriteAllText($rivalPath,$rival,$utf8)
+Write-Host "UNDERGROUND Module 23 installed: one closed asphalt circuit, five AI rivals and no city actors."
