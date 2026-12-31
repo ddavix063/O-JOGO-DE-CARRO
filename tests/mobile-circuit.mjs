@@ -28,6 +28,7 @@ try{
  await page.waitForFunction(()=>window.__UNDERGROUND_TEST__?.getState().worldReady===true,null,{timeout:30000});
  const ready=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState());
  if(ready.trackSamples!==420||ready.ai!==5||ready.roadWidth<15)throw new Error("Track or opponent setup invalid: "+JSON.stringify(ready));
+ if(ready.carModelsLoaded!==6)throw new Error("The six bundled CC0 car models did not all load: "+JSON.stringify({loaded:ready.carModelsLoaded,errors:ready.carModelLoadErrors}));
  if(!ready.mobileControls)throw new Error("Touch controls are not visible on mobile viewport");
  if(ready.canvasWidth<390||ready.canvasHeight<800)throw new Error("3D canvas did not fill the mobile viewport: "+JSON.stringify({w:ready.canvasWidth,h:ready.canvasHeight}));
  await mkdir("artifacts",{recursive:true});
@@ -59,7 +60,7 @@ try{
  if(finished.mode!=="finished"||!(await page.locator("#finishMenu").isVisible()))throw new Error("Three-lap finish flow did not complete");
  await page.screenshot({path:"artifacts/underground-mobile-finish.png"});
  if(pageErrors.length)throw new Error("Browser page errors: "+pageErrors.join(" | "));
- const critical=failures.filter(x=>x.includes("cdn.jsdelivr.net"));
+ const critical=failures.filter(x=>x.includes("cdn.jsdelivr.net")||x.includes("/assets/cars/"));
  if(critical.length)throw new Error("Failed game engine requests: "+critical.join(" | "));
  if(consoleErrors.some(x=>/uncaught|syntaxerror|failed to resolve module/i.test(x)))throw new Error("Critical console errors: "+consoleErrors.join(" | "));
  const desktop=await browser.newPage({viewport:{width:1280,height:720}});
