@@ -55,7 +55,7 @@ try {
   await page.waitForTimeout(1500);
   await page.keyboard.up("w");
   const moved=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState().carPosition);
-  if(moved.z<0.1)throw new Error("Player car did not move after pressing W: "+JSON.stringify(moved));
+  if(Math.abs(moved.z+42)<0.1)throw new Error("Player car did not move after pressing W: "+JSON.stringify(moved));
   await page.keyboard.down("a");
   await page.waitForTimeout(650);
   await page.keyboard.up("a");
