@@ -56,4 +56,4 @@ if(!$hud.Contains("TRACK CIRCUIT"))
     $hud=$hud.Insert($close,$nl+$line+$nl)
     [System.IO.File]::WriteAllText($hudPath,$hud,$utf8)
 }
-Write-Host "UNDERGROUND Module 27 installed: second checkpoint race on the AI circuit with $8,000 and 1,200 XP rewards."
+Write-Host 'UNDERGROUND Module 27 installed: second checkpoint race on the AI circuit with $8,000 and 1,200 XP rewards.'
