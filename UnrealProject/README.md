@@ -55,7 +55,7 @@ From the repository root in PowerShell, run one command:
 powershell -ExecutionPolicy Bypass -File .\UnrealProject\Build-UNDERGROUND-Project.ps1
 ```
 
-The generator runs Setup and all 24 gameplay modules in order, downloads the CC0 source assets and prepares the Unreal project. Then:
+The generator runs Setup and all 25 gameplay modules in order, downloads the CC0 source assets and prepares the Unreal project. Then:
 
 1. Open `UnrealProject\UNDERGROUND.uproject` in Unreal Engine 5.9.
 2. On Windows, use Visual Studio 2022 with the C++ desktop workload and a Windows 10/11 SDK. Let Unreal Build Tool compile the project.
