@@ -116,7 +116,7 @@ jobs:
           if ($custom -notmatch "PurchaseEngineUpgrade" -or $custom -notmatch "PurchaseTireUpgrade") { throw "Customization upgrades are incomplete" }
           if ($jobs -notmatch "CompleteDelivery" -or $jobs -notmatch "FailDelivery") { throw "Delivery job flow is incomplete" }
           if ($delivery -notmatch "WaitingForPickup" -or $delivery -notmatch "CarryingPackage" -or $delivery -notmatch "AddCredits" -or $delivery -notmatch "DropoffLocation" -or $hud -notmatch "DELIVERY") { throw "Playable delivery route/HUD integration is incomplete" }
-          if ($damage -notmatch "HandleImpact" -or $damage -notmatch "GetEngineOutputMultiplier" -or $damage -notmatch "TrySpendCredits" -or $hud -notmatch "VEHICLE CONDITION" -or $input -notmatch "RepairCar") { throw "Vehicle damage/repair integration is incomplete" }
+          if ($damage -notmatch "HandleImpact" -or $damage -notmatch "GetEngineOutputMultiplier" -or $damage -notmatch "TrySpendCredits" -or $vehicle -notmatch "DamageSystem->GetEngineOutputMultiplier" -or $vehicle -notmatch "DamageSystem->Repair" -or $hud -notmatch "VEHICLE CONDITION" -or $input -notmatch "RepairCar") { throw "Vehicle damage/repair integration is incomplete" }
           $vehicleHeader = Get-Content ./UnrealProject/Source/UndergroundGame/Public/UndergroundVehiclePawn.h -Raw
           if ($vehicleHeader -notmatch "BodyDetails" -or $vehicle -notmatch "FrontHood" -or $vehicle -notmatch "FrontGrille" -or $vehicle -notmatch "PointLightComponent") { throw "Vehicle visual detailing is incomplete" }
           if ($time -notmatch "UpdateLighting" -or $time -notmatch "SetTimeOfDay") { throw "Day/night cycle is incomplete" }
