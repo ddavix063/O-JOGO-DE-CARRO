@@ -51,7 +51,12 @@ if($hud -notmatch "FUEL  %03.0f"){
     $needle='Canvas->DrawText(Font,FString::Printf(TEXT("ENGINE  %s  |  SWAP [3] $8,000"),*Car->GetEnginePresetName()),42.0f,440.0f,0.32f,0.32f);'
     $line='Canvas->DrawText(Font,FString::Printf(TEXT("FUEL  %03.0f%%  |  REFUEL [F] AT GAS STATION"),Car->GetFuelAmount()),42.0f,470.0f,0.32f,0.32f);'
     if($hud.Contains($needle)){$hud=$hud.Replace($needle,$needle+$nl+'            Canvas->SetDrawColor(FColor(245,195,85));'+$nl+'            '+$line)}
-    else{$hud += $nl+$line}
+    else {
+        $close=$hud.LastIndexOf("}")
+        if($close -lt 0){throw "Could not locate HUD DrawHUD closing brace"}
+        $fallback=$nl+'    Canvas->SetDrawColor(FColor(245,195,85));'+$nl+'    '+$line+$nl
+        $hud=$hud.Insert($close,$fallback)
+    }
     [System.IO.File]::WriteAllText($hudPath,$hud,$utf8)
 }
 Write-Host "UNDERGROUND Module 19 installed: fuel consumption, low-fuel limp mode and paid gas station refueling."
