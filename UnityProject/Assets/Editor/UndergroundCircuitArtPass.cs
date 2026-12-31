@@ -86,8 +86,8 @@ namespace Underground.EditorTools
             {
                 for (int s = -1; s <= 1; s += 2)
                 {
-                    Vector3 pos = p + side * (6.65f * s) + Vector3.up * 0.39f;
-                    MakeCube(root, "Kerb " + index++, pos, new Vector3(1.65f, 0.18f, 0.72f),
+                    Vector3 pos = p + side * (6.65f * s) + Vector3.up * 0.10f;
+                    MakeCube(root, "Kerb " + index++, pos, new Vector3(0.72f, 0.18f, 1.65f),
                         ((index / 2) % 2 == 0) ? red : white, Quaternion.LookRotation(tangent, Vector3.up));
                 }
             }, 2.2f);
@@ -103,9 +103,9 @@ namespace Underground.EditorTools
                     Vector3 center = p + side * (9.1f * s);
                     center.y = 0.86f;
                     MakeCube(root, "Safety barrier " + index++, center,
-                        new Vector3(4.4f, 0.9f, 0.32f), metal, Quaternion.LookRotation(tangent, Vector3.up));
+                        new Vector3(0.32f, 0.9f, 4.4f), metal, Quaternion.LookRotation(tangent, Vector3.up));
                     Vector3 rail = center + Vector3.up * 0.36f;
-                    MakeCube(root, "Barrier top rail", rail, new Vector3(4.4f, 0.09f, 0.38f),
+                    MakeCube(root, "Barrier top rail", rail, new Vector3(0.38f, 0.09f, 4.4f),
                         dark, Quaternion.LookRotation(tangent, Vector3.up));
                 }
             }, 4.2f);
