@@ -98,6 +98,7 @@ $oldDrive='    const float NitroMultiplier=bNitroActive?NitroForceMultiplier:1.0
 $newDrive='    const float NitroMultiplier=bNitroActive?NitroForceMultiplier:1.0f;'+$nl+'    Chassis->AddForce(Forward * DriveForce * Limiter * NitroMultiplier * (DamageSystem ? DamageSystem->GetEngineOutputMultiplier() : 1.0f));'
 $cpp=$cpp.Replace($oldDrive,$newDrive)
 $cpp=$cpp.Replace('Chassis->AddForce(Forward * ThrottleInput * EngineForce * Limiter);','Chassis->AddForce(Forward * ThrottleInput * EngineForce * Limiter * (DamageSystem ? DamageSystem->GetEngineOutputMultiplier() : 1.0f));')
+$cpp=$cpp.Replace('Forward * DriveForce * Limiter * NitroMultiplier);','Forward * DriveForce * Limiter * NitroMultiplier * (DamageSystem ? DamageSystem->GetEngineOutputMultiplier() : 1.0f));')
 if($cpp -notmatch 'AUndergroundVehiclePawn::RepairVehicle'){
     $cpp += $nl+'void AUndergroundVehiclePawn::RepairVehicle() { if (DamageSystem) DamageSystem->Repair(1000); }'+$nl+'float AUndergroundVehiclePawn::GetVehicleHealth() const { return DamageSystem ? DamageSystem->GetHealth() : 100.0f; }'+$nl
 }
