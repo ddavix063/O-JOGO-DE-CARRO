@@ -34,6 +34,9 @@ jobs:
       - name: Install vehicle customization module
         shell: pwsh
         run: ./UnrealProject/Upgrade-UE59-Module6.ps1
+      - name: Install delivery jobs module
+        shell: pwsh
+        run: ./UnrealProject/Upgrade-UE59-Module7.ps1
       - name: Validate project descriptor and source layout
         shell: pwsh
         run: |
@@ -53,7 +56,8 @@ jobs:
             "UndergroundRaceEvent.cpp","UndergroundTrafficVehicle.h",
             "UndergroundTrafficVehicle.cpp","UndergroundTrafficDirector.h",
             "UndergroundTrafficDirector.cpp","UndergroundCustomizationComponent.h",
-            "UndergroundCustomizationComponent.cpp"
+            "UndergroundCustomizationComponent.cpp","UndergroundDeliveryJob.h",
+            "UndergroundDeliveryJob.cpp"
           )
           foreach ($file in $required) {
             $matches = Get-ChildItem ./UnrealProject/Source/UndergroundGame -Recurse -Filter $file
@@ -65,13 +69,15 @@ jobs:
           $race = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundRaceEvent.cpp -Raw
           $traffic = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundGameMode.cpp -Raw
           $custom = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundCustomizationComponent.cpp -Raw
+          $jobs = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundDeliveryJob.cpp -Raw
           if ($vehicle -notmatch "GetDriveForce" -or $vehicle -notmatch "GetEngineRPM" -or $vehicle -notmatch "GripUpgradeMultiplier") { throw "Vehicle engine/telemetry/customization integration is incomplete" }
           if ($hud -notmatch "GetCurrentGear" -or $hud -notmatch "RPMFill") { throw "Telemetry HUD is incomplete" }
           if ($career -notmatch "SaveGameToSlot" -or $career -notmatch "PurchaseVehicle") { throw "Career save/economy integration is incomplete" }
           if ($race -notmatch "RegisterCheckpoint" -or $race -notmatch "FinishRace") { throw "Race event flow is incomplete" }
           if ($traffic -notmatch "UndergroundTrafficDirector") { throw "Traffic director is not spawned by the game mode" }
           if ($custom -notmatch "PurchaseEngineUpgrade" -or $custom -notmatch "PurchaseTireUpgrade") { throw "Customization upgrades are incomplete" }
-          Write-Host "UE 5.9 source scaffold and modules 2-6 validation passed. This does not replace an Unreal Editor C++ build."
+          if ($jobs -notmatch "CompleteDelivery" -or $jobs -notmatch "FailDelivery") { throw "Delivery job flow is incomplete" }
+          Write-Host "UE 5.9 source scaffold and modules 2-7 validation passed. This does not replace an Unreal Editor C++ build."
       - name: Upload generated Unreal project
         uses: actions/upload-artifact@v4
         with:

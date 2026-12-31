@@ -11,6 +11,7 @@ The Unreal implementation is separate from the existing browser and Unity versio
 - Checkpoint-based race event flow with career rewards.
 - Ambient traffic director and moving traffic vehicles.
 - Paint color, engine performance and tire-grip upgrades.
+- Timed delivery jobs with success/failure and career rewards.
 
 ## Controls
 - W/S: accelerate / reverse
@@ -27,6 +28,7 @@ Run these scripts from the repository root in order:
 4. powershell -ExecutionPolicy Bypass -File .\UnrealProject\Upgrade-UE59-Module4.ps1
 5. powershell -ExecutionPolicy Bypass -File .\UnrealProject\Upgrade-UE59-Module5.ps1
 6. powershell -ExecutionPolicy Bypass -File .\UnrealProject\Upgrade-UE59-Module6.ps1
+7. powershell -ExecutionPolicy Bypass -File .\UnrealProject\Upgrade-UE59-Module7.ps1
 
 Then open UnrealProject/UNDERGROUND.uproject in Unreal Engine 5.9. Let Unreal Build Tool compile the C++ module and press Play.
 
