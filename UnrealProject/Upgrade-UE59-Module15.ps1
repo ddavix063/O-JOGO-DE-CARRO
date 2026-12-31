@@ -7,7 +7,7 @@ $headerPath=Join-Path $root "Source/UndergroundGame/Public/UndergroundVehiclePaw
 $header=[System.IO.File]::ReadAllText($headerPath)
 if($header -notmatch "BodyDetails"){
     $header=$header.Replace("class UCameraComponent;","class UCameraComponent;"+$nl+"class UPointLightComponent;")
-    $header=$header.Replace("TArray<TObjectPtr<UStaticMeshComponent>> WheelMeshes;","TArray<TObjectPtr<UStaticMeshComponent>> WheelMeshes;"+$nl+"    UPROPERTY(VisibleAnywhere, Category=""Vehicle|Visuals"") TArray<TObjectPtr<UStaticMeshComponent>> BodyDetails;"+$nl+"    UPROPERTY(VisibleAnywhere, Category=""Vehicle|Visuals"") TArray<TObjectPtr<UPointLightComponent>> AccentLights;")
+    $header=$header.Replace("TArray<TObjectPtr<UStaticMeshComponent>> WheelMeshes;","TArray<TObjectPtr<UStaticMeshComponent>> WheelMeshes;"+$nl+"    UPROPERTY(VisibleAnywhere, Category=""Vehicle|Visuals"") TArray<TObjectPtr<UStaticMeshComponent>> BodyDetails;"+$nl+"    UPROPERTY(VisibleAnywhere, Category=""Vehicle|Visuals"") TObjectPtr<UStaticMeshComponent> BodyShell;"+$nl+"    UPROPERTY(VisibleAnywhere, Category=""Vehicle|Visuals"") TArray<TObjectPtr<UPointLightComponent>> AccentLights;"+$nl+"    bool bHasCC0BodyShell=false;")
     [System.IO.File]::WriteAllText($headerPath,$header,$utf8)
 }
 $cppPath=Join-Path $root "Source/UndergroundGame/Private/UndergroundVehiclePawn.cpp"
@@ -16,6 +16,19 @@ if($cpp -notmatch 'FrontHood'){
     $cpp=$cpp.Replace('#include "Components/StaticMeshComponent.h"','#include "Components/StaticMeshComponent.h"'+$nl+'#include "Components/PointLightComponent.h"')
     $needle='    Cabin->SetCollisionEnabled(ECollisionEnabled::NoCollision);'
     $details=@'
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> CarBody(TEXT("/Game/UNDERGROUND/CC0CityKit/SM_Carro.SM_Carro"));
+    BodyShell=CreateDefaultSubobject<UStaticMeshComponent>(TEXT("BodyShell"));
+    BodyShell->SetupAttachment(Chassis);
+    if(CarBody.Succeeded())
+    {
+        BodyShell->SetStaticMesh(CarBody.Object);
+        BodyShell->SetRelativeScale3D(FVector(4.5f));
+        BodyShell->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        bHasCC0BodyShell=true;
+        Chassis->SetVisibility(false,false);
+        Cabin->SetVisibility(false,false);
+    }
+    else BodyShell->SetVisibility(false,false);
     Cabin->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 
     auto MakeBodyDetail=[this](const TCHAR* Name,const FVector& Location,const FVector& Scale)->UStaticMeshComponent*
@@ -65,6 +78,7 @@ if($cpp -notmatch 'FrontHood'){
         TailLamp->SetAttenuationRadius(420.0f);
         AccentLights.Add(TailLamp);
     }
+    if(bHasCC0BodyShell) for(UStaticMeshComponent* Part:BodyDetails) if(Part) Part->SetVisibility(false,false);
 '@
     $cpp=$cpp.Replace($needle,$details)
     [System.IO.File]::WriteAllText($cppPath,$cpp,$utf8)
