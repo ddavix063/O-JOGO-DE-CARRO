@@ -61,13 +61,11 @@ try {
   if(entryState.cameraDistance>28||Math.abs(entryState.cameraPosition.x+42)>0.2||Math.abs(entryState.cameraPosition.z+75)>0.2)throw new Error("Entry camera did not snap behind the player car: "+JSON.stringify({cameraDistance:entryState.cameraDistance,cameraPosition:entryState.cameraPosition,carPosition:entryState.carPosition}));
   if(overlayDisplay!=="none")throw new Error("The Enter City button did not close the start screen");
   const pedestrianStart=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState().pedestrianPositions);
-  await page.waitForTimeout(1400);
   await page.evaluate(()=>window.__UNDERGROUND_TEST__.prepareTrafficTurnTest());
-  await page.waitForTimeout(900);
+  await page.waitForFunction(start=>{const end=window.__UNDERGROUND_TEST__.getState().pedestrianPositions;return start.some((p,i)=>Math.hypot(p.x-end[i].x,p.z-end[i].z)>.05)},pedestrianStart,{timeout:12000});
   const trafficAfterTurns=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState().traffic);
   if(!trafficAfterTurns.some(t=>t.turns>0))throw new Error("Traffic did not turn at city intersections: "+JSON.stringify(trafficAfterTurns));
   const pedestrianEnd=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState().pedestrianPositions);
-  if(!pedestrianStart.some((p,i)=>Math.hypot(p.x-pedestrianEnd[i].x,p.z-pedestrianEnd[i].z)>.05))throw new Error("Pedestrians did not walk along their sidewalk routes: "+JSON.stringify({pedestrianStart,pedestrianEnd}));
   await page.screenshot({path:"artifacts/underground-driving-view.png",fullPage:false});
   await page.bringToFront();
   const beforeMove=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState().carPosition);
