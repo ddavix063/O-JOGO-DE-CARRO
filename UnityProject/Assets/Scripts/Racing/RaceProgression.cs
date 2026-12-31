@@ -58,7 +58,7 @@ namespace Underground.Racing
         private void UpdateHud()
         {
             if (hudText == null) return;
-            float speed = player != null ? player.GetComponent<Rigidbody>().velocity.magnitude * 3.6f : 0f;
+            float speed = player != null ? player.SpeedKph : 0f;
             string status = raceFinished ? "FINISH" : raceStarted ? "RACE" : "READY";
             string best = bestLapSeconds > 0f ? FormatTime(bestLapSeconds) : "--:--.---";
             hudText.text = "UNDERGROUND  /  " + status +
