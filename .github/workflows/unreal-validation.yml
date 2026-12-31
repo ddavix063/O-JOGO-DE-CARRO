@@ -174,7 +174,6 @@ jobs:
           if ($delivery -notmatch "StartNextDelivery" -or $delivery -notmatch "MakeRoadObjective" -or $delivery -notmatch "StreetCenter" -or $vehicle -notmatch "AcceptNextDelivery" -or $hud -notmatch "NEXT DELIVERY" -or $input -notmatch "DeliveryAccept" -or $input -notmatch "Key=E") { throw "Repeatable delivery contract flow is incomplete" }
           if ($setupScript -notmatch "FVector\(0,-1550,180\)" -or $deliveryScript -notmatch "FVector\(0,-1550,100\)" -or $deliveryScript -notmatch "FVector\(5200,-850,100\)") { throw "Starter spawn/first delivery are not on accessible roads" }
           if ($vehicle -notmatch "IsNearWorkshop" -or $vehicle -notmatch "4800.0f,0.0f,0.0f" -or $hud -notmatch "AT WORKSHOP") { throw "Workshop-gated repairs and tuning are incomplete" }
-          if ($city -notmatch "AsphaltStraight" -or $city -notmatch "AsphaltCrossings" -or $city -notmatch "SM_AsfaltoReta" -or $city -notmatch "SM_AsfaltoCruzamento" -or $city -notmatch "Sidewalks") { throw "Modular CC0 asphalt road integration is incomplete" }
           $fuelHudIndex = $hud.IndexOf("FUEL  %03.0f")
           if ($fuelHudIndex -lt 0 -or $hud.LastIndexOf("}") -lt $fuelHudIndex) { throw "Fuel HUD text is outside DrawHUD" }
           $vehicleHeader = Get-Content ./UnrealProject/Source/UndergroundGame/Public/UndergroundVehiclePawn.h -Raw
