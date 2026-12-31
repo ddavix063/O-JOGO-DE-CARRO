@@ -45,7 +45,7 @@ void UUndergroundCustomizationComponent::SetPaintColor(FLinearColor Color)
     GetOwner()->GetComponents<UStaticMeshComponent>(Meshes);
     for (UStaticMeshComponent* Mesh : Meshes)
     {
-        if (!Mesh || Mesh->GetFName()!=FName("Chassis")) continue;
+        if (!Mesh || (Mesh->GetFName()!=FName("Chassis") && Mesh->GetFName()!=FName("Cabin") && !Mesh->ComponentHasTag(FName("Paintable")))) continue;
         UMaterialInstanceDynamic* Material=Mesh->CreateAndSetMaterialInstanceDynamic(0);
         if (!Material) Material=UMaterialInstanceDynamic::Create(UMaterial::GetDefaultMaterial(MD_Surface),this);
         if (Material) { Material->SetVectorParameterValue(FName("BaseColor"),Color); Mesh->SetMaterial(0,Material); }
