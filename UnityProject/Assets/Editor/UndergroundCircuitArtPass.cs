@@ -55,7 +55,8 @@ namespace Underground.EditorTools
             BuildGrandstand(root.transform, grandstand, accent, dark);
             BuildPitComplex(root.transform, grandstand, dark, accent, glass);
             BuildStartFinish(root.transform, dark, accent, light);
-            BuildRaceGates(root.transform, accent);\n            BuildRaceHud(root.transform);
+            BuildRaceGates(root.transform, accent);
+            BuildRaceHud(root.transform);
             BuildTireStacks(root.transform, tire);
             DetailPlayerCar(glass, dark, accent, light, tire);
 
@@ -277,7 +278,7 @@ namespace Underground.EditorTools
             text.alignment = TextAnchor.UpperLeft;
             text.horizontalOverflow = HorizontalWrapMode.Overflow;
             text.verticalOverflow = VerticalWrapMode.Overflow;
-            text.text = "UNDERGROUND  /  READY\\nLAP  1 / 3\\nTIME  00:00.000\\nBEST  --:--.---\\n0 KM/H";
+            text.text = "UNDERGROUND  /  READY\nLAP  1 / 3\nTIME  00:00.000\nBEST  --:--.---\n0 KM/H";
             Outline outline = textObject.GetComponent<Outline>();
             outline.effectColor = new Color(0f, 0f, 0f, 0.85f);
             outline.effectDistance = new Vector2(2f, -2f);
