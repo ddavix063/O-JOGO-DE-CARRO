@@ -120,6 +120,7 @@ jobs:
           $engine = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundEngineComponent.cpp -Raw
           $engineHeader = Get-Content ./UnrealProject/Source/UndergroundGame/Public/UndergroundEngineComponent.h -Raw
           $trafficScript = Get-Content ./UnrealProject/Upgrade-UE59-Module5.ps1 -Raw
+          $trafficDirector = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundTrafficDirector.cpp -Raw
           $policeScript = Get-Content ./UnrealProject/Upgrade-UE59-Module9.ps1 -Raw
           $assetScript = Get-Content ./UnrealProject/Upgrade-UE59-Module17.ps1 -Raw
           $setupScript = Get-Content ./UnrealProject/Setup-UE59.ps1 -Raw
@@ -142,6 +143,7 @@ jobs:
           if ($career -notmatch "SaveGameToSlot" -or $career -notmatch "PurchaseVehicle") { throw "Career save/economy integration is incomplete" }
           if ($race -notmatch "RegisterCheckpoint" -or $race -notmatch "FinishRace") { throw "Race event flow is incomplete" }
           if ($trafficScript -notmatch "StreetIndex" -or $trafficScript -notmatch "LaneOffset" -or $trafficScript -notmatch "StreetA" -or $trafficScript -notmatch "StreetB" -or $trafficScript -notmatch "XMin") { throw "Traffic lane routes are incomplete" }
+          if ($trafficDirector -notmatch "RoadX1" -or $trafficDirector -notmatch "RoadY1" -or $trafficDirector -notmatch "RoadX2" -or $trafficDirector -notmatch "RoadY2" -or $trafficDirector -notmatch "LaneOffset") { throw "Traffic vehicles are not routed along city road grid" }
           if ($trafficScript -notmatch "StreetB-LaneOffset,30" -or $policeScript -notmatch "FVector\(0,0,50\)" -or $assetScript -notmatch "FVector\(0.0f,0.0f,50.0f\)") { throw "Traffic/police spawn heights are incomplete" }
           if ($checkpoint -notmatch "OnCheckpointOverlap" -or $checkpoint -notmatch "RegisterCheckpoint" -or $checkpoint -notmatch "ECC_PhysicsBody") { throw "Playable checkpoint triggers are incomplete" }
           if ($world -notmatch "UndergroundTrafficDirector" -or $world -notmatch "UndergroundDayNightCycle" -or $world -notmatch "UndergroundPoliceDirector" -or  $world -notmatch "UndergroundRaceCheckpoint" -or $world -notmatch "UndergroundDeliveryMission") { throw "World systems/race circuit are not spawned by the game mode" }
