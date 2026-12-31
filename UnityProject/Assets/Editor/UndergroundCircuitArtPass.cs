@@ -1,6 +1,6 @@
 using UnityEditor;
 using UnityEngine;
-using UnityEngine.Rendering;
+using UnityEngine.Rendering;\nusing UnityEngine.UI;\nusing Underground.Racing;
 using Underground.World;
 
 namespace Underground.EditorTools
@@ -52,7 +52,7 @@ namespace Underground.EditorTools
             BuildFloodlights(root.transform, dark, light);
             BuildGrandstand(root.transform, grandstand, accent, dark);
             BuildPitComplex(root.transform, grandstand, dark, accent, glass);
-            BuildStartFinish(root.transform, dark, accent, light);
+            BuildStartFinish(root.transform, dark, accent, light);\n            BuildRaceGates(root.transform, accent);\n            BuildRaceHud(root.transform);
             BuildTireStacks(root.transform, tire);
             DetailPlayerCar(glass, dark, accent, light, tire);
 
@@ -213,7 +213,81 @@ namespace Underground.EditorTools
             }, 13f);
         }
 
-        private static void DetailPlayerCar(Material glass, Material dark, Material accent,
+
+        private static void BuildRaceGates(Transform root, Material accent)
+        {
+            var managerObject = new GameObject("Race Progression");
+            managerObject.transform.SetParent(root, false);
+            var manager = managerObject.AddComponent<RaceProgression>();
+            var player = Object.FindObjectOfType<Underground.Vehicle.VehicleController>();
+            var managerSerialized = new SerializedObject(manager);
+            managerSerialized.FindProperty("player").objectReferenceValue = player;
+            managerSerialized.FindProperty("totalLaps").intValue = 3;
+            managerSerialized.ApplyModifiedPropertiesWithoutUndo();
+
+            Vector3[] positions =
+            {
+                new Vector3(0f, 1.5f, -48f),
+                new Vector3(110f, 1.5f, 0f),
+                new Vector3(0f, 1.5f, 48f),
+                new Vector3(-110f, 1.5f, 0f)
+            };
+            Vector3[] directions = { Vector3.right, Vector3.forward, Vector3.left, Vector3.back };
+            for (int i = 0; i < positions.Length; i++)
+            {
+                var gate = new GameObject(i == 0 ? "Start Finish Trigger" : "Checkpoint " + i);
+                gate.transform.SetParent(root, false);
+                gate.transform.position = positions[i];
+                gate.transform.rotation = Quaternion.LookRotation(directions[i], Vector3.up);
+                var box = gate.AddComponent<BoxCollider>();
+                box.isTrigger = true;
+                box.size = new Vector3(14f, 4f, 2f);
+                gate.AddComponent<RaceCheckpointGate>().Configure(manager, i);
+            }
+        }
+
+        private static void BuildRaceHud(Transform root)
+        {
+            var canvasObject = new GameObject("Race HUD", typeof(RectTransform), typeof(Canvas),
+                typeof(CanvasScaler), typeof(GraphicRaycaster));
+            canvasObject.transform.SetParent(root, false);
+            Canvas canvas = canvasObject.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            var scaler = canvasObject.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = 0.5f;
+
+            var textObject = new GameObject("Race Telemetry", typeof(RectTransform), typeof(Text), typeof(Outline));
+            textObject.transform.SetParent(canvasObject.transform, false);
+            RectTransform rect = textObject.GetComponent<RectTransform>();
+            rect.anchorMin = new Vector2(0f, 1f);
+            rect.anchorMax = new Vector2(0f, 1f);
+            rect.pivot = new Vector2(0f, 1f);
+            rect.anchoredPosition = new Vector2(42f, -38f);
+            rect.sizeDelta = new Vector2(460f, 230f);
+            Text text = textObject.GetComponent<Text>();
+            text.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+            text.fontSize = 31;
+            text.lineSpacing = 1.15f;
+            text.color = Color.white;
+            text.alignment = TextAnchor.UpperLeft;
+            text.horizontalOverflow = HorizontalWrapMode.Overflow;
+            text.verticalOverflow = VerticalWrapMode.Overflow;
+            text.text = "UNDERGROUND  /  READY\\nLAP  1 / 3\\nTIME  00:00.000\\nBEST  --:--.---\\n0 KM/H";
+            Outline outline = textObject.GetComponent<Outline>();
+            outline.effectColor = new Color(0f, 0f, 0f, 0.85f);
+            outline.effectDistance = new Vector2(2f, -2f);
+
+            var manager = Object.FindObjectOfType<RaceProgression>();
+            if (manager != null)
+            {
+                var serialized = new SerializedObject(manager);
+                serialized.FindProperty("hudText").objectReferenceValue = text;
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+            }
+        }
+\n        private static void DetailPlayerCar(Material glass, Material dark, Material accent,
             Material lights, Material tire)
         {
             var car = Object.FindObjectOfType<Underground.Vehicle.VehicleController>();
