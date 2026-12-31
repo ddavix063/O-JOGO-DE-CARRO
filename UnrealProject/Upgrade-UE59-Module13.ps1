@@ -108,7 +108,7 @@ $mode=[System.IO.File]::ReadAllText($modePath)
 if ($mode -notmatch 'UndergroundDeliveryMission.h') {
     $mode=$mode.Replace('#include "UndergroundCityGenerator.h"','#include "UndergroundCityGenerator.h"'+[Environment]::NewLine+'#include "UndergroundDeliveryMission.h"')
     $needle='    GetWorld()->SpawnActor<AUndergroundCityGenerator>(AUndergroundCityGenerator::StaticClass(), FVector::ZeroVector, FRotator::ZeroRotator, P);'
-    $mode=$mode.Replace($needle,$needle+[Environment]::NewLine+'    GetWorld()->SpawnActor<AUndergroundDeliveryMission>(AUndergroundDeliveryMission::StaticClass(), FVector(700,500,100), FRotator::ZeroRotator, P);')
+    $mode=$mode.Replace($needle,$needle+[Environment]::NewLine+'    GetWorld()->SpawnActor<AUndergroundDeliveryMission>(AUndergroundDeliveryMission::StaticClass(), FVector::ZeroVector, FRotator::ZeroRotator, P);')
     [System.IO.File]::WriteAllText($modePath,$mode,$utf8)
 }
 Write-Host "UNDERGROUND Module 13 installed: pickup and drop-off mission with career rewards."
