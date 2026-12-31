@@ -194,6 +194,7 @@ $controller=$controller.Replace('FVector(0,-1550,180), FRotator::ZeroRotator','F
 $vehiclePath=Join-Path $root "Source/UndergroundGame/Private/UndergroundVehiclePawn.cpp"
 $vehicle=[System.IO.File]::ReadAllText($vehiclePath)
 foreach($old in @('FVector(3600.0f,0.0f,0.0f)','FVector(4800.0f,0.0f,0.0f)','FVector(15000.0f,-2500.0f,0.0f)')){$vehicle=$vehicle.Replace($old,'FVector(0.0f,-2550.0f,0.0f)')}
+$vehicle=$vehicle.Replace('return FVector::Dist2D(Location,FVector(0.0f,-2550.0f,0.0f))<=850.0f || FVector::Dist2D(Location,FVector(0.0f,-2550.0f,0.0f))<=1000.0f;','return FVector::Dist2D(Location,FVector(0.0f,-2550.0f,0.0f))<=1000.0f;')
 [System.IO.File]::WriteAllText($vehiclePath,$vehicle,$utf8)
 $rivalPath=Join-Path $root "Source/UndergroundGame/Private/UndergroundAIRival.cpp"
 $rival=[System.IO.File]::ReadAllText($rivalPath)
