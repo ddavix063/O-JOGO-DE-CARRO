@@ -156,7 +156,7 @@ $mode=[System.IO.File]::ReadAllText($modePath)
 if($mode -notmatch "UndergroundRaceTrack.h"){
     $mode=$mode.Replace('#include "UndergroundCityGenerator.h"','#include "UndergroundRaceTrack.h"'+$nl+'#include "UndergroundAIRival.h"')
     $mode=$mode.Replace('GetWorld()->SpawnActor<AUndergroundCityGenerator>(AUndergroundCityGenerator::StaticClass(), FVector::ZeroVector, FRotator::ZeroRotator, P);','GetWorld()->SpawnActor<AUndergroundRaceTrack>(AUndergroundRaceTrack::StaticClass(), FVector::ZeroVector, FRotator::ZeroRotator, P);'+$nl+'    for(int32 I=0;I<5;++I){AUndergroundAIRival* Rival=GetWorld()->SpawnActor<AUndergroundAIRival>(AUndergroundAIRival::StaticClass(),FVector::ZeroVector,FRotator::ZeroRotator,P);if(Rival)Rival->ConfigureRival(4.62f+I*0.035f,0.92f+I*0.035f,I+1);}')
-    // Remove city-only systems: the current game loop is circuit racing only.
+    # Remove city-only systems: the current game loop is circuit racing only.
     $mode=[regex]::Replace($mode,'(?m)^\s*GetWorld\(\)->SpawnActor<AUnderground(?:TrafficDirector|DayNightCycle|PoliceDirector|DeliveryMission)>.*?;\r?\n','')
     $mode=$mode.Replace('FVector(3600.0f,0.0f,0.0f)','FVector(0.0f,-2550.0f,0.0f)')
     [System.IO.File]::WriteAllText($modePath,$mode,$utf8)
