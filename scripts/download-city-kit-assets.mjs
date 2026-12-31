@@ -38,6 +38,23 @@ const packs = [
       "models/crowd_mechanic_man_navy_overalls.glb",
       "models/crowd_marshal_man_orange_vest.glb"
     ]
+  },
+  {
+    repository: "kayquer/rally-cars-low-poly-3d-models",
+    destination: "cars",
+    maxBytes: 300 * 1024,
+    files: [
+      "models/rally_convertible_alecrim.glb",
+      "models/rally_convertible_pipa.glb",
+      "models/rally_minivan_aguaceiro.glb",
+      "models/rally_van_correio.glb",
+      "models/rally_truck_brutamontes.glb",
+      "models/rally_wagon_bonanca.glb",
+      "models/rally_hatchback_pitanga.glb",
+      "models/rally_sedan_trovador.glb",
+      "models/rally_suv_sertao.glb",
+      "models/rally_coupe_sideral.glb"
+    ]
   }
 ];
 for (const pack of packs) {

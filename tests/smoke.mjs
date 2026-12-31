@@ -44,6 +44,7 @@ try {
   if(ready.cityKitModels<7)throw new Error("Expected Brazilian city-kit props to load: "+ready.cityKitModels);
   if(ready.cityKitBuildings<8)throw new Error("Expected the expanded Brazilian town buildings: "+ready.cityKitBuildings);
   if(ready.pedestrians<3||ready.pedestrianAnimations!==ready.pedestrians)throw new Error("Animated pedestrian population failed to load: "+JSON.stringify({count:ready.pedestrians,animations:ready.pedestrianAnimations}));
+  if(ready.carCatalogue?.length!==20||ready.loadedCarModels!==20||ready.carButtons?.length!==19)throw new Error("Expanded 20-car dealership did not load completely: "+JSON.stringify({catalogue:ready.carCatalogue?.length,loaded:ready.loadedCarModels,buttons:ready.carButtons?.length}));
   if(ready.trafficModels<4)throw new Error("Expected imported traffic cars; got "+ready.trafficModels);
   if(ready.activeCarVisual!=="street")throw new Error("Player car GLB did not load: "+ready.activeCarVisual);
   if(!ready.engineKeys.includes("v6")||!ready.engineKeys.includes("v8")||ready.engineButtons.length!==3)throw new Error("Engine swap catalogue/buttons mismatch: "+JSON.stringify({keys:ready.engineKeys,buttons:ready.engineButtons}));
