@@ -12,7 +12,6 @@ namespace Underground.Vehicle
         [Header("Powertrain")]
         [SerializeField, Min(0f)] private float peakTorque = 520f;
         [SerializeField, Min(1f)] private float maxSpeedKph = 220f;
-        [SerializeField, Range(0f, 1f)] private float frontDriveShare = 0.5f;
         [SerializeField] private AnimationCurve torqueBySpeed = AnimationCurve.EaseInOut(0f, 1f, 1f, 0.25f);
 
         [Header("Handling")]
@@ -66,7 +65,6 @@ namespace Underground.Vehicle
         private void FixedUpdate()
         {
             if (body == null || axles.Count == 0) return;
-
             ApplyDownforce();
             ApplyAntiRoll();
             ApplyAxleForces();
