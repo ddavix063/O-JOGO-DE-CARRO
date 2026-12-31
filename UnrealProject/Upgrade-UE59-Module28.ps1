@@ -37,26 +37,46 @@ bool UUndergroundCareerSubsystem::SellVehicle(FName VehicleId,int32 SalePrice)
 
 $vehicleHPath=Join-Path $root "Source/UndergroundGame/Public/UndergroundVehiclePawn.h"
 $vehicleH=[System.IO.File]::ReadAllText($vehicleHPath)
-if($vehicleH -notmatch "PurchaseNextVehicle"){
+if($vehicleH -notmatch 'class UStaticMesh;'){
     $vehicleH=$vehicleH.Replace("class UStaticMeshComponent;","class UStaticMeshComponent;"+$nl+"class UStaticMesh;")
-    $vehicleH=$vehicleH.Replace("void BuyWheelPackage();","void BuyWheelPackage();"+$nl+"    void PurchaseNextVehicle();"+$nl+"    void CycleOwnedVehicle();"+$nl+"    void SellSelectedVehicle();"+$nl+"    FString GetVehicleModelName() const;")
-    $vehicleH=$vehicleH.Replace("TObjectPtr<UStaticMeshComponent> BodyShell;","TObjectPtr<UStaticMeshComponent> BodyShell;"+$nl+"    UPROPERTY() TObjectPtr<UStaticMesh> StandardVehicleMesh;"+$nl+"    UPROPERTY() TObjectPtr<UStaticMesh> ElectricVehicleMesh;"+$nl+"    UPROPERTY() TObjectPtr<UStaticMesh> TaxiVehicleMesh;"+$nl+"    UPROPERTY() TObjectPtr<UStaticMesh> TruckVehicleMesh;"+$nl+"    UPROPERTY(EditAnywhere, Category=""Vehicle|Performance"") float VehiclePowerMultiplier=1.0f;"+$nl+"    UPROPERTY() FName CurrentVehicleId=FName(""starter_coupe"");")
-    $vehicleH=$vehicleH.Replace("void ApplyDrivingForces(float DeltaSeconds);","void ApplyDrivingForces(float DeltaSeconds);"+$nl+"    void ApplyVehicleModel(FName VehicleId);")
-    [System.IO.File]::WriteAllText($vehicleHPath,$vehicleH,$utf8)
 }
+if($vehicleH -notmatch 'StandardVehicleMesh;'){
+    $vehicleH=$vehicleH.Replace("TObjectPtr<UStaticMeshComponent> BodyShell;","TObjectPtr<UStaticMeshComponent> BodyShell;"+$nl+"    UPROPERTY() TObjectPtr<UStaticMesh> StandardVehicleMesh;"+$nl+"    UPROPERTY() TObjectPtr<UStaticMesh> ElectricVehicleMesh;"+$nl+"    UPROPERTY() TObjectPtr<UStaticMesh> TaxiVehicleMesh;"+$nl+"    UPROPERTY() TObjectPtr<UStaticMesh> TruckVehicleMesh;")
+}
+if($vehicleH -notmatch 'VehiclePowerMultiplier='){
+    $vehicleH=$vehicleH.Replace("TObjectPtr<UStaticMesh> TruckVehicleMesh;","TObjectPtr<UStaticMesh> TruckVehicleMesh;"+$nl+"    UPROPERTY(EditAnywhere, Category=""Vehicle|Performance"") float VehiclePowerMultiplier=1.0f;")
+}
+if($vehicleH -notmatch 'CurrentVehicleId='){
+    $vehicleH=$vehicleH.Replace("VehiclePowerMultiplier=1.0f;","VehiclePowerMultiplier=1.0f;"+$nl+"    UPROPERTY() FName CurrentVehicleId=FName(""starter_coupe"");")
+}
+if($vehicleH -notmatch 'void PurchaseNextVehicle\(\);'){
+    $vehicleH=$vehicleH.Replace("void BuyWheelPackage();","void BuyWheelPackage();"+$nl+"    void PurchaseNextVehicle();"+$nl+"    void CycleOwnedVehicle();"+$nl+"    void SellSelectedVehicle();"+$nl+"    FString GetVehicleModelName() const;")
+}
+if($vehicleH -notmatch 'void ApplyVehicleModel'){
+    $vehicleH=$vehicleH.Replace("void ApplyDrivingForces(float DeltaSeconds);","void ApplyDrivingForces(float DeltaSeconds);"+$nl+"    void ApplyVehicleModel(FName VehicleId);")
+}
+[System.IO.File]::WriteAllText($vehicleHPath,$vehicleH,$utf8)
 
 $vehicleCppPath=Join-Path $root "Source/UndergroundGame/Private/UndergroundVehiclePawn.cpp"
 $vehicleCpp=[System.IO.File]::ReadAllText($vehicleCppPath)
 if($vehicleCpp -notmatch "ElectricVehicleMesh")
 {
-    $starterFinderIndex=$vehicleCpp.IndexOf('static ConstructorHelpers::FObjectFinder<UStaticMesh> CarBody(')
+    $standardFinderName='StarterCar'
+    $starterFinderIndex=$vehicleCpp.IndexOf('static ConstructorHelpers::FObjectFinder<UStaticMesh> StarterCar(')
+    if($starterFinderIndex -lt 0){
+        $standardFinderName='CarBody'
+        $starterFinderIndex=$vehicleCpp.IndexOf('static ConstructorHelpers::FObjectFinder<UStaticMesh> CarBody(')
+    }
     if($starterFinderIndex -lt 0){throw "Could not locate starter car asset finder"}
-    $finderLineEnd=$vehicleCpp.IndexOf($nl,$starterFinderIndex)
-    if($finderLineEnd -lt 0){throw "Could not locate end of starter car finder line"}
-    $extraFinders=$nl+'    static ConstructorHelpers::FObjectFinder<UStaticMesh> ElectricCar(TEXT("/Game/UNDERGROUND/CC0CityKit/SM_CarroEletrico.SM_CarroEletrico"));'+$nl+'    static ConstructorHelpers::FObjectFinder<UStaticMesh> TaxiCar(TEXT("/Game/UNDERGROUND/CC0CityKit/SM_Taxi.SM_Taxi"));'+$nl+'    static ConstructorHelpers::FObjectFinder<UStaticMesh> UtilityTruck(TEXT("/Game/UNDERGROUND/CC0CityKit/SM_Caminhao.SM_Caminhao"));'+$nl+'    if(ElectricCar.Succeeded()) ElectricVehicleMesh=ElectricCar.Object;'+$nl+'    if(TaxiCar.Succeeded()) TaxiVehicleMesh=TaxiCar.Object;'+$nl+'    if(UtilityTruck.Succeeded()) TruckVehicleMesh=UtilityTruck.Object;'
-    $vehicleCpp=$vehicleCpp.Insert($finderLineEnd,$extraFinders)
-    $vehicleCpp=$vehicleCpp.Replace('        bHasCC0BodyShell=true;','        bHasCC0BodyShell=true;'+$nl+'        StandardVehicleMesh=CarBody.Object;')
-}
+    if($vehicleCpp -notmatch "ElectricVehicleMesh"){
+        $finderLineEnd=$vehicleCpp.IndexOf($nl,$starterFinderIndex)
+        if($finderLineEnd -lt 0){throw "Could not locate end of starter car finder line"}
+        $extraFinders=$nl+'    static ConstructorHelpers::FObjectFinder<UStaticMesh> ElectricCar(TEXT("/Game/UNDERGROUND/CC0CityKit/SM_CarroEletrico.SM_CarroEletrico"));'+$nl+'    static ConstructorHelpers::FObjectFinder<UStaticMesh> TaxiCar(TEXT("/Game/UNDERGROUND/CC0CityKit/SM_Taxi.SM_Taxi"));'+$nl+'    static ConstructorHelpers::FObjectFinder<UStaticMesh> UtilityTruck(TEXT("/Game/UNDERGROUND/CC0CityKit/SM_Caminhao.SM_Caminhao"));'+$nl+'    if(ElectricCar.Succeeded()) ElectricVehicleMesh=ElectricCar.Object;'+$nl+'    if(TaxiCar.Succeeded()) TaxiVehicleMesh=TaxiCar.Object;'+$nl+'    if(UtilityTruck.Succeeded()) TruckVehicleMesh=UtilityTruck.Object;'
+        $vehicleCpp=$vehicleCpp.Insert($finderLineEnd,$extraFinders)
+    }
+    if($vehicleCpp -notmatch "StandardVehicleMesh="){
+        $vehicleCpp=$vehicleCpp.Replace('        bHasCC0BodyShell=true;','        bHasCC0BodyShell=true;'+$nl+'        StandardVehicleMesh='+$standardFinderName+'.Object;')
+    }
 $oldBegin='void AUndergroundVehiclePawn::BeginPlay() { Super::BeginPlay(); Chassis->WakeAllRigidBodies(); }'
 $newBegin='void AUndergroundVehiclePawn::BeginPlay() { Super::BeginPlay(); Chassis->WakeAllRigidBodies(); if(UGameInstance* GI=GetWorld()?GetWorld()->GetGameInstance():nullptr) if(UUndergroundCareerSubsystem* Career=GI->GetSubsystem<UUndergroundCareerSubsystem>()) ApplyVehicleModel(Career->GetSelectedVehicleId()); }'
 if($vehicleCpp.Contains($oldBegin)){$vehicleCpp=$vehicleCpp.Replace($oldBegin,$newBegin)}
