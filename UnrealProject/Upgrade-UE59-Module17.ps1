@@ -113,18 +113,21 @@ if($cityCpp -notmatch "SM_CasaSimples"){
         {
             const float CX=(X-(BlocksPerSide-1)*0.5f)*BlockSpacing+BlockSpacing*0.5f;
             const float CY=(Y-(BlocksPerSide-1)*0.5f)*BlockSpacing+BlockSpacing*0.5f;
-            const FRotator HouseRotation(0.0f,CityRandom.FRandRange(0.0f,360.0f),0.0f);
-            ResidentialSimple->AddInstance(FTransform(HouseRotation,FVector(CX-360.0f,CY-320.0f,0.0f),FVector(4.5f)));
-            ResidentialMedium->AddInstance(FTransform(FRotator(0.0f,HouseRotation.Yaw+90.0f,0.0f),FVector(CX+420.0f,CY+300.0f,0.0f),FVector(4.5f)));
-            if((X+Y)%3==0) Commercial->AddInstance(FTransform(FRotator(0.0f,HouseRotation.Yaw,0.0f),FVector(CX,CY+760.0f,0.0f),FVector(4.5f)));
+            if(!((X==0 && Y==2)||(X==4 && Y==2)))
+            {
+                const FRotator HouseRotation(0.0f,CityRandom.FRandRange(0.0f,360.0f),0.0f);
+                ResidentialSimple->AddInstance(FTransform(HouseRotation,FVector(CX-360.0f,CY-320.0f,0.0f),FVector(4.5f)));
+                ResidentialMedium->AddInstance(FTransform(FRotator(0.0f,HouseRotation.Yaw+90.0f,0.0f),FVector(CX+420.0f,CY+300.0f,0.0f),FVector(4.5f)));
+                if((X+Y)%3==0) Commercial->AddInstance(FTransform(FRotator(0.0f,HouseRotation.Yaw,0.0f),FVector(CX-700.0f,CY+800.0f,0.0f),FVector(4.5f)));
+            }
         }
-        GasStation->AddInstance(FTransform(FRotator(0.0f,90.0f,0.0f),FVector(-3600.0f,0.0f,0.0f),FVector(5.0f)));
-        Workshop->AddInstance(FTransform(FRotator(0.0f,-90.0f,0.0f),FVector(3600.0f,0.0f,0.0f),FVector(5.0f)));
+        GasStation->AddInstance(FTransform(FRotator(0.0f,90.0f,0.0f),FVector(-4800.0f,0.0f,0.0f),FVector(5.0f)));
+        Workshop->AddInstance(FTransform(FRotator(0.0f,-90.0f,0.0f),FVector(4800.0f,0.0f,0.0f)));
         if(Vegetation->GetStaticMesh())
             for(int32 I=0;I<18;++I)
             {
-                const float X=CityRandom.FRandRange(-5200.0f,5200.0f);
-                const float Y=CityRandom.FRandRange(-5200.0f,5200.0f);
+                const float X=(I%2==0)?-7000.0f:7000.0f;
+                const float Y=-4800.0f+(I/2)*1200.0f;
                 Vegetation->AddInstance(FTransform(FRotator(0.0f,CityRandom.FRandRange(0.0f,360.0f),0.0f),FVector(X,Y,105.0f),FVector(3.5f)));
             }
     }
