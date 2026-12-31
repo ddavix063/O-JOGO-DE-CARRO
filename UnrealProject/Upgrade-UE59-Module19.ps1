@@ -31,7 +31,7 @@ void AUndergroundVehiclePawn::UpdateFuel(float DeltaSeconds)
 void AUndergroundVehiclePawn::RefuelAtStation()
 {
     if(!GetWorld() || !GetWorld()->GetGameInstance()) return;
-    const float Distance=FVector::Dist2D(GetActorLocation(),FVector(-3600.0f,0.0f,0.0f));
+    const float Distance=FVector::Dist2D(GetActorLocation(),FVector(-4800.0f,0.0f,0.0f));
     if(Distance>750.0f || FuelAmount>=99.9f) return;
     UUndergroundCareerSubsystem* Career=GetWorld()->GetGameInstance()->GetSubsystem<UUndergroundCareerSubsystem>();
     const int32 Cost=FMath::CeilToInt((100.0f-FuelAmount)*8.0f);
