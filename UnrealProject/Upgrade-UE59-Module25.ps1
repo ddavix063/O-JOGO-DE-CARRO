@@ -13,16 +13,20 @@ $trackCppPath=Join-Path $root "Source/UndergroundGame/Private/UndergroundRaceTra
 $trackCpp=[System.IO.File]::ReadAllText($trackCppPath)
 if($trackCpp -notmatch 'TEXT\("PitArea"\)'){
     $trackCpp=$trackCpp.Replace('Markings->SetupAttachment(Ground);','Markings->SetupAttachment(Ground);'+$nl+'    PitArea=CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("PitArea"));PitArea->SetupAttachment(Ground);'+$nl+'    GarageBuilding=CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("GarageBuilding"));GarageBuilding->SetupAttachment(Ground);')
-    $trackCpp=$trackCpp.Replace('Markings->SetStaticMesh(Cube.Object);','Markings->SetStaticMesh(Cube.Object);PitArea->SetStaticMesh(Cube.Object);GarageBuilding->SetStaticMesh(Cube.Object);')
+    $trackCpp=$trackCpp.Replace('Markings->SetStaticMesh(Cube.Object);','Markings->SetStaticMesh(Cube.Object);
+        static ConstructorHelpers::FObjectFinder<UStaticMesh> PitRoad(TEXT("/Game/UNDERGROUND/CC0CityKit/SM_AsfaltoReta.SM_AsfaltoReta"));
+        static ConstructorHelpers::FObjectFinder<UStaticMesh> PitGarage(TEXT("/Game/UNDERGROUND/CC0CityKit/SM_Oficina.SM_Oficina"));
+        PitArea->SetStaticMesh(PitRoad.Succeeded()?PitRoad.Object:Cube.Object);
+        GarageBuilding->SetStaticMesh(PitGarage.Succeeded()?PitGarage.Object:Cube.Object);')
     $needle='    // Checkered start/finish stripe across the main straight.'
     $addition=@'
     // Paved link from the east city road into the circuit.
     Asphalt->AddInstance(FTransform(FRotator::ZeroRotator,FVector(-7300.0f,0.0f,-10.0f),FVector(34.0f,16.0f,0.22f)));
     // Pit apron and garage sit just outside the start/finish bend.
     PitArea->SetCollisionProfileName(TEXT("BlockAll"));
-    PitArea->AddInstance(FTransform(FRotator::ZeroRotator,FVector(0.0f,-2500.0f,-7.0f),FVector(12.0f,9.0f,0.16f)));
+    PitArea->AddInstance(FTransform(FRotator::ZeroRotator,FVector(0.0f,-2500.0f,-10.0f),FVector(6.0f,4.5f,0.1f)));
     GarageBuilding->SetCollisionProfileName(TEXT("BlockAll"));
-    GarageBuilding->AddInstance(FTransform(FRotator::ZeroRotator,FVector(0.0f,-2300.0f,111.0f),FVector(6.0f,4.0f,2.2f)));
+    GarageBuilding->AddInstance(FTransform(FRotator::ZeroRotator,FVector(0.0f,-2500.0f,-22.0f),FVector(6.0f,4.0f,2.2f)));
 '@
     if(!$trackCpp.Contains($needle)){throw "Could not locate start/finish section for pit garage"}
     $trackCpp=$trackCpp.Replace($needle,$addition+$needle)
