@@ -70,7 +70,7 @@ namespace Underground.EditorTools
         {
             var root = new GameObject("Player - Prototype Coupe");
             root.transform.SetParent(parent);
-            root.transform.position = new Vector3(0f, 0.95f, -48f);
+            root.transform.position = new Vector3(-12f, 0.95f, -48f);
             root.transform.rotation = Quaternion.Euler(0f, 90f, 0f);
 
             var body = root.AddComponent<Rigidbody>();
