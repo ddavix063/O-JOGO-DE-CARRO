@@ -19,7 +19,7 @@ jobs:
       - name: Generate Unreal project files
         shell: pwsh
         run: ./UnrealProject/Setup-UE59.ps1
-      - name: Validate project descriptor and source layout
+      - name: Install engine and transmission module\n        shell: pwsh\n        run: ./UnrealProject/Upgrade-UE59-Module2.ps1\n      - name: Validate project descriptor and source layout
         shell: pwsh
         run: |
           $project = Get-Content ./UnrealProject/UNDERGROUND.uproject -Raw | ConvertFrom-Json
@@ -33,7 +33,7 @@ jobs:
             "UndergroundGameMode.h",
             "UndergroundGameMode.cpp",
             "UndergroundPlayerController.h",
-            "UndergroundPlayerController.cpp"
+            "UndergroundPlayerController.cpp",\n            "UndergroundEngineComponent.h",\n            "UndergroundEngineComponent.cpp",\n            "UndergroundHUD.h",\n            "UndergroundHUD.cpp"
           )
           foreach ($file in $required) {
             $matches = Get-ChildItem ./UnrealProject/Source/UndergroundGame -Recurse -Filter $file
