@@ -1,4 +1,4 @@
-# UNDERGROUND UE 5.9 - Module 23: closed circuit, racing line and AI rivals
+# UNDERGROUND UE 5.9 - Module 23: optional race venue and AI rivals, preserving the open city
 $ErrorActionPreference="Stop"
 $root=Join-Path (Get-Location) "UnrealProject"
 $utf8=New-Object System.Text.UTF8Encoding($false)
@@ -19,6 +19,7 @@ public:
 protected:
     virtual void BeginPlay() override;
 private:
+    UPROPERTY(VisibleAnywhere) TObjectPtr<UInstancedStaticMeshComponent> Ground;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UInstancedStaticMeshComponent> Asphalt;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UInstancedStaticMeshComponent> Barriers;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UInstancedStaticMeshComponent> Markings;
@@ -33,13 +34,22 @@ AUndergroundRaceTrack::AUndergroundRaceTrack()
 {
     PrimaryActorTick.bCanEverTick=false;
     static ConstructorHelpers::FObjectFinder<UStaticMesh> Cube(TEXT("/Engine/BasicShapes/Cube.Cube"));
-    Asphalt=CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("Asphalt"));
-    SetRootComponent(Asphalt);
-    Barriers=CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("Barriers"));
-    Barriers->SetupAttachment(Asphalt);
-    Markings=CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("Markings"));
-    Markings->SetupAttachment(Asphalt);
-    if(Cube.Succeeded()){Asphalt->SetStaticMesh(Cube.Object);Barriers->SetStaticMesh(Cube.Object);Markings->SetStaticMesh(Cube.Object);}
+    Ground=CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("TrackGround"));
+    SetRootComponent(Ground);
+    Asphalt=CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("TrackAsphalt"));
+    Asphalt->SetupAttachment(Ground);
+    Barriers=CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("TrackBarriers"));
+    Barriers->SetupAttachment(Ground);
+    Markings=CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("TrackMarkings"));
+    Markings->SetupAttachment(Ground);
+    if(Cube.Succeeded())
+    {
+        Ground->SetStaticMesh(Cube.Object);
+        Asphalt->SetStaticMesh(Cube.Object);
+        Barriers->SetStaticMesh(Cube.Object);
+        Markings->SetStaticMesh(Cube.Object);
+    }
+    Ground->SetCollisionProfileName(TEXT("BlockAll"));
     Asphalt->SetCollisionProfileName(TEXT("BlockAll"));
     Barriers->SetCollisionProfileName(TEXT("BlockAll"));
     Markings->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -50,12 +60,13 @@ void AUndergroundRaceTrack::BuildTrack()
     constexpr int32 Segments=96;
     constexpr float RadiusX=5600.0f,RadiusY=3400.0f;
     constexpr float RoadWidth=1600.0f;
+    Ground->AddInstance(FTransform(FRotator::ZeroRotator,FVector(0,0,-60),FVector(150,100,1.0f)));
     const float Step=2.0f*PI/static_cast<float>(Segments);
     for(int32 I=0;I<Segments;++I)
     {
         const float A0=I*Step,A1=(I+1)*Step,AM=(A0+A1)*0.5f;
-        const FVector P0(RadiusX*FMath::Cos(A0),RadiusY*FMath::Sin(A0),-60.0f);
-        const FVector P1(RadiusX*FMath::Cos(A1),RadiusY*FMath::Sin(A1),-60.0f);
+        const FVector P0(RadiusX*FMath::Cos(A0),RadiusY*FMath::Sin(A0),-10.0f);
+        const FVector P1(RadiusX*FMath::Cos(A1),RadiusY*FMath::Sin(A1),-10.0f);
         const FVector Mid=(P0+P1)*0.5f;
         const float Length=FVector::Dist2D(P0,P1);
         const float Yaw=FMath::RadiansToDegrees(FMath::Atan2(P1.Y-P0.Y,P1.X-P0.X));
@@ -67,16 +78,13 @@ void AUndergroundRaceTrack::BuildTrack()
             Barriers->AddInstance(FTransform(FRotator(0,Yaw,0),Edge+FVector(0,0,75),FVector(Length/100.0f+0.12f,0.28f,1.5f)));
         }
         if(I%2==0)
-        {
-            Markings->AddInstance(FTransform(FRotator(0,Yaw,0),Mid+FVector(0,0,54),FVector(Length/100.0f*0.42f,0.035f,0.018f)));
-        }
+            Markings->AddInstance(FTransform(FRotator(0,Yaw,0),Mid+FVector(0,0,12),FVector(Length/100.0f*0.42f,0.035f,0.018f)));
     }
-    // Start/finish stripe across the full track.
+    // Checkered start/finish stripe across the main straight.
     for(int32 I=0;I<16;++I)
     {
-        const float Y=-RoadWidth*0.5f+(I+0.5f)*(RoadWidth/16.0f);
-        const float Z=54.0f;
-        Markings->AddInstance(FTransform(FRotator::ZeroRotator,FVector(0,-RadiusY+Y,Z),FVector(0.45f,0.48f,0.025f)));
+        const float X=RadiusX-RoadWidth*0.5f+(I+0.5f)*(RoadWidth/16.0f);
+        Markings->AddInstance(FTransform(FRotator::ZeroRotator,FVector(X,0,2),FVector(0.48f,0.45f,0.025f)));
     }
 }
 '@
@@ -98,9 +106,9 @@ private:
     UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> Body;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> Cabin;
     UPROPERTY(VisibleAnywhere) TArray<TObjectPtr<UStaticMeshComponent>> Wheels;
-    UPROPERTY() TArray<FVector> Route;
-    int32 TargetIndex=1;
-    float CruiseSpeed=700.0f;
+    FVector TrackCenter=FVector::ZeroVector;
+    float Phase=0.0f;
+    float SpeedScale=1.0f;
     float LaneOffset=0.0f;
 };
 '@
@@ -127,34 +135,26 @@ AUndergroundAIRival::AUndergroundAIRival()
         UStaticMeshComponent* Wheel=CreateDefaultSubobject<UStaticMeshComponent>(*FString::Printf(TEXT("RivalWheel%d"),I));
         Wheel->SetupAttachment(Body);
         if(Cylinder.Succeeded()){Wheel->SetStaticMesh(Cylinder.Object);Wheel->SetRelativeLocation(WheelPositions[I]);Wheel->SetRelativeRotation(FRotator(0,0,90));Wheel->SetRelativeScale3D(FVector(0.36f,0.18f,0.36f));}
-        Wheel->SetCollisionEnabled(ECollisionEnabled::NoCollision);Wheels.Add(Wheel);
+        Wheel->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Wheels.Add(Wheel);
     }
 }
 void AUndergroundAIRival::ConfigureRival(float InPhase,float InSpeedScale,int32 InNumber)
 {
-    LaneOffset=160.0f+static_cast<float>(InNumber%3)*190.0f;
-    const float L=LaneOffset;
-    Route={
-        FVector(3500.0f,-1200.0f+L,50.0f),
-        FVector(6000.0f-L,-1200.0f+L,50.0f),
-        FVector(6000.0f-L,1200.0f-L,50.0f),
-        FVector(-1200.0f+L,1200.0f-L,50.0f),
-        FVector(-1200.0f+L,-1200.0f+L,50.0f)
-    };
-    CruiseSpeed=FMath::Clamp(700.0f*InSpeedScale,500.0f,950.0f);
-    TargetIndex=FMath::Clamp(InNumber,0,Route.Num()-1);
-    if(Route.Num()>0) SetActorLocation(Route[TargetIndex]);
+    TrackCenter=GetActorLocation();
+    Phase=InPhase;
+    SpeedScale=InSpeedScale;
+    LaneOffset=static_cast<float>((InNumber%3)-1)*360.0f;
+    const FVector Pos=TrackCenter+FVector((5600.0f+LaneOffset)*FMath::Cos(Phase),(3400.0f+LaneOffset)*FMath::Sin(Phase),43.0f);
+    SetActorLocation(Pos);
 }
 void AUndergroundAIRival::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
-    if(Route.Num()<2) return;
-    if(FVector::DistSquared2D(GetActorLocation(),Route[TargetIndex])<FMath::Square(220.0f))
-        TargetIndex=(TargetIndex+1)%Route.Num();
-    const FVector Direction=(Route[TargetIndex]-GetActorLocation()).GetSafeNormal2D();
-    SetActorLocation(GetActorLocation()+Direction*CruiseSpeed*DeltaSeconds);
-    if(!Direction.IsNearlyZero())
-        SetActorRotation(FMath::RInterpTo(GetActorRotation(),Direction.Rotation(),DeltaSeconds,4.0f));
+    Phase=FMath::Fmod(Phase+DeltaSeconds*0.55f*SpeedScale,2.0f*PI);
+    const FVector Pos=TrackCenter+FVector((5600.0f+LaneOffset)*FMath::Cos(Phase),(3400.0f+LaneOffset)*FMath::Sin(Phase),43.0f);
+    const FVector Tangent(-5600.0f*FMath::Sin(Phase),3400.0f*FMath::Cos(Phase),0.0f);
+    SetActorLocationAndRotation(Pos,Tangent.Rotation());
 }
 '@
 foreach($entry in $files.GetEnumerator()){
@@ -165,15 +165,14 @@ foreach($entry in $files.GetEnumerator()){
 }
 $modePath=Join-Path $root "Source/UndergroundGame/Private/UndergroundGameMode.cpp"
 $mode=[System.IO.File]::ReadAllText($modePath)
-if($mode -notmatch "UndergroundAIRival.h"){
-    $mode=$mode.Replace('#include "UndergroundCityGenerator.h"','#include "UndergroundCityGenerator.h"'+$nl+'#include "UndergroundAIRival.h"')
-    $needle='            if (Checkpoint) Checkpoint->InitializeCheckpoint(RaceEvent,I+1);'
-    $rivals='        for(int32 I=0;I<5;++I){AUndergroundAIRival* Rival=GetWorld()->SpawnActor<AUndergroundAIRival>(AUndergroundAIRival::StaticClass(),FVector::ZeroVector,FRotator::ZeroRotator,P);if(Rival)Rival->ConfigureRival(0.0f,0.92f+I*0.035f,I);}'
-    $mode=$mode.Replace($needle,$needle+$nl+$rivals)
-    [System.IO.File]::WriteAllText($modePath,$mode,$utf8)
+if($mode -notmatch "UndergroundRaceTrack.h"){
+    $mode=$mode.Replace('#include "UndergroundCityGenerator.h"','#include "UndergroundCityGenerator.h"'+$nl+'#include "UndergroundRaceTrack.h"'+$nl+'#include "UndergroundAIRival.h"')
 }
-$controllerPath=Join-Path $root "Source/UndergroundGame/Private/UndergroundPlayerController.cpp"
-$controller=[System.IO.File]::ReadAllText($controllerPath)
-$controller=$controller.Replace('FVector(0,-1200,180), FRotator::ZeroRotator','FVector(0,-3400,180), FRotator(0,0,0)')
-[System.IO.File]::WriteAllText($controllerPath,$controller,$utf8)
-Write-Host "UNDERGROUND Module 23 installed: closed asphalt circuit, barriers, start stripe and five AI rivals."
+if($mode -notmatch "SpawnActor<AUndergroundRaceTrack>"){
+    $needle='GetWorld()->SpawnActor<AUndergroundCityGenerator>(AUndergroundCityGenerator::StaticClass(), FVector::ZeroVector, FRotator::ZeroRotator, P);'
+    $addition=$needle+$nl+'    GetWorld()->SpawnActor<AUndergroundRaceTrack>(AUndergroundRaceTrack::StaticClass(),FVector(15000.0f,0.0f,0.0f),FRotator::ZeroRotator,P);'+$nl+'    for(int32 I=0;I<5;++I){AUndergroundAIRival* Rival=GetWorld()->SpawnActor<AUndergroundAIRival>(AUndergroundAIRival::StaticClass(),FVector(15000.0f,0.0f,0.0f),FRotator::ZeroRotator,P);if(Rival)Rival->ConfigureRival(0.35f+I*0.32f,0.92f+I*0.035f,I+1);}'
+    if(!$mode.Contains($needle)){throw "Could not find city generator spawn point to add the optional race venue"}
+    $mode=$mode.Replace($needle,$addition)
+}
+[System.IO.File]::WriteAllText($modePath,$mode,$utf8)
+Write-Host "UNDERGROUND Module 23 installed: optional closed circuit and five AI rivals beyond the city, preserving the open-world systems."
