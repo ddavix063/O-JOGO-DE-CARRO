@@ -38,7 +38,6 @@ $files["Source/UndergroundGame/Private/UndergroundDeliveryMission.cpp"] = @'
 #include "UndergroundDeliveryMission.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/SceneComponent.h"
-#include "Components/SceneComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
 #include "Engine/GameInstance.h"
