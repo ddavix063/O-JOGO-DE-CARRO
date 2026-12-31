@@ -16,7 +16,7 @@ $raceCppPath=Join-Path $root "Source/UndergroundGame/Private/UndergroundRaceEven
 $raceCpp=[System.IO.File]::ReadAllText($raceCppPath)
 if($raceCpp -notmatch "AUndergroundDayNightCycle")
 {
-    $raceCpp=$raceCpp.Replace('#include "Engine/World.h"','#include "Engine/World.h"'+$nl+'#include "Kismet/GameplayStatics.h"'+$nl+'#include "UndergroundDayNightCycle.h"'+$nl+'#include "UndergroundWantedComponent.h"')
+    $raceCpp=$raceCpp.Replace('#include "Engine/World.h"','#include "Engine/World.h"'+$nl+'#include "Kismet/GameplayStatics.h"'+$nl+'#include "UndergroundDayNightCycle.h"'+$nl+'#include "UndergroundWantedComponent.h"'+$nl+'#include "GameFramework/Pawn.h"')
     $old='    Career->AddCredits(RewardCredits); Career->AddExperience(RewardXP);'
     $new=@'
     float TimeOfDay=12.0f;
