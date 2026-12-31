@@ -8,7 +8,7 @@ $files["Source/UndergroundGame/Public/UndergroundDeliveryMission.h"] = @'
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "UndergroundDeliveryMission.generated.h"
-class UStaticMeshComponent;
+class UStaticMeshComponent;\nclass USceneComponent;
 UENUM(BlueprintType)
 enum class EUndergroundDeliveryState : uint8 { WaitingForPickup, CarryingPackage, Delivered };
 UCLASS()
@@ -22,7 +22,7 @@ public:
     UFUNCTION(BlueprintPure, Category="Jobs") float GetDistanceToObjective() const;
 private:
     void UpdateObjectiveVisuals();
-    UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> PickupMarker;
+    UPROPERTY(VisibleAnywhere) TObjectPtr<USceneComponent> SceneRoot;\n    UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> PickupMarker;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> DropoffMarker;
     UPROPERTY() EUndergroundDeliveryState State=EUndergroundDeliveryState::WaitingForPickup;
     UPROPERTY(EditAnywhere, Category="Jobs") FVector PickupLocation=FVector(700,500,100);
