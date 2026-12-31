@@ -70,7 +70,7 @@ namespace Underground.EditorTools
             var root = new GameObject("Player - Prototype Coupe");
             root.transform.SetParent(parent);
             root.transform.position = new Vector3(0f, 0.95f, -48f);
-            root.transform.rotation = Quaternion.identity;
+            root.transform.rotation = Quaternion.Euler(0f, 90f, 0f);
 
             var body = root.AddComponent<Rigidbody>();
             body.mass = 1320f;
@@ -187,7 +187,7 @@ namespace Underground.EditorTools
             line.name = "Start Finish Line";
             line.transform.SetParent(parent);
             line.transform.position = new Vector3(0f, 0.265f, -48f);
-            line.transform.localScale = new Vector3(12.8f, 0.018f, 0.55f);
+            line.transform.localScale = new Vector3(0.55f, 0.018f, 12.8f);
             line.GetComponent<Renderer>().sharedMaterial = material;
         }
 
@@ -211,13 +211,13 @@ namespace Underground.EditorTools
             CreateControlButton(canvas.transform, input, "RIGHT", VehicleTouchButton.Control.SteerRight,
                 Vector2.zero, Vector2.zero, new Vector2(365f, 170f), new Vector2(115f, 110f));
             CreateControlButton(canvas.transform, input, "GAS", VehicleTouchButton.Control.Accelerate,
-                Vector2.one, Vector2.one, new Vector2(-155f, 175f), new Vector2(145f, 145f));
+                Vector2.right, Vector2.right, new Vector2(-155f, 175f), new Vector2(145f, 145f));
             CreateControlButton(canvas.transform, input, "BRAKE", VehicleTouchButton.Control.Brake,
-                Vector2.one, Vector2.one, new Vector2(-330f, 125f), new Vector2(120f, 110f));
+                Vector2.right, Vector2.right, new Vector2(-330f, 125f), new Vector2(120f, 110f));
             CreateControlButton(canvas.transform, input, "REV", VehicleTouchButton.Control.Reverse,
-                Vector2.one, Vector2.one, new Vector2(-475f, 110f), new Vector2(105f, 95f));
+                Vector2.right, Vector2.right, new Vector2(-475f, 110f), new Vector2(105f, 95f));
             CreateControlButton(canvas.transform, input, "HANDBRAKE", VehicleTouchButton.Control.Handbrake,
-                Vector2.one, Vector2.one, new Vector2(-160f, 335f), new Vector2(145f, 70f));
+                Vector2.right, Vector2.right, new Vector2(-160f, 335f), new Vector2(145f, 70f));
         }
 
         private static void CreateControlButton(Transform parent, VehicleInputRouter input, string label,
