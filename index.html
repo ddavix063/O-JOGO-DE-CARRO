@@ -14,7 +14,7 @@
 #mini{position:absolute;top:82px;left:14px;width:clamp(82px,18vw,138px);aspect-ratio:1;border:1px solid #70dfff66;border-radius:12px;background:#06131bd9;box-shadow:0 8px 25px #0007}
 .speedbox{position:absolute;right:18px;bottom:clamp(122px,18vh,175px);text-align:right;text-shadow:0 4px 20px #000}.speedbox strong{display:block;font-size:clamp(48px,10vw,82px);font-weight:1000;font-style:italic;line-height:.8;letter-spacing:-4px}.speedbox small{display:block;margin-top:9px;color:var(--cyan);font-size:10px;letter-spacing:4px}.speedbox .gear{margin-top:7px;color:#e2ebf0;font-size:11px;letter-spacing:1px}
 .race-info{position:absolute;top:82px;left:50%;transform:translateX(-50%);min-width:155px;padding:8px 13px;text-align:center;border:1px solid #5bdcff55;border-radius:10px;background:#07131cdb;backdrop-filter:blur(8px)}.race-info b{display:block;color:var(--cyan);font-size:9px;letter-spacing:2px}.race-info strong{display:block;margin-top:3px;font-size:16px}.race-info small{display:block;margin-top:2px;color:#b2c4ce;font-size:9px}
-#pauseBtn{pointer-events:auto;position:absolute;right:14px;top:82px;width:39px;height:39px;border:1px solid #8bdfff55;border-radius:10px;background:#07131cdb;color:#fff;font-size:17px}
+#pauseBtn{pointer-events:auto;position:absolute;right:14px;top:82px;width:39px;height:39px;border:1px solid #8bdfff55;border-radius:10px;background:#07131cdb;color:#fff;font-size:17px}#cameraBtn{pointer-events:auto;position:absolute;right:14px;top:130px;min-width:39px;height:34px;padding:0 7px;border:1px solid #8bdfff55;border-radius:9px;background:#07131cdb;color:#fff;font-size:9px;font-weight:900;letter-spacing:.6px}.nitro-label{margin-top:8px;color:#a8c2ce;font-size:8px;letter-spacing:2px}.nitro-label span{color:#64e4ff}.nitro-track{width:92px;height:5px;margin-top:4px;margin-left:auto;border-radius:5px;background:#172b35;overflow:hidden}.nitro-track i{display:block;width:100%;height:100%;background:linear-gradient(90deg,#087f9d,#63e8ff);transition:width .1s}.touch-btn.nitro{width:48px;height:52px;font-size:10px;background:linear-gradient(160deg,#5d477f,#30254b);border-color:#b49aff77}
 #touchControls{position:absolute;left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:end;padding:0 13px;pointer-events:none}
 .steer-pad{display:grid;grid-template-columns:repeat(2,minmax(52px,65px));gap:7px;pointer-events:auto}.drive-pad{display:flex;align-items:end;gap:8px;pointer-events:auto}
 .touch-btn{height:58px;border:1px solid #c9f2ff70;border-radius:15px;background:linear-gradient(160deg,#142b39eF,#07131beF);color:#fff;font-size:20px;font-weight:900;box-shadow:0 5px 20px #0008;touch-action:none;-webkit-tap-highlight-color:transparent}.touch-btn.active{background:#087c99;border-color:#74e7ff;transform:scale(.97)}.touch-btn.gas{width:76px;height:91px;background:linear-gradient(160deg,#087f9d,#06465b);font-size:11px;letter-spacing:.4px;white-space:nowrap}.touch-btn.brake{width:65px;height:68px;font-size:10px;letter-spacing:1px}.touch-btn.hand{width:54px;height:51px;font-size:10px}
@@ -33,12 +33,12 @@
  <div class="top-stats"><div class="chip">POSIÇÃO<b id="position">6 / 6</b></div><div class="chip">VOLTA<b id="lap">1 / 3</b></div><div class="chip">MELHOR<b id="best">--:--</b></div></div>
  <canvas id="mini" width="180" height="180" aria-label="Mapa da pista"></canvas>
  <div class="race-info"><b>STREET CIRCUIT</b><strong id="raceStatus">AGUARDANDO</strong><small id="raceTime">00:00.000</small></div>
- <button id="pauseBtn" aria-label="Pausar corrida">Ⅱ</button>
- <div class="speedbox"><strong id="speed">000</strong><small>KM/H</small><div class="gear" id="gear">N • RACE MODE</div></div>
+ <button id="pauseBtn" aria-label="Pausar corrida">Ⅱ</button><button id="cameraBtn" aria-label="Alternar câmera">CAM</button>
+ <div class="speedbox"><strong id="speed">000</strong><small>KM/H</small><div class="gear" id="gear">N • RACE MODE</div><div class="nitro-label">NITRO <span id="nitroValue">100%</span></div><div class="nitro-track"><i id="nitroFill"></i></div></div>
  <div id="countdown">3</div>
  <div id="touchControls">
   <div class="steer-pad"><button class="touch-btn" data-control="left" aria-label="Virar para esquerda">◀</button><button class="touch-btn" data-control="right" aria-label="Virar para direita">▶</button></div>
-  <div class="drive-pad"><button class="touch-btn hand" data-control="handbrake" aria-label="Freio de mão">DRIFT</button><button class="touch-btn brake" data-control="brake" aria-label="Frear">FREIO</button><button class="touch-btn gas" data-control="gas" aria-label="Acelerar">ACELERAR</button></div>
+  <div class="drive-pad"><button class="touch-btn hand" data-control="handbrake" aria-label="Freio de mão">DRIFT</button><button class="touch-btn brake" data-control="brake" aria-label="Frear">FREIO</button><button class="touch-btn nitro" data-control="nitro" aria-label="Nitro">N2O</button><button class="touch-btn gas" data-control="gas" aria-label="Acelerar">ACELERAR</button></div>
  </div>
 </div>
 <div id="toast"></div>
@@ -161,11 +161,11 @@ function createCar(color,isPlayer=false){
  g.userData.wheels=wheels;g.userData.paint=paint;scene.add(g);return g;
 }
 const playerVisual=createCar(carPaints[0],true);
-const player={x:start.p.x+start.n.x*-3.2,z:start.p.z+start.n.z*-3.2,yaw:startYaw,speed:0,steer:0,progress:0,prevProgress:0,lap:0,finished:false};
+const player={x:start.p.x+start.n.x*-3.2,z:start.p.z+start.n.z*-3.2,yaw:startYaw,speed:0,steer:0,progress:0,prevProgress:0,lap:0,finished:false,nitro:100};
 const ai=Array.from({length:5},(_,i)=>{const v=createCar(carPaints[i+1]);return {visual:v,progress:(.985-i*.008+1)%1,speed:42+i*2.5,lane:(i%2?1:-1)*(2.5+(i%3)*1.2),finished:false};});
 function syncCar(obj,visual){visual.position.set(obj.x??visual.position.x,.03,obj.z??visual.position.z);visual.rotation.y=obj.yaw??visual.rotation.y;}
 function positionAt(progress,lane=0){const f=frameAt(progress);return {x:f.p.x+f.n.x*lane,z:f.p.z+f.n.z*lane,yaw:Math.atan2(f.d.x,f.d.z)};}
-function resetGrid(){player.x=start.p.x+start.n.x*-3.1;player.z=start.p.z+start.n.z*-3.1;player.yaw=startYaw;player.speed=0;player.steer=0;player.progress=0;player.prevProgress=0;player.lap=0;player.finished=false;ai.forEach((a,i)=>{a.progress=(.992-i*.012+1)%1;a.speed=39+i*2.2;a.finished=false;});syncCar(player,playerVisual);ai.forEach(a=>{const p=positionAt(a.progress,a.lane);a.visual.position.set(p.x,.03,p.z);a.visual.rotation.y=p.yaw;});}
+function resetGrid(){player.x=start.p.x+start.n.x*-3.1;player.z=start.p.z+start.n.z*-3.1;player.yaw=startYaw;player.speed=0;player.steer=0;player.progress=0;player.prevProgress=0;player.lap=0;player.finished=false;player.nitro=100;ai.forEach((a,i)=>{a.progress=(.992-i*.012+1)%1;a.speed=39+i*2.2;a.finished=false;});syncCar(player,playerVisual);ai.forEach(a=>{const p=positionAt(a.progress,a.lane);a.visual.position.set(p.x,.03,p.z);a.visual.rotation.y=p.yaw;});}
 resetGrid();
 
 const controls={gas:false,brake:false,left:false,right:false,handbrake:false};
@@ -175,22 +175,23 @@ function showToast(msg){const el=$("toast");el.textContent=msg;el.classList.add(
 function formatTime(ms){if(!Number.isFinite(ms)||ms<=0)return "00:00.000";const n=Math.floor(ms),m=Math.floor(n/60000),s=Math.floor(n/1000)%60,mm=n%1000;return String(m).padStart(2,"0")+":"+String(s).padStart(2,"0")+"."+String(mm).padStart(3,"0");}
 function beginRace(){if(mode==="loading")return;clearTimeout(raceCountdownTimer);resetGrid();mode="countdown";count=3;elapsed=0;lapStart=performance.now();$("menu").style.display="none";$("pauseMenu").style.display="none";$("finishMenu").style.display="none";$("raceStatus").textContent="PREPARE-SE";$("countdown").textContent="3";$("countdown").style.opacity=1;showToast("PREPARE-SE PARA LARGAR");raceCountdownTimer=setTimeout(()=>{if(mode==="countdown"){mode="race";raceStartTime=performance.now();lapStart=raceStartTime;$("raceStatus").textContent="VALENDO!";$("countdown").textContent="GO!";setTimeout(()=>$("countdown").style.opacity=0,650);}},3000);}
 function pauseRace(){if(mode==="race"){mode="paused";$("pauseMenu").style.display="grid";}else if(mode==="paused"){mode="race";$("pauseMenu").style.display="none";last=performance.now();}}
-$("startBtn").addEventListener("click",beginRace);$("againBtn").addEventListener("click",beginRace);$("restartBtn").addEventListener("click",beginRace);$("resumeBtn").addEventListener("click",pauseRace);$("pauseBtn").addEventListener("click",()=>{if(mode==="race"||mode==="paused")pauseRace();else if(mode==="countdown"){mode="paused";$("pauseMenu").style.display="grid";}});
+$("cameraBtn").addEventListener("click",()=>{camMode=(camMode+1)%2;showToast(camMode?"CÂMERA PRÓXIMA":"CÂMERA DE PERSEGUIÇÃO");});$("startBtn").addEventListener("click",beginRace);$("againBtn").addEventListener("click",beginRace);$("restartBtn").addEventListener("click",beginRace);$("resumeBtn").addEventListener("click",pauseRace);$("pauseBtn").addEventListener("click",()=>{if(mode==="race"||mode==="paused")pauseRace();else if(mode==="countdown"){mode="paused";$("pauseMenu").style.display="grid";}});
 window.addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();keys[k]=true;if(k==="escape"||k==="p")pauseRace();if(k==="c")camMode=(camMode+1)%2;if(k==="shift")controls.handbrake=true;});
 window.addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=false;if(e.key==="Shift")controls.handbrake=false;});
 document.querySelectorAll("[data-control]").forEach(btn=>{const c=btn.dataset.control;const down=e=>{e.preventDefault();controls[c]=true;btn.classList.add("active");try{btn.setPointerCapture(e.pointerId);}catch{}};const up=e=>{e.preventDefault();controls[c]=false;btn.classList.remove("active");};btn.addEventListener("pointerdown",down);["pointerup","pointercancel","lostpointercapture","pointerleave"].forEach(type=>btn.addEventListener(type,up));});
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&mode==="race")pauseRace();});
-function input(){return {gas:controls.gas||keys.w||keys.arrowup,brake:controls.brake||keys.s||keys.arrowdown,left:controls.left||keys.a||keys.arrowleft,right:controls.right||keys.d||keys.arrowright,hand:controls.handbrake||keys.shift};}
+function input(){return {gas:controls.gas||keys.w||keys.arrowup,brake:controls.brake||keys.s||keys.arrowdown,left:controls.left||keys.a||keys.arrowleft,right:controls.right||keys.d||keys.arrowright,hand:controls.handbrake||keys.shift,nitro:controls.nitro||keys.e};}
 function updatePlayer(dt){
  const inp=input(),steer=(inp.left?-1:0)+(inp.right?1:0);
  const onRoad=roadDistance(player.x,player.z),off=Math.max(0,onRoad.distance-ROAD_WIDTH*.5+1);
  const grip=onRoad.distance<ROAD_WIDTH*.5?1:Math.max(.24,1-off*.11);
- const acceleration=inp.gas?42:0,braking=inp.brake?76:0;
+ const boosting=inp.nitro&&inp.gas&&player.nitro>0;const acceleration=inp.gas?(boosting?82:42):0,braking=inp.brake?76:0;
+ if(boosting)player.nitro=Math.max(0,player.nitro-36*dt);else player.nitro=Math.min(100,player.nitro+7*dt);
  if(acceleration)player.speed+=acceleration*dt;
  if(braking)player.speed-=braking*dt;
  if(!acceleration&&!braking)player.speed*=Math.pow(.986,dt*60);
  if(inp.hand)player.speed*=Math.pow(.972,dt*60);
- player.speed=THREE.MathUtils.clamp(player.speed,-13,72);
+ player.speed=THREE.MathUtils.clamp(player.speed,-13,boosting?92:72);
  if(off>0)player.speed*=Math.pow(.92,dt*60);
  const speedNorm=Math.min(1,Math.abs(player.speed)/55);
  const steerStrength=(.62+speedNorm*.72)*(inp.hand?1.22:1);
@@ -206,7 +207,7 @@ function updatePlayer(dt){
 function updateAI(dt){for(const a of ai){a.progress=(a.progress+a.speed*dt/trackLength)%1;const p=positionAt(a.progress,a.lane);a.visual.position.set(p.x,.03,p.z);a.visual.rotation.y=p.yaw;for(const w of a.visual.userData.wheels)w.rotation.x+=a.speed*dt*.32;}}
 function getPosition(){let ahead=0;for(const a of ai){const delta=(a.progress-player.progress+1)%1;if(delta>.015&&delta<.85)ahead++;}return 6-ahead;}
 function finishRace(){mode="finished";finishTime=elapsed;$("finishTitle").textContent=getPosition()===1?"VITÓRIA!":"CORRIDA CONCLUÍDA";$("finishSummary").textContent="Você completou as três voltas do Street Circuit."; $("finishPosition").textContent="POSIÇÃO "+getPosition()+"º / 6";$("finishTime").textContent="TEMPO "+formatTime(finishTime);$("finishMenu").style.display="grid";$("raceStatus").textContent="FINALIZADA";}
-function updateHUD(){const kmh=Math.round(Math.abs(player.speed)*3.6);$("speed").textContent=String(kmh).padStart(3,"0");$("gear").textContent=(player.speed<0?"R":kmh<8?"1":kmh<45?"2":kmh<95?"3":"4")+" • CIRCUIT";$("lap").textContent=Math.min(3,player.lap+1)+" / 3";$("position").textContent=getPosition()+" / 6";$("raceTime").textContent=formatTime(elapsed);$("best").textContent=bestLap?formatTime(bestLap).slice(0,8):"--:--";$("raceStatus").textContent=mode==="race"?"EM CORRIDA":mode==="countdown"?"LARGADA":mode==="finished"?"FINALIZADA":mode==="paused"?"PAUSADA":"AGUARDANDO";}
+function updateHUD(){const kmh=Math.round(Math.abs(player.speed)*3.6);$("speed").textContent=String(kmh).padStart(3,"0");$("gear").textContent=(player.speed<0?"R":kmh<8?"1":kmh<45?"2":kmh<95?"3":"4")+" • CIRCUIT";$("lap").textContent=Math.min(3,player.lap+1)+" / 3";$("position").textContent=getPosition()+" / 6";$("raceTime").textContent=formatTime(elapsed);$("best").textContent=bestLap?formatTime(bestLap).slice(0,8):"--:--";$("nitroValue").textContent=Math.round(player.nitro)+"%";$("nitroFill").style.width=player.nitro+"%";$("raceStatus").textContent=mode==="race"?"EM CORRIDA":mode==="countdown"?"LARGADA":mode==="finished"?"FINALIZADA":mode==="paused"?"PAUSADA":"AGUARDANDO";}
 function drawMini(){miniCtx.clearRect(0,0,180,180);miniCtx.fillStyle="#081720";miniCtx.fillRect(0,0,180,180);const scale=.48,ox=90,oz=90;miniCtx.beginPath();frames.forEach((f,i)=>{const x=ox+f.p.x*scale,z=oz+f.p.z*scale;i?miniCtx.lineTo(x,z):miniCtx.moveTo(x,z);});miniCtx.closePath();miniCtx.lineWidth=11;miniCtx.strokeStyle="#68747a";miniCtx.stroke();miniCtx.lineWidth=1.5;miniCtx.strokeStyle="#eac75c";miniCtx.setLineDash([5,5]);miniCtx.stroke();miniCtx.setLineDash([]);const dot=(x,z,color,r)=>{miniCtx.beginPath();miniCtx.arc(ox+x*scale,oz+z*scale,r,0,Math.PI*2);miniCtx.fillStyle=color;miniCtx.fill();};ai.forEach(a=>dot(a.visual.position.x,a.visual.position.z,"#f0b84d",2.4));dot(player.x,player.z,"#56e2ff",4);}
 const cameraTarget=new THREE.Vector3(),cameraDesired=new THREE.Vector3();
 function updateCamera(dt){const f=new THREE.Vector3(Math.sin(player.yaw),0,Math.cos(player.yaw)),right=new THREE.Vector3(f.z,0,-f.x);const distance=camMode?12:16,height=camMode?6:8.0;cameraDesired.set(player.x-f.x*distance+right.x*2.4,playerVisual.position.y+height,player.z-f.z*distance+right.z*2.4);camera.position.lerp(cameraDesired,1-Math.exp(-dt*4.2));cameraTarget.set(player.x+f.x*7,1.25,player.z+f.z*7);camera.lookAt(cameraTarget);}
@@ -217,7 +218,7 @@ window.addEventListener("resize",resize);window.addEventListener("orientationcha
 
 function nearestProgressForTest(progress){const p=positionAt(progress,-3);player.x=p.x;player.z=p.z;player.yaw=p.yaw;player.speed=28;player.progress=progress;player.prevProgress=progress;syncCar(player,playerVisual);}
 window.__UNDERGROUND_TEST__={
- getState:()=>({worldReady:true,mode,player:{x:player.x,z:player.z,yaw:player.yaw,speed:player.speed,progress:player.progress,lap:player.lap},ai:ai.length,trackSamples:SAMPLES,roadWidth:ROAD_WIDTH,trackLength,rendererPixelRatio:renderer.getPixelRatio(),mobileControls:getComputedStyle($("touchControls")).display!=="none",controls:{...controls},bestLap,position:getPosition(),canvasWidth:canvas.width,canvasHeight:canvas.height}),
+ getState:()=>({worldReady:true,mode,player:{x:player.x,z:player.z,yaw:player.yaw,speed:player.speed,progress:player.progress,lap:player.lap},ai:ai.length,trackSamples:SAMPLES,roadWidth:ROAD_WIDTH,trackLength,rendererPixelRatio:renderer.getPixelRatio(),mobileControls:getComputedStyle($("touchControls")).display!=="none",controls:{...controls},nitro:player.nitro,bestLap,position:getPosition(),canvasWidth:canvas.width,canvasHeight:canvas.height}),
  setProgress:(progress)=>nearestProgressForTest(progress),
  setControl:(name,value)=>{if(name in controls)controls[name]=!!value;},
  finishLap:()=>{player.prevProgress=.99;player.progress=.01;player.lap++;if(player.lap>=3)finishRace();},
