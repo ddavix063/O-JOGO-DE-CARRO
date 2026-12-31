@@ -26,6 +26,8 @@ if($cpp -notmatch 'FrontHood'){
         Part->SetRelativeLocation(Location);
         Part->SetRelativeScale3D(Scale);
         Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        const FString PartName(Name);
+        if(!PartName.Contains(TEXT("Headlight")) && !PartName.Contains(TEXT("Taillight")) && !PartName.Contains(TEXT("Grille"))) Part->ComponentTags.Add(FName("Paintable"));
         BodyDetails.Add(Part);
         return Part;
     };
