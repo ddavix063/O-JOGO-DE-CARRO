@@ -6,6 +6,17 @@ The previous browser prototype is not the release candidate. Keep it available o
 The next playable target is a single-track 3D driving vertical slice in Unity 2022.3.62f1 LTS + URP 14.0.11. It must be tested on the actual target device before release. No native/mobile build or Unity Editor validation is claimed until it has been produced and run.
 
 ## First milestone: vehicle feel before scenery
+
+### Implemented in the rebuild branch (not yet Unity-validated)
+- Added a procedural stadium circuit mesh with two long straights, two semicircular ends, a MeshCollider and painted edge-line renderers.
+- Added an Editor builder that creates a graybox circuit scene, a four-WheelCollider prototype coupe, chase camera and mobile touch controls.
+- Added a single input router with positive steering = right / negative = left, plus hold controls for throttle, reverse, brake and handbrake.
+- Added a static Editor validator for required scene components and wheel assignments.
+- Added Unity UI package dependency for touch controls.
+- These files are project-authored. OpenNFS, VDrift and Speed Dreams have been researched but their code has not been copied into the Unity project; OpenNFS is a C++ engine, not a drop-in Unity module.
+
+### Current implementation status
+The first scene can be generated from the Unity menu **UNDERGROUND → Build Playable Circuit Prototype**. Then run **UNDERGROUND → Validate Current Circuit Scene**. The Unity Editor has not been run from this remote workspace, so compilation, scene import, Play Mode handling and mobile input remain unverified.
 1. Create a minimal Unity test scene with a properly dimensioned four-wheel vehicle, rigidbody, four wheel colliders, colliders and a flat test pad.
 2. Add a deterministic input adapter with an explicit contract: positive steer = vehicle turns right; negative steer = vehicle turns left. The on-screen left/right buttons must map to those exact signs. Add a visible steering debug value.
 3. Validate forward, reverse, braking, handbrake, steering at low/high speed, suspension travel, rollover recovery and camera behavior.
