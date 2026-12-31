@@ -44,7 +44,8 @@ namespace Underground.EditorTools
 
             // Broad infield/outfield gives the circuit a deliberate, finished footprint.
             GameObject turf = MakeCube(root.transform, "Circuit Turf", new Vector3(0f, -0.05f, 0f),
-                new Vector3(420f, 0.5f, 270f), grass);\n            turf.AddComponent<BoxCollider>();
+                new Vector3(420f, 0.5f, 270f), grass);
+            turf.AddComponent<BoxCollider>();
 
             BuildCurbs(root.transform, curbRed, curbWhite);
             BuildGuardrails(root.transform, barrier, dark);
@@ -103,7 +104,9 @@ namespace Underground.EditorTools
                 {
                     Vector3 center = p + side * (9.1f * s);
                     center.y = 0.86f;
-                    GameObject barrierSegment = MakeCube(root, "Safety barrier " + index++, center,\n                        new Vector3(0.32f, 0.9f, 4.4f), metal, Quaternion.LookRotation(tangent, Vector3.up));\n                    barrierSegment.AddComponent<BoxCollider>();
+                    GameObject barrierSegment = MakeCube(root, "Safety barrier " + index++, center,
+                        new Vector3(0.32f, 0.9f, 4.4f), metal, Quaternion.LookRotation(tangent, Vector3.up));
+                    barrierSegment.AddComponent<BoxCollider>();
                     Vector3 rail = center + Vector3.up * 0.36f;
                     MakeCube(root, "Barrier top rail", rail, new Vector3(0.38f, 0.09f, 4.4f),
                         dark, Quaternion.LookRotation(tangent, Vector3.up));
@@ -377,7 +380,9 @@ namespace Underground.EditorTools
             obj.transform.position = position;
             obj.transform.localScale = scale;
             if (rotation.HasValue) obj.transform.rotation = rotation.Value;
-            obj.GetComponent<Renderer>().sharedMaterial = material;\n            Collider primitiveCollider = obj.GetComponent<Collider>();\n            if (primitiveCollider != null) Object.DestroyImmediate(primitiveCollider);\n            return obj;
+            obj.GetComponent<Renderer>().sharedMaterial = material;
+            Collider primitiveCollider = obj.GetComponent<Collider>();\n            if (primitiveCollider != null) Object.DestroyImmediate(primitiveCollider);
+            return obj;
         }
 
         private static GameObject MakeCylinder(Transform parent, string name, Vector3 position,
