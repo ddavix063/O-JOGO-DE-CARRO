@@ -28,6 +28,9 @@ The player car has an imported low-poly body, tinted windows, body-kit and wheel
 - H — repair collision damage ($1,000) at the city workshop or pit garage
 - F — refuel at the west-side gas station
 - E — accept another randomized delivery contract after completing one
+- B — buy the next vehicle at the city workshop or circuit pit garage
+- M — switch between owned vehicles at the city workshop or circuit pit garage
+- V — sell the selected non-starter vehicle at the city workshop or circuit pit garage
 - Delivery — drive into the pickup marker, then follow the marker to the drop-off
 
 ## Included systems
@@ -41,6 +44,7 @@ The player car has an imported low-poly body, tinted windows, body-kit and wheel
 - City street circuit with five checkpoints and career rewards
 - Separate asphalt race venue with barriers, pit apron, garage, five AI rivals and its own five-checkpoint race event
 - CC0 player-car body and rival-car meshes, tinted glass, headlights and tail lights
+- Three purchasable vehicle models with persistent ownership, switching and resale
 - Three body-kit levels and three wheel packages
 - Five paid engine-swap profiles, engine and tire upgrades, paint controls and automatic transmission
 - Nitro boost with recharge
@@ -55,7 +59,7 @@ From the repository root in PowerShell, run one command:
 powershell -ExecutionPolicy Bypass -File .\UnrealProject\Build-UNDERGROUND-Project.ps1
 ```
 
-The generator runs Setup and all 26 gameplay modules in order, downloads the CC0 source assets and prepares the Unreal project. Then:
+The generator runs Setup and all 27 gameplay modules in order, downloads the CC0 source assets and prepares the Unreal project. Then:
 
 1. Open `UnrealProject\UNDERGROUND.uproject` in Unreal Engine 5.9.
 2. On Windows, use Visual Studio 2022 with the C++ desktop workload and a Windows 10/11 SDK. Let Unreal Build Tool compile the project.
