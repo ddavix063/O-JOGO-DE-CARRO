@@ -109,7 +109,7 @@ private:
     FVector TrackCenter=FVector::ZeroVector;
     float Phase=0.0f;
     float SpeedScale=1.0f;
-    float LaneOffset=0.0f;
+    float LaneOffset=0.0f;\n    bool bUsesCC0Car=false;
 };
 '@
 $files["Source/UndergroundGame/Private/UndergroundAIRival.cpp"]=@'
@@ -120,10 +120,10 @@ AUndergroundAIRival::AUndergroundAIRival()
 {
     PrimaryActorTick.bCanEverTick=true;
     static ConstructorHelpers::FObjectFinder<UStaticMesh> Cube(TEXT("/Engine/BasicShapes/Cube.Cube"));
-    static ConstructorHelpers::FObjectFinder<UStaticMesh> Cylinder(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Cylinder(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));\n    static ConstructorHelpers::FObjectFinder<UStaticMesh> Car(TEXT("/Game/UNDERGROUND/CC0CityKit/SM_Carro.SM_Carro"));
     Body=CreateDefaultSubobject<UStaticMeshComponent>(TEXT("RivalBody"));
     SetRootComponent(Body);
-    if(Cube.Succeeded()){Body->SetStaticMesh(Cube.Object);Body->SetRelativeScale3D(FVector(2.25f,0.92f,0.28f));}
+    if(Car.Succeeded()){Body->SetStaticMesh(Car.Object);Body->SetRelativeScale3D(FVector(4.0f));bUsesCC0Car=true;}else if(Cube.Succeeded()){Body->SetStaticMesh(Cube.Object);Body->SetRelativeScale3D(FVector(2.25f,0.92f,0.28f));}
     Body->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     Cabin=CreateDefaultSubobject<UStaticMeshComponent>(TEXT("RivalCabin"));
     Cabin->SetupAttachment(Body);
@@ -145,14 +145,14 @@ void AUndergroundAIRival::ConfigureRival(float InPhase,float InSpeedScale,int32 
     Phase=InPhase;
     SpeedScale=InSpeedScale;
     LaneOffset=static_cast<float>((InNumber%3)-1)*360.0f;
-    const FVector Pos=TrackCenter+FVector((5600.0f+LaneOffset)*FMath::Cos(Phase),(3400.0f+LaneOffset)*FMath::Sin(Phase),43.0f);
+    const float VehicleZ=bUsesCC0Car?1.0f:43.0f;\n    const FVector Pos=TrackCenter+FVector((5600.0f+LaneOffset)*FMath::Cos(Phase),(3400.0f+LaneOffset)*FMath::Sin(Phase),VehicleZ);
     SetActorLocation(Pos);
 }
 void AUndergroundAIRival::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
     Phase=FMath::Fmod(Phase+DeltaSeconds*0.55f*SpeedScale,2.0f*PI);
-    const FVector Pos=TrackCenter+FVector((5600.0f+LaneOffset)*FMath::Cos(Phase),(3400.0f+LaneOffset)*FMath::Sin(Phase),43.0f);
+    const float VehicleZ=bUsesCC0Car?1.0f:43.0f;\n    const FVector Pos=TrackCenter+FVector((5600.0f+LaneOffset)*FMath::Cos(Phase),(3400.0f+LaneOffset)*FMath::Sin(Phase),VehicleZ);
     const FVector Tangent(-5600.0f*FMath::Sin(Phase),3400.0f*FMath::Cos(Phase),0.0f);
     SetActorLocationAndRotation(Pos,Tangent.Rotation());
 }
