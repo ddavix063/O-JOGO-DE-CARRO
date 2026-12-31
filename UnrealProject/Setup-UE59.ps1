@@ -458,7 +458,7 @@ Then:
 
 ## Validation and limitations
 GitHub Actions has successfully run all 30 PowerShell generation modules, checked generated C++ delimiter/include structure and key gameplay integrations, and uploaded this project artifact. The GitHub runner does not have Unreal Engine 5.9 installed, so this is not a verified Unreal compilation, editor playtest or Windows executable. The imported source models are CC0 assets; the Unreal Editor import and actual physics/gameplay still need a local UE 5.9 build and playtest. AI rivals use scripted track-following.
-'@@
+'@
 
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 foreach ($entry in $files.GetEnumerator()) {
