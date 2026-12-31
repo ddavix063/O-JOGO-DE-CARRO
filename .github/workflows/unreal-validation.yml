@@ -76,6 +76,7 @@ jobs:
           $project = Get-Content ./UnrealProject/UNDERGROUND.uproject -Raw | ConvertFrom-Json
           if ($project.EngineAssociation -ne "5.9") { throw "Expected Unreal Engine 5.9" }
           if (!(Test-Path ./UnrealProject/Source/UndergroundGame/UndergroundGame.Build.cs)) { throw "Missing module Build.cs" }
+          if (!(Test-Path ./UnrealProject/Package-UNDERGROUND-Win64.bat)) { throw "Missing Win64 packaging script" }
           $required = @(
             "UndergroundVehiclePawn.h","UndergroundVehiclePawn.cpp",
             "UndergroundCityGenerator.h","UndergroundCityGenerator.cpp",
