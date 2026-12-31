@@ -37,7 +37,7 @@ Dealership catalog: Electric Coupe — $18,000; Taxi Sport — $22,000; Utility 
 
 ## Included systems
 
-- Physics-driven player car with four-wheel raycast spring/damper suspension, wheel-contact telemetry and chase camera
+- Physics-driven player car with mass-aware four-wheel raycast spring/damper suspension, wheel-contact telemetry and chase camera
 - Five-by-five city grid with CC0 Brazilian houses, shops, gas station, workshop, vegetation, asphalt tiles, intersections and sidewalks
 - Diverse ambient traffic (cars, electric cars, taxis, ambulance, trucks, buses and service vehicles) following block-based road loops
 - Dynamic day/night lighting and police pursuit
