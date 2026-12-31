@@ -3,7 +3,10 @@
 A separate Unreal Engine 5.9 C++ prototype. The build scripts generate the project source in a clean checkout.
 
 ## Play loop
-The game starts in a generated city blockout with a physics-driven starter car. A five-checkpoint street circuit starts automatically. Drive through the checkpoint posts in order to finish and receive credits and XP. A delivery contract is also active: drive to the pickup marker, then to the drop-off marker, to earn $1,800 and 220 XP. The HUD displays speed, gear, RPM, race progress and career balance.
+
+UNDERGROUND is now focused on closed-circuit racing rather than an open city. The game generates one asphalt circuit with long straights, sweeping bends, barriers and a start/finish stripe. Five AI rivals circulate the same track. Complete the five checkpoint gates to receive credits and XP, then spend the winnings on engine, tire and vehicle upgrades.
+
+The player car is still a prototype vehicle built from engine primitive meshes. The next development focus is to turn its visual parts and mechanical tuning into a proper garage customization loop.
 
 ## Controls
 - W / S — accelerate / reverse
@@ -12,41 +15,34 @@ The game starts in a generated city blockout with a physics-driven starter car. 
 - Left Shift — handbrake
 - R — reset car
 - N — activate rechargeable nitro
-- 1 — buy engine upgrade ($2,500) at the workshop
-- 2 — buy tire grip upgrade ($2,000) at the workshop
-- 3 — cycle to the next engine preset ($8,000) at the workshop
+- 1 — buy engine upgrade ($2,500)
+- 2 — buy tire grip upgrade ($2,000)
+- 3 — cycle engine preset ($8,000)
 - C — cycle paint color
-- P — raise wanted heat and trigger police pursuit
-- H — repair collision damage for $1,000 at the workshop
-- F — refuel at the gas station on the west side of the city
-- E — accept another randomized delivery contract after completing one
-- Delivery — drive into the yellow pickup marker, then follow the marker to the drop-off
+- H — repair collision damage ($1,000)
+
 ## Included systems
-- Physics-driven car pawn and chase camera
+- Physics-driven player car and chase camera
+- Closed asphalt circuit with straights, sweeping curves, barriers and start/finish stripe
+- Five AI rival cars following the circuit
+- Five-checkpoint race flow with career rewards
 - Torque curve and six-speed automatic transmission
-- Speed, RPM and gear HUD
-- 5×5 aligned city blocks with CC0 Brazilian houses, shops, gas station, workshop, asphalt roads, intersections, sidewalks and vegetation (after the included Interchange import step)
-- Procedural graybox fallback when optional assets are not imported
-- Career profile, credits, XP, reputation and save/load
+- Speed, RPM, gear and career HUD
 - Garage ownership and vehicle purchase/select APIs
-- Five-checkpoint race circuit with automatic rewards
-- Ambient traffic vehicles routed through continuous one-way loops, using the CC0 car mesh when imported
-- Engine and tire upgrades, paint color controls and five paid engine-swap profiles
-- Repeatable randomized pickup-to-drop-off delivery contracts with career rewards and live HUD objective
-- Collision damage that reduces engine output, with paid repairs and tuning restricted to the city workshop
-- More detailed car silhouette: hood, deck, bumpers, grille, side skirts, spoiler, mirrors, headlights and tail lights
-- Automatic headlight and tail-light switching at night
-- Timed delivery-job API
-- Dynamic day/night lighting
-- Wanted heat and police pursuit system with road-level police spawns
+- Engine and tire upgrades, paint controls and engine-swap profiles
+- Detailed placeholder car silhouette: hood, deck, bumpers, grille, side skirts, spoiler, mirrors, headlights and tail lights
+- Collision damage and paid repairs
+- Nitro boost with recharge
+- Career profile, credits, XP, reputation and save/load
+- Legacy delivery, traffic, city, police and day/night modules remain in the source generator for compatibility, but the current game mode no longer spawns the city or its unrelated systems
 
 ## Generate the project
 Run from the repository root in PowerShell:
 1. `powershell -ExecutionPolicy Bypass -File .\UnrealProject\Setup-UE59.ps1`
-2. Run `Upgrade-UE59-Module2.ps1` through `Upgrade-UE59-Module22.ps1` in numeric order using the same command pattern.
+2. Run `Upgrade-UE59-Module2.ps1` through `Upgrade-UE59-Module23.ps1` in numeric order using the same command pattern.
 3. Open `UnrealProject\UNDERGROUND.uproject` in Unreal Engine 5.9 and let Unreal Build Tool compile.
 4. To package a Windows build after the Unreal C++ project compiles successfully, run `UnrealProject\Package-UNDERGROUND-Win64.bat`. It uses Unreal Automation Tool to build, cook, stage and archive a Win64 Development build into `UnrealProject\Build\Win64`.
 5. To use the included CC0 city/car models, run `UnrealProject\Import-CC0Assets.bat` after installing Unreal Engine 5.9 at its default path. Otherwise, open the project and use **Tools → Execute Python Script**, selecting `UnrealProject\Import-CC0Assets.py`. Restart the editor after import so the city generator can load the meshes.
 
 ## Honest validation status
-GitHub Actions runs all PowerShell generators, checks generated source files and key system integration, and uploads the generated project artifact. It does **not** have Unreal Engine 5.9 installed, so it cannot run Unreal Build Tool, launch the Editor, simulate the car or package a Windows executable. The starter player car, police vehicles and checkpoint markers still use primitive placeholder meshes. The city and ambient traffic can use the included CC0 models after the import step. This is a playable-foundation prototype, not a polished final game.
+GitHub Actions runs all PowerShell generators, checks generated source files and key system integration, and uploads the generated project artifact. It does **not** have Unreal Engine 5.9 installed, so it cannot run Unreal Build Tool, launch the Editor, simulate the car or package a Windows executable. The starter player car, police vehicles and checkpoint markers still use primitive placeholder meshes. The city and ambient traffic can use the included CC0 models after the import step. This remains an early prototype: the AI cars are scripted track-followers, the player vehicle uses placeholder meshes, and Unreal compilation and in-editor driving still need verification.
