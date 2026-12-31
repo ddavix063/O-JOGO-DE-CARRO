@@ -94,6 +94,9 @@ if($cpp -notmatch 'CreateDefaultSubobject<UUndergroundVehicleDamageComponent>'){
     $cpp=$cpp.Replace('Wanted = CreateDefaultSubobject<UUndergroundWantedComponent>(TEXT("Wanted"));','Wanted = CreateDefaultSubobject<UUndergroundWantedComponent>(TEXT("Wanted"));'+$nl+'    DamageSystem = CreateDefaultSubobject<UUndergroundVehicleDamageComponent>(TEXT("DamageSystem"));')
 }
 $cpp=$cpp.Replace('Input->BindAction(TEXT("ResetCar"), IE_Pressed, this, &AUndergroundVehiclePawn::ResetVehicle);','Input->BindAction(TEXT("ResetCar"), IE_Pressed, this, &AUndergroundVehiclePawn::ResetVehicle);'+$nl+'    Input->BindAction(TEXT("RepairCar"), IE_Pressed, this, &AUndergroundVehiclePawn::RepairVehicle);')
+$oldDrive='    const float DriveForce = Engine ? Engine->GetDriveForce(ThrottleInput, SpeedKmh, DeltaSeconds) : ThrottleInput * EngineForce;'+$nl+'    Chassis->AddForce(Forward * DriveForce * Limiter);'
+$newDrive='    const float DriveForce = Engine ? Engine->GetDriveForce(ThrottleInput, SpeedKmh, DeltaSeconds) : ThrottleInput * EngineForce;'+$nl+'    Chassis->AddForce(Forward * DriveForce * Limiter * (DamageSystem ? DamageSystem->GetEngineOutputMultiplier() : 1.0f));'
+$cpp=$cpp.Replace($oldDrive,$newDrive)
 $cpp=$cpp.Replace('Chassis->AddForce(Forward * ThrottleInput * EngineForce * Limiter);','Chassis->AddForce(Forward * ThrottleInput * EngineForce * Limiter * (DamageSystem ? DamageSystem->GetEngineOutputMultiplier() : 1.0f));')
 if($cpp -notmatch 'AUndergroundVehiclePawn::RepairVehicle'){
     $cpp += $nl+'void AUndergroundVehiclePawn::RepairVehicle() { if (DamageSystem) DamageSystem->Repair(1000); }'+$nl+'float AUndergroundVehiclePawn::GetVehicleHealth() const { return DamageSystem ? DamageSystem->GetHealth() : 100.0f; }'+$nl
