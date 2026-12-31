@@ -9,8 +9,9 @@
 <div class="panel" id="garage"><button class="btn close">FECHAR</button><h2>GARAGEM</h2><p>Monte seu carro. Melhorias permanentes para este veículo.</p><div id="carChoices" style="display:flex;gap:7px;flex-wrap:wrap;margin:12px 0"><button class="btn active" data-car="yellow">SPORT AMARELO</button><button class="btn" data-car="black">SPORT PRETO</button></div><div id="upgrades"></div></div>
 <div class="panel" id="event"><button class="btn close">FECHAR</button><h2>DESAFIO DE RUA</h2><p>Complete o circuito: atravesse os 5 checkpoints na ordem antes de o tempo acabar. A recompensa depende do seu desempenho.</p><button class="btn active" id="startRace">INICIAR CIRCUITO</button><div id="raceInfo" style="color:#4bdfff;font-size:12px;margin-top:12px">Nenhum evento ativo.</div></div>
 <div class="mobile"><div class="pad"><i></i><button class="touch" data-k="up">▲</button><i></i><button class="touch" data-k="left">◀</button><button class="touch" data-k="down">▼</button><button class="touch" data-k="right">▶</button></div><div style="display:flex;gap:7px;align-items:end"><button class="touch brake" data-k="brake">FREIO</button><button class="touch" style="height:58px;width:58px;border-color:#32dfff;color:#58e6ff" data-k="nitro">N₂O</button><button class="touch gas" data-k="gas">GÁS</button></div></div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x8ba9b9);scene.fog=new THREE.Fog(0x8ba9b9,95,330);
 const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,700);
