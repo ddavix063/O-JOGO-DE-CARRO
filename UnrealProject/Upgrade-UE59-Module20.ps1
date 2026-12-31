@@ -18,10 +18,18 @@ void AUndergroundDeliveryMission::StartNextDelivery()
 {
     if(State!=EUndergroundDeliveryState::Delivered) return;
     FRandomStream RouteRandom(FMath::Rand());
-    PickupLocation=FVector(RouteRandom.FRandRange(-4400.0f,4400.0f),RouteRandom.FRandRange(-4400.0f,4400.0f),100.0f);
+    const auto MakeRoadObjective=[&RouteRandom]() -> FVector
+    {
+        const int32 StreetIndex=RouteRandom.RandRange(0,5);
+        const float StreetCenter=-6000.0f+StreetIndex*2400.0f;
+        const float Along=RouteRandom.FRandRange(-5400.0f,5400.0f);
+        const float Lane=RouteRandom.FRandRange(-350.0f,350.0f);
+        return RouteRandom.RandRange(0,1)==0?FVector(Along,StreetCenter+Lane,100.0f):FVector(StreetCenter+Lane,Along,100.0f);
+    };
+    PickupLocation=MakeRoadObjective();
     DropoffLocation=PickupLocation;
     for(int32 Attempt=0;Attempt<16 && FVector::Dist2D(PickupLocation,DropoffLocation)<2600.0f;++Attempt)
-        DropoffLocation=FVector(RouteRandom.FRandRange(-4400.0f,4400.0f),RouteRandom.FRandRange(-4400.0f,4400.0f),100.0f);
+        DropoffLocation=MakeRoadObjective();
     State=EUndergroundDeliveryState::WaitingForPickup;
     UpdateObjectiveVisuals();
     SetActorTickEnabled(true);
