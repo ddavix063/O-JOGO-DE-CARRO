@@ -46,3 +46,12 @@ Use scalable URP quality tiers, LODs, texture compression, baked lighting for st
 
 ## Important
 This repository now contains an improved code foundation, not a verified playable Unity build. The Editor, input mapping, scene and vehicle prefab still require local Unity validation.
+
+
+## Visual foundation and starter model intake
+
+After the project opens and URP is assigned:
+- Run **UNDERGROUND → Build Visual Foundation** to create linear-color, HDR camera, soft-shadow, global ACES grading/bloom/vignette defaults and automotive/road material presets.
+- Run **UNDERGROUND → Import Repository Starter Models** to copy the repository's existing GLB car and town models into `Assets/Art`. Use glTFast's importer to turn them into Unity assets and prefabs.
+- These are only stylized starter assets from the browser prototype. They are not represented as Gran Turismo-level models. The final visual target requires original/licensed high-detail cars, interiors, scanned environment materials, LODs and a curated city scene.
+- Optional high-quality surface libraries: [Poly Haven](https://polyhaven.com/) and [ambientCG](https://ambientcg.com/) publish CC0 assets; retain the exact asset names and source links in `ASSET_CREDITS.md`.
