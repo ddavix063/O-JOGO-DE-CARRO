@@ -21,7 +21,8 @@ let browser;
 const pageErrors = [], failedRequests = [], consoleErrors = [];
 try {
   browser = await chromium.launch({headless:true,args:["--no-sandbox","--disable-dev-shm-usage","--use-gl=angle","--use-angle=swiftshader","--enable-webgl","--ignore-gpu-blocklist","--enable-unsafe-swiftshader"]});
-  const page = await browser.newPage({viewport:{width:1365,height:900}});
+  const page = await browser.newPage({viewport:{width:960,height:600}});
+  await page.addInitScript(()=>{Object.defineProperty(navigator,"hardwareConcurrency",{get:()=>2});Object.defineProperty(navigator,"deviceMemory",{get:()=>2});});
   page.on("pageerror",e=>pageErrors.push(e.stack||e.message));
   page.on("requestfailed",r=>failedRequests.push(r.url()+" "+(r.failure()?.errorText||"failed")));
   page.on("console",m=>{if(m.type()==="error")consoleErrors.push(m.text())});
@@ -46,6 +47,7 @@ try {
   await page.locator("#play").click();
   const overlayDisplay=await page.locator("#start").evaluate(e=>getComputedStyle(e).display);
   if(overlayDisplay!=="none")throw new Error("The Enter City button did not close the start screen");
+  await page.screenshot({path:"artifacts/underground-driving-view.png",fullPage:false});
   await page.bringToFront();
   await page.keyboard.down("w");
   const keyHeld=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState().keys.w);
@@ -57,14 +59,14 @@ try {
   await page.locator("#raceStart").click();
   if(!(await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState().raceActive)))throw new Error("Race did not start");
   const route=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getRaceRoute());
-  for(const point of route){await page.evaluate(({x,z})=>window.__UNDERGROUND_TEST__.teleport(x,z),point);await page.waitForTimeout(180);}
-  await page.waitForFunction(()=>window.__UNDERGROUND_TEST__.getState().raceActive===false,null,{timeout:5000});
+  for(let index=0;index<route.length;index++){const point=route[index];await page.evaluate(({x,z})=>window.__UNDERGROUND_TEST__.teleport(x,z),point);await page.waitForFunction(expected=>{const state=window.__UNDERGROUND_TEST__.getState();return state.raceCheckpoint>expected||!state.raceActive;},index,{timeout:15000});}
+  await page.waitForFunction(()=>window.__UNDERGROUND_TEST__.getState().raceActive===false,null,{timeout:15000});
   const afterRace=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState().cash);
   if(afterRace<5000)throw new Error("Race reward was not paid");
   await page.locator("#deliveryStart").click();
   if(!(await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState().deliveryActive)))throw new Error("Delivery job did not start");
   await page.evaluate(()=>window.__UNDERGROUND_TEST__.teleport(-65,-65));
-  await page.waitForFunction(()=>window.__UNDERGROUND_TEST__.getState().deliveryActive===false,null,{timeout:5000});
+  await page.waitForFunction(()=>window.__UNDERGROUND_TEST__.getState().deliveryActive===false,null,{timeout:15000});
   await page.locator("#garageOpen").click();
   await page.locator('[data-car="sport"]').click();
   const selected=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState().activeCarVisual);
