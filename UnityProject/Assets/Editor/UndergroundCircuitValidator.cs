@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.EventSystems;
 using Underground.Vehicle;
-using Underground.World;
+using Underground.World;\nusing Underground.Racing;
 
 namespace Underground.EditorTools
 {
@@ -69,7 +69,7 @@ namespace Underground.EditorTools
             }
             else Debug.Log("PASS: chase camera exists.");
 
-            if (Object.FindObjectOfType<EventSystem>() == null)
+            RaceProgression race = Object.FindObjectOfType<RaceProgression>();\n            if (race == null) { Error("RaceProgression missing."); errors++; }\n            else Debug.Log("PASS: race timing system exists.");\n\n            RaceCheckpointGate[] gates = Object.FindObjectsOfType<RaceCheckpointGate>();\n            if (gates.Length != 4) { Error("Expected four ordered race gates; found " + gates.Length + "."); errors++; }\n            else Debug.Log("PASS: four checkpoint gates exist.");\n\n            if (Object.FindObjectOfType<EventSystem>() == null)
             {
                 Warning("EventSystem missing; mobile touch controls will not receive pointer events.");
                 warnings++;
