@@ -127,7 +127,7 @@ if($cityCpp -notmatch "SM_CasaSimples"){
             for(int32 I=0;I<18;++I)
             {
                 const float X=(I%2==0)?-7000.0f:7000.0f;
-                const float Y=-4800.0f+(I/2)*1200.0f;
+                const float Y=-5400.0f+(I/2)*1350.0f;
                 Vegetation->AddInstance(FTransform(FRotator(0.0f,CityRandom.FRandRange(0.0f,360.0f),0.0f),FVector(X,Y,105.0f),FVector(3.5f)));
             }
     }
