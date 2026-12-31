@@ -79,11 +79,11 @@ if($input -notmatch 'ActionName="EngineSwap"'){$input+=$nl+'+ActionMappings=(Act
 
 $hudPath=Join-Path $root "Source/UndergroundGame/Private/UndergroundHUD.cpp"
 $hud=[System.IO.File]::ReadAllText($hudPath)
-if($hud -notmatch "SWAP [3]"){
-    $needle='Canvas->DrawText(Font,FString::Printf(TEXT("WANTED LEVEL  %d / 5"),Car->GetWantedLevel()),42.0f,312.0f,0.30f,0.30f);'
-    $replacement=$needle+$nl+'            Canvas->SetDrawColor(FColor(80,215,245));'+$nl+'            Canvas->DrawText(Font,FString::Printf(TEXT("ENGINE  %s  |  SWAP [3] $8,000"),*Car->GetEnginePresetName()),42.0f,440.0f,0.32f,0.32f);'
-    if($hud.Contains($needle)){$hud=$hud.Replace($needle,$replacement)}
-    else{$hud += $nl+'// Engine swap is exposed through the vehicle HUD getter.'}
+if($hud -notmatch 'SWAP \\[3\\]'){
+    $last=$hud.LastIndexOf("}")
+    if($last -lt 0){throw "HUD function closing brace was not found"}
+    $line='    Canvas->SetDrawColor(FColor(80,215,245));'+$nl+'    Canvas->DrawText(Font,FString::Printf(TEXT("ENGINE  %s  |  SWAP [3] $8,000"),*Car->GetEnginePresetName()),42.0f,410.0f,0.32f,0.32f);'+$nl
+    $hud=$hud.Insert($last,$line)
     [System.IO.File]::WriteAllText($hudPath,$hud,$utf8)
 }
 Write-Host "UNDERGROUND Module 18 installed: five engine presets with paid swaps and HUD feedback."
