@@ -40,7 +40,7 @@ $vehicleH=[System.IO.File]::ReadAllText($vehicleHPath)
 if($vehicleH -notmatch "PurchaseNextVehicle"){
     $vehicleH=$vehicleH.Replace("class UStaticMeshComponent;","class UStaticMeshComponent;"+$nl+"class UStaticMesh;")
     $vehicleH=$vehicleH.Replace("void BuyWheelPackage();","void BuyWheelPackage();"+$nl+"    void PurchaseNextVehicle();"+$nl+"    void CycleOwnedVehicle();"+$nl+"    void SellSelectedVehicle();"+$nl+"    FString GetVehicleModelName() const;")
-    $vehicleH=$vehicleH.Replace("UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> BodyShell;","UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> BodyShell;"+$nl+"    UPROPERTY() TObjectPtr<UStaticMesh> StandardVehicleMesh;"+$nl+"    UPROPERTY() TObjectPtr<UStaticMesh> ElectricVehicleMesh;"+$nl+"    UPROPERTY() TObjectPtr<UStaticMesh> TaxiVehicleMesh;"+$nl+"    UPROPERTY() TObjectPtr<UStaticMesh> TruckVehicleMesh;"+$nl+"    UPROPERTY() FName CurrentVehicleId=FName(""starter_coupe"");")
+    $vehicleH=$vehicleH.Replace("UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> BodyShell;","UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> BodyShell;"+$nl+"    UPROPERTY() TObjectPtr<UStaticMesh> StandardVehicleMesh;"+$nl+"    UPROPERTY() TObjectPtr<UStaticMesh> ElectricVehicleMesh;"+$nl+"    UPROPERTY() TObjectPtr<UStaticMesh> TaxiVehicleMesh;"+$nl+"    UPROPERTY() TObjectPtr<UStaticMesh> TruckVehicleMesh;"+$nl+"    UPROPERTY(EditAnywhere, Category=""Vehicle|Performance"") float VehiclePowerMultiplier=1.0f;"+$nl+"    UPROPERTY() FName CurrentVehicleId=FName(""starter_coupe"");")
     $vehicleH=$vehicleH.Replace("void ApplyDrivingForces(float DeltaSeconds);","void ApplyDrivingForces(float DeltaSeconds);"+$nl+"    void ApplyVehicleModel(FName VehicleId);")
     [System.IO.File]::WriteAllText($vehicleHPath,$vehicleH,$utf8)
 }
@@ -69,10 +69,10 @@ void AUndergroundVehiclePawn::ApplyVehicleModel(FName VehicleId)
     if(!BodyShell) return;
     UStaticMesh* SelectedMesh=nullptr;
     float Scale=4.0f;
-    if(VehicleId==FName("starter_coupe")) SelectedMesh=StandardVehicleMesh;
-    else if(VehicleId==FName("electric_coupe")) SelectedMesh=ElectricVehicleMesh;
-    else if(VehicleId==FName("taxi_sport")) SelectedMesh=TaxiVehicleMesh;
-    else if(VehicleId==FName("utility_truck")){SelectedMesh=TruckVehicleMesh;Scale=3.8f;}
+    if(VehicleId==FName("starter_coupe")){SelectedMesh=StandardVehicleMesh;VehiclePowerMultiplier=1.0f;MaximumSpeedKmh=210.0f;LateralGrip=4.8f;SteeringTorque=210000000.0f;}
+    else if(VehicleId==FName("electric_coupe")){SelectedMesh=ElectricVehicleMesh;VehiclePowerMultiplier=1.12f;MaximumSpeedKmh=230.0f;LateralGrip=5.0f;SteeringTorque=215000000.0f;}
+    else if(VehicleId==FName("taxi_sport")){SelectedMesh=TaxiVehicleMesh;VehiclePowerMultiplier=0.95f;MaximumSpeedKmh=185.0f;LateralGrip=4.5f;SteeringTorque=200000000.0f;}
+    else if(VehicleId==FName("utility_truck")){SelectedMesh=TruckVehicleMesh;Scale=3.8f;VehiclePowerMultiplier=1.30f;MaximumSpeedKmh=155.0f;LateralGrip=3.5f;SteeringTorque=170000000.0f;}
     if(SelectedMesh)
     {
         BodyShell->SetStaticMesh(SelectedMesh);
@@ -142,6 +142,7 @@ void AUndergroundVehiclePawn::SellSelectedVehicle()
     $vehicleCpp=$vehicleCpp.Insert($idx,$methods+$nl)
 }
 $vehicleCpp=$vehicleCpp.Replace('Input->BindAction(TEXT("WheelPackage"), IE_Pressed, this, &AUndergroundVehiclePawn::BuyWheelPackage);','Input->BindAction(TEXT("WheelPackage"), IE_Pressed, this, &AUndergroundVehiclePawn::BuyWheelPackage);'+$nl+'    Input->BindAction(TEXT("BuyVehicle"), IE_Pressed, this, &AUndergroundVehiclePawn::PurchaseNextVehicle);'+$nl+'    Input->BindAction(TEXT("CycleVehicle"), IE_Pressed, this, &AUndergroundVehiclePawn::CycleOwnedVehicle);'+$nl+'    Input->BindAction(TEXT("SellVehicle"), IE_Pressed, this, &AUndergroundVehiclePawn::SellSelectedVehicle);')
+$vehicleCpp=$vehicleCpp.Replace('Chassis->AddForce(Forward * DriveForce * Limiter * NitroMultiplier * DamageMultiplier * FuelMultiplier);','Chassis->AddForce(Forward * DriveForce * VehiclePowerMultiplier * Limiter * NitroMultiplier * DamageMultiplier * FuelMultiplier);')
 [System.IO.File]::WriteAllText($vehicleCppPath,$vehicleCpp,$utf8)
 
 $inputPath=Join-Path $root "Config/DefaultInput.ini"
