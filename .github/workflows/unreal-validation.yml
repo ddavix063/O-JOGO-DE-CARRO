@@ -64,6 +64,9 @@ jobs:
       - name: Install automatic nighttime vehicle lighting
         shell: pwsh
         run: ./UnrealProject/Upgrade-UE59-Module16.ps1
+      - name: Download CC0 city and vehicle assets
+        shell: pwsh
+        run: ./UnrealProject/Upgrade-UE59-Module17.ps1
       - name: Validate project descriptor and source layout
         shell: pwsh
         run: |
@@ -125,13 +128,15 @@ jobs:
           if ($damage -notmatch "HandleImpact" -or $damage -notmatch "GetEngineOutputMultiplier" -or $damage -notmatch "TrySpendCredits" -or $vehicle -notmatch "DamageSystem->GetEngineOutputMultiplier" -or $vehicle -notmatch "DamageSystem->Repair" -or $vehicle -notmatch "void AUndergroundVehiclePawn::RepairVehicle" -or $vehicle -notmatch "GetVehicleHealth" -or $hud -notmatch "VEHICLE CONDITION" -or $input -notmatch "RepairCar") { throw "Vehicle damage/repair integration is incomplete" }
           $vehicleHeader = Get-Content ./UnrealProject/Source/UndergroundGame/Public/UndergroundVehiclePawn.h -Raw
           if ($vehicleHeader -notmatch "BodyDetails" -or $vehicle -notmatch "FrontHood" -or $vehicle -notmatch "FrontGrille" -or $vehicle -notmatch "PointLightComponent") { throw "Vehicle visual detailing is incomplete" }
+          $cc0Assets = Get-ChildItem ./UnrealProject/Content/SourceAssets/CC0CityKit -Filter *.glb
+          if ($cc0Assets.Count -ne 10 -or !(Test-Path ./UnrealProject/Import-CC0Assets.py) -or $world -notmatch "SM_CasaSimples" -or $world -notmatch "SM_PostoCombustivel" -or $world -notmatch "SM_Oficina") { throw "CC0 city asset/import integration is incomplete" }
           if ($time -notmatch "UpdateLighting" -or $time -notmatch "SetTimeOfDay" -or $time -notmatch "VehicleLights" -or $time -notmatch "bNight") { throw "Day/night cycle and automatic vehicle lighting are incomplete" }
           if ($police -notmatch "SetPursuitTarget" -or $police -notmatch "GetWantedLevel") { throw "Police pursuit flow is incomplete" }
           $vehicleHeader = Get-Content ./UnrealProject/Source/UndergroundGame/Public/UndergroundVehiclePawn.h -Raw
           if ($vehicle -notmatch "ActivateNitro" -or $vehicleHeader -notmatch "NitroForceMultiplier" -or $vehicleHeader -notmatch "GetNitroAmount") { throw "Nitro gameplay system is incomplete" }
           if ($hud -notmatch "NITRO" -or $input -notmatch 'ActionName="Nitro"') { throw "Nitro HUD/input integration is incomplete" }
           foreach ($action in @("EngineUpgrade","TireUpgrade","RaiseHeat","CyclePaint","Nitro")) { if ($input -notmatch $action) { throw "Missing input mapping: $action" } }
-          Write-Host "UE 5.9 source scaffold and modules 2-16 validation passed. This does not replace an Unreal Editor C++ build."
+          Write-Host "UE 5.9 source scaffold and modules 2-17 validation passed. This does not replace an Unreal Editor C++ build."
       - name: Upload generated Unreal project
         uses: actions/upload-artifact@v4
         with:
