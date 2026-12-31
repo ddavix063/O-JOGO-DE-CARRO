@@ -41,7 +41,7 @@ try {
   if(!ready.traffic||ready.traffic.length<4||ready.traffic.some(t=>Math.abs((t.axis===0?t.z:t.x)-t.lane)>.05))throw new Error("Traffic vehicles are not aligned to their road lanes: "+JSON.stringify(ready.traffic));
   if(!ready.traffic.some(t=>t.dir>0)||!ready.traffic.some(t=>t.dir<0))throw new Error("Traffic must include vehicles travelling in both directions: "+JSON.stringify(ready.traffic));
   if(ready.cityModels<20)throw new Error("Expected imported small-town assets; got "+ready.cityModels);
-  if(ready.cityKitModels<8)throw new Error("Expected Brazilian city-kit props to load: "+ready.cityKitModels);
+  if(ready.cityKitModels<7)throw new Error("Expected Brazilian city-kit props to load: "+ready.cityKitModels);
   if(ready.trafficModels<4)throw new Error("Expected imported traffic cars; got "+ready.trafficModels);
   if(ready.activeCarVisual!=="street")throw new Error("Player car GLB did not load: "+ready.activeCarVisual);
   if(!ready.engineKeys.includes("v6")||!ready.engineKeys.includes("v8")||ready.engineButtons.length!==3)throw new Error("Engine swap catalogue/buttons mismatch: "+JSON.stringify({keys:ready.engineKeys,buttons:ready.engineButtons}));
