@@ -151,6 +151,7 @@ jobs:
           if ($race -notmatch "RegisterCheckpoint" -or $race -notmatch "FinishRace" -or $checkpoint -notmatch "OnCheckpointOverlap") { throw "Circuit race and checkpoint flow are incomplete" }
           if ($career -notmatch "AddCredits" -or $career -notmatch "SaveGameToSlot") { throw "Race rewards or career saving are incomplete" }
           if ($hud -notmatch "STREET CIRCUIT" -or $hud -notmatch "CREDITS" -or $hud -notmatch "NITRO") { throw "Race and car telemetry HUD is incomplete" }
+          if ($hud -notmatch "BODY KIT" -or $hud -notmatch "WHEEL PACKAGE" -or $hud -notmatch "CITY WORKSHOP / CIRCUIT PIT") { throw "Workshop, body kit or wheel package HUD controls are incomplete" }
           foreach ($action in @("EngineUpgrade","TireUpgrade","EngineSwap","Nitro","BodyKit","WheelPackage","ResetCar","RefuelCar","DeliveryAccept")) { if ($input -notmatch $action) { throw "Missing input mapping: $action" } }
           if (!(Test-Path ./UnrealProject/Package-UNDERGROUND-Win64.ps1) -or !(Test-Path ./UnrealProject/Package-UNDERGROUND-Win64.bat)) { throw "Windows packaging scripts are missing" }
           if ($vehicle -notmatch "UpdateFuel" -or $vehicle -notmatch "RefuelAtStation" -or $vehicle -notmatch "FuelAmount" -or $hud -notmatch "FUEL" -or $input -notmatch "RefuelCar" -or $input -notmatch "Key=F") { throw "Fuel economy and gas station refueling are incomplete" }
