@@ -37,7 +37,7 @@ jobs:
           for asset in assets:
               if asset.read_bytes()[:4] != b"glTF":
                   raise SystemExit(f"Invalid GLB header: {asset}")
-          references = sorted(set(re.findall(r'["\\'](assets/[^"\\']+\\.glb)["\\']', html)))
+          references = sorted(set(re.findall(r"""[\"'](assets/[^\"']+\.glb)[\"']""", html)))
           missing = [asset for asset in references if not Path(asset).is_file()]
           if missing:
               raise SystemExit("Missing referenced GLB assets:\\n" + "\\n".join(missing))
