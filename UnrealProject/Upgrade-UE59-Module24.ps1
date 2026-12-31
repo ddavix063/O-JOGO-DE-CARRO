@@ -54,6 +54,8 @@ void AUndergroundVehiclePawn::ApplyBodyKitLevel(int32 Level)
     {
         if(!Part) continue;
         const FString N=Part->GetName();
+        const bool bKitPart=N.Contains(TEXT("Bumper"))||N.Contains(TEXT("SideSkirt"))||N.Contains(TEXT("Spoiler"));
+        if(bKitPart) Part->SetVisibility(Level>0,true);
         FVector S=Part->GetRelativeScale3D();
         if(N.Contains(TEXT("Bumper"))) S.X=0.10f+0.025f*Level;
         if(N.Contains(TEXT("SideSkirt"))) S.Z=0.075f+0.012f*Level;
@@ -68,6 +70,7 @@ void AUndergroundVehiclePawn::ApplyWheelPackageLevel(int32 Level)
     for(UStaticMeshComponent* Wheel : WheelMeshes)
     {
         if(!Wheel) continue;
+        Wheel->SetVisibility(Level>0,true);
         Wheel->SetRelativeScale3D(FVector(0.36f*Scale,0.18f,0.36f*Scale));
         UMaterialInstanceDynamic* Mat=Wheel->CreateAndSetMaterialInstanceDynamic(0);
         if(Mat) Mat->SetVectorParameterValue(FName("BaseColor"),Level==0?FLinearColor(0.08f,0.08f,0.09f):FLinearColor(0.32f,0.34f,0.37f));
