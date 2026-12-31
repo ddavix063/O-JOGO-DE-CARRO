@@ -79,7 +79,7 @@ jobs:
       - name: Install workshop service and tuning rules
         shell: pwsh
         run: ./UnrealProject/Upgrade-UE59-Module21.ps1
-      - name: Install modular asphalt roads and intersections
+      - name: Align traffic with modular asphalt roads
         shell: pwsh
         run: ./UnrealProject/Upgrade-UE59-Module22.ps1
       - name: Add optional race circuit and AI rivals (preserve open city)
@@ -117,6 +117,10 @@ jobs:
           $rival = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundAIRival.cpp -Raw
           $vehicle = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundVehiclePawn.cpp -Raw
           $vehicleHeader = Get-Content ./UnrealProject/Source/UndergroundGame/Public/UndergroundVehiclePawn.h -Raw
+          $city = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundCityGenerator.cpp -Raw
+          $trafficDirector = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundTrafficDirector.cpp -Raw
+          $delivery = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundDeliveryMission.cpp -Raw
+          $damage = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundVehicleDamageComponent.cpp -Raw
           $custom = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundCustomizationComponent.cpp -Raw
           $race = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundRaceEvent.cpp -Raw
           $checkpoint = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundRaceCheckpoint.cpp -Raw
@@ -134,6 +138,16 @@ jobs:
           if ($hud -notmatch "STREET CIRCUIT" -or $hud -notmatch "CREDITS" -or $hud -notmatch "NITRO") { throw "Race and car telemetry HUD is incomplete" }
           foreach ($action in @("EngineUpgrade","TireUpgrade","EngineSwap","Nitro","BodyKit","WheelPackage","ResetCar")) { if ($input -notmatch $action) { throw "Missing input mapping: $action" } }
           if (!(Test-Path ./UnrealProject/Package-UNDERGROUND-Win64.ps1) -or !(Test-Path ./UnrealProject/Package-UNDERGROUND-Win64.bat)) { throw "Windows packaging scripts are missing" }
+          if ($vehicle -notmatch "UpdateFuel" -or $vehicle -notmatch "RefuelAtStation" -or $vehicle -notmatch "FuelAmount" -or $hud -notmatch "FUEL" -or $input -notmatch "RefuelCar" -or $input -notmatch "Key=F") { throw "Fuel economy and gas station refueling are incomplete" }
+          if ($delivery -notmatch "StartNextDelivery" -or $vehicle -notmatch "AcceptNextDelivery" -or $hud -notmatch "NEXT DELIVERY" -or $input -notmatch "DeliveryAccept" -or $input -notmatch "Key=E") { throw "Repeatable delivery contracts are incomplete" }
+          if ($vehicle -notmatch "IsNearWorkshop" -or $vehicle -notmatch "4800.0f,0.0f,0.0f" -or $vehicle -notmatch "15000.0f,-2500.0f,0.0f") { throw "Workshop and pit garage service zones are incomplete" }
+          if ($city -notmatch "AsphaltStraight" -or $city -notmatch "AsphaltCrossings" -or $city -notmatch "Sidewalks" -or $city -notmatch "bHasCC0RoadAssets") { throw "CC0 city roads, crossings and sidewalks are incomplete" }
+          if ($trafficDirector -notmatch "RoadX1" -or $trafficDirector -notmatch "RoadY1" -or $trafficDirector -notmatch "LaneOffset") { throw "Ambient traffic is not following the road grid" }
+          if ($vehicle -notmatch "ActivateNitro" -or $hud -notmatch "NITRO" -or $input -notmatch "Nitro") { throw "Nitro gameplay integration is incomplete" }
+          if ($vehicle -notmatch "SwapEnginePreset" -or !$vehicle.Contains("TrySpendCredits(8000)") -or $hud -notmatch "SWAP \\[3\\]" -or $input -notmatch "EngineSwap") { throw "Engine swap presets are incomplete" }
+          if ($vehicle -notmatch "ApplyBodyKitLevel" -or $vehicle -notmatch "ApplyWheelPackageLevel" -or $custom -notmatch "PurchaseBodyKit" -or $custom -notmatch "PurchaseWheelPackage") { throw "Body kits and wheel packages are incomplete" }
+          if ($damage -notmatch "Repair" -or $vehicle -notmatch "RepairVehicle" -or $hud -notmatch "REPAIR") { throw "Vehicle damage and repair are incomplete" }
+          if ((Get-ChildItem ./UnrealProject/Content/SourceAssets/CC0CityKit -Filter *.glb).Count -ne 10) { throw "CC0 source asset set is incomplete" }
           Write-Host "UNDERGROUND circuit-racing source validation passed. This does not replace an Unreal Editor C++ build."
       - name: Upload generated Unreal project
         uses: actions/upload-artifact@v4
