@@ -32,7 +32,8 @@ try {
     const diagnostic = await page.evaluate(()=>{const ids=["toast","night","map","speed","topstat","gear","racePanel","raceProgress","raceTimer","start","pause","jobPanel","jobDestination","jobDistance","jobTimer","garageModel","garageEngine","garagePower","garageMax","garageBrakes","garageCash","cash","garage","loadStatus","play"];return {status:document.querySelector("#loadStatus")?.textContent,buttonDisabled:document.querySelector("#play")?.disabled,ready:!!window.__UNDERGROUND_TEST__?.getState().worldReady,missingIds:ids.filter(id=>!document.getElementById(id)),domReady:document.readyState}}).catch(()=>({pageUnavailable:true}));
     throw new Error("Game boot diagnostic: "+JSON.stringify({diagnostic,pageErrors,failedRequests,consoleErrors:consoleErrors.slice(-8),cause:error.message}));
   }
-  if (!window.__UNDERGROUND_TEST__?.getState().worldReady) {
+  const worldReady = await page.evaluate(()=>window.__UNDERGROUND_TEST__?.getState().worldReady===true);
+  if (!worldReady) {
     throw new Error("World asset loading failed: "+JSON.stringify({status:await page.locator("#loadStatus").textContent(),pageErrors,failedRequests,consoleErrors:consoleErrors.slice(-8)}));
   }
   const ready=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState());
