@@ -165,18 +165,6 @@ const ai=Array.from({length:5},(_,i)=>{const v=createCar(carPaints[i+1]);return 
 let worldReady=false,carModelsLoaded=0,carModelLoadErrors=[];
 const carModelPaths=["assets/cars/street_coupe_dengo.glb","assets/cars/rally_coupe_redemoinho.glb","assets/cars/rally_exotic_ferrao.glb","assets/cars/rally_hatchback_faiscars.glb","assets/cars/rally_hatchback_xodo.glb","assets/cars/rally_sedan_minuano.glb"];
 const gltfLoader=new GLTFLoader();
-async function loadCarVisual(target,path){
- const gltf=await gltfLoader.loadAsync(path),root=gltf.scene.clone(true);
- root.traverse(o=>{if(o.isMesh&&o.material)o.material=Array.isArray(o.material)?o.material.map(m=>m.clone()):o.material.clone();});
- let bounds=new THREE.Box3().setFromObject(root),size=bounds.getSize(new THREE.Vector3());
- if(size.x>size.z)root.rotation.y=Math.PI/2;
- bounds=new THREE.Box3().setFromObject(root);size=bounds.getSize(new THREE.Vector3());
- const horizontal=Math.max(size.x,size.z)||1,scale=4.5/horizontal;root.scale.setScalar(scale);
- bounds=new THREE.Box3().setFromObject(root);const center=bounds.getCenter(new THREE.Vector3());
- root.position.set(-center.x,-bounds.min.y,-center.z);
- const wheelNodes=[];root.traverse(o=>{if(o.isMesh&&/wheel|tire|tyre|pneu/i.test(o.name))wheelNodes.push(o);});
- target.clear();target.add(root);target.userData.wheels=wheelNodes;target.userData.modelLoaded=true;
-}
 async function loadCarVisuals(){
  $("loadStatus").textContent="CARREGANDO 6 CARROS 3D…";
  const targets=[playerVisual,...ai.map(a=>a.visual)];
