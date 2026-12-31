@@ -29,7 +29,6 @@ namespace Underground.EditorTools
             if (old != null) Object.DestroyImmediate(old);
 
             var root = new GameObject(RootName);
-            Material asphalt = Mat("Art_AsphaltShoulder", new Color(0.12f, 0.13f, 0.145f), 0.12f, 0.3f);
             Material grass = Mat("Art_InfieldGrass", new Color(0.12f, 0.22f, 0.13f), 0f, 0.15f);
             Material curbRed = Mat("Art_CurbRed", new Color(0.78f, 0.045f, 0.035f), 0.1f, 0.28f);
             Material curbWhite = Mat("Art_CurbWhite", new Color(0.88f, 0.89f, 0.86f), 0.05f, 0.25f);
@@ -46,8 +45,6 @@ namespace Underground.EditorTools
             // Broad infield/outfield gives the circuit a deliberate, finished footprint.
             MakeCube(root.transform, "Circuit Turf", new Vector3(0f, -0.05f, 0f),
                 new Vector3(420f, 0.5f, 270f), grass);
-            MakeCube(root.transform, "Asphalt Runoff", new Vector3(0f, 0.16f, 0f),
-                new Vector3(270f, 0.18f, 122f), asphalt);
 
             BuildCurbs(root.transform, curbRed, curbWhite);
             BuildGuardrails(root.transform, barrier, dark);
