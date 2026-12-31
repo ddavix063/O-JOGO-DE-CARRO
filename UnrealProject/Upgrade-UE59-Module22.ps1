@@ -66,14 +66,14 @@ $oldRoute=@'
         const int32 StreetIndex=Random.RandRange(0,4);
         const float StreetA=-6000.0f+StreetIndex*2400.0f;
         const float StreetB=StreetA+2400.0f;
-        const float LaneOffset=Random.FRandRange(280.0f,340.0f);
+        const float LaneOffset=Random.FRandRange(300.0f,420.0f);
         const float XMin=-6000.0f+LaneOffset;
         const float XMax=6000.0f-LaneOffset;
         TArray<FVector> Route={
-            FVector(XMin,StreetA+LaneOffset,-21),
-            FVector(XMax,StreetA+LaneOffset,-21),
-            FVector(XMax,StreetB-LaneOffset,-21),
-            FVector(XMin,StreetB-LaneOffset,-21)
+            FVector(XMin,StreetA+LaneOffset,0),
+            FVector(XMax,StreetA+LaneOffset,0),
+            FVector(XMax,StreetB-LaneOffset,0),
+            FVector(XMin,StreetB-LaneOffset,0)
         };
 '@
 $newRoute=@'
