@@ -51,9 +51,10 @@
 </div></div>
 <div id="pauseMenu" class="overlay" style="display:none"><div class="panel"><div class="kicker">PAUSA</div><h1>RESPIRA.</h1><p class="subtitle">A corrida está congelada. Volte quando estiver pronto.</p><button id="resumeBtn" class="primary">CONTINUAR CORRIDA</button><div style="height:9px"></div><button id="restartBtn" class="primary" style="background:#152936;border-color:#5bdcff55">RECOMEÇAR</button></div></div>
 <div id="finishMenu" class="overlay" style="display:none"><div class="panel"><div class="kicker">BANDEIRA QUADRICULADA</div><h1 id="finishTitle">CORRIDA!</h1><p class="subtitle" id="finishSummary">Você completou o circuito.</p><div class="feature-row"><span class="feature" id="finishPosition">POSIÇÃO —</span><span class="feature" id="finishTime">TEMPO —</span></div><button id="againBtn" class="primary">CORRER NOVAMENTE</button></div></div>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 const $=id=>document.getElementById(id);
 const canvas=$("game"), mini=$("mini"), miniCtx=mini.getContext("2d");
@@ -161,6 +162,30 @@ function createCar(color,isPlayer=false){
 const playerVisual=createCar(carPaints[0],true);
 const player={x:start.p.x+start.n.x*-3.2,z:start.p.z+start.n.z*-3.2,yaw:startYaw,speed:0,steer:0,progress:0,prevProgress:0,lap:0,finished:false,nitro:100};
 const ai=Array.from({length:5},(_,i)=>{const v=createCar(carPaints[i+1]);return {visual:v,progress:(.985-i*.008+1)%1,speed:42+i*2.5,lane:(i%2?1:-1)*(2.5+(i%3)*1.2),finished:false};});
+let worldReady=false,carModelsLoaded=0,carModelLoadErrors=[];
+const carModelPaths=["assets/cars/street_coupe_dengo.glb","assets/cars/rally_coupe_redemoinho.glb","assets/cars/rally_exotic_ferrao.glb","assets/cars/rally_hatchback_faiscars.glb","assets/cars/rally_hatchback_xodo.glb","assets/cars/rally_sedan_minuano.glb"];
+const gltfLoader=new GLTFLoader();
+async function loadCarVisual(target,path){
+ const gltf=await gltfLoader.loadAsync(path),root=gltf.scene.clone(true);
+ root.traverse(o=>{if(o.isMesh&&o.material)o.material=Array.isArray(o.material)?o.material.map(m=>m.clone()):o.material.clone();});
+ let bounds=new THREE.Box3().setFromObject(root),size=bounds.getSize(new THREE.Vector3());
+ if(size.x>size.z)root.rotation.y=Math.PI/2;
+ bounds=new THREE.Box3().setFromObject(root);size=bounds.getSize(new THREE.Vector3());
+ const horizontal=Math.max(size.x,size.z)||1,scale=4.5/horizontal;root.scale.setScalar(scale);
+ bounds=new THREE.Box3().setFromObject(root);const center=bounds.getCenter(new THREE.Vector3());
+ root.position.set(-center.x,-bounds.min.y,-center.z);
+ const wheelNodes=[];root.traverse(o=>{if(o.isMesh&&/wheel|tire|tyre|pneu/i.test(o.name))wheelNodes.push(o);});
+ target.clear();target.add(root);target.userData.wheels=wheelNodes;target.userData.modelLoaded=true;
+}
+async function loadCarVisuals(){
+ $("loadStatus").textContent="CARREGANDO 6 CARROS 3D…";
+ const targets=[playerVisual,...ai.map(a=>a.visual)];
+ const results=await Promise.all(carModelPaths.map(async(path,i)=>{try{const gltf=await gltfLoader.loadAsync(path);return {gltf,path,i};}catch(error){carModelLoadErrors.push(path+": "+error.message);return null;}}));
+ for(const result of results){if(!result)continue;const {gltf,path,i}=result;const root=gltf.scene.clone(true);root.traverse(o=>{if(o.isMesh&&o.material)o.material=Array.isArray(o.material)?o.material.map(m=>m.clone()):o.material.clone();});let bounds=new THREE.Box3().setFromObject(root),size=bounds.getSize(new THREE.Vector3());if(size.x>size.z)root.rotation.y=Math.PI/2;bounds=new THREE.Box3().setFromObject(root);size=bounds.getSize(new THREE.Vector3());const scale=4.5/(Math.max(size.x,size.z)||1);root.scale.setScalar(scale);bounds=new THREE.Box3().setFromObject(root);const center=bounds.getCenter(new THREE.Vector3());root.position.set(-center.x,-bounds.min.y,-center.z);const wheels=[];root.traverse(o=>{if(o.isMesh&&/wheel|tire|tyre|pneu/i.test(o.name))wheels.push(o);});targets[i].clear();targets[i].add(root);targets[i].userData.wheels=wheels;targets[i].userData.modelLoaded=true;carModelsLoaded++;}
+ worldReady=true;
+ $("loadStatus").textContent=carModelsLoaded===6?"PISTA E 6 CARROS 3D CARREGADOS":"PISTA PRONTA • "+carModelsLoaded+"/6 CARROS 3D";
+ $("startBtn").disabled=false;$("startBtn").textContent="INICIAR CORRIDA";
+}
 function syncCar(obj,visual){visual.position.set(obj.x??visual.position.x,.03,obj.z??visual.position.z);visual.rotation.y=obj.yaw??visual.rotation.y;}
 function positionAt(progress,lane=0){const f=frameAt(progress);return {x:f.p.x+f.n.x*lane,z:f.p.z+f.n.z*lane,yaw:Math.atan2(f.d.x,f.d.z)};}
 function resetGrid(){player.x=start.p.x+start.n.x*-3.1;player.z=start.p.z+start.n.z*-3.1;player.yaw=startYaw;player.speed=0;player.steer=0;player.progress=0;player.prevProgress=0;player.lap=0;player.finished=false;player.nitro=100;ai.forEach((a,i)=>{a.progress=(.992-i*.012+1)%1;a.speed=39+i*2.2;a.finished=false;});syncCar(player,playerVisual);ai.forEach(a=>{const p=positionAt(a.progress,a.lane);a.visual.position.set(p.x,.03,p.z);a.visual.rotation.y=p.yaw;});}
@@ -216,12 +241,12 @@ window.addEventListener("resize",resize);window.addEventListener("orientationcha
 
 function nearestProgressForTest(progress){const p=positionAt(progress,-3);player.x=p.x;player.z=p.z;player.yaw=p.yaw;player.speed=28;player.progress=progress;player.prevProgress=progress;syncCar(player,playerVisual);}
 window.__UNDERGROUND_TEST__={
- getState:()=>({worldReady:true,mode,player:{x:player.x,z:player.z,yaw:player.yaw,speed:player.speed,progress:player.progress,lap:player.lap},ai:ai.length,trackSamples:SAMPLES,roadWidth:ROAD_WIDTH,trackLength,rendererPixelRatio:renderer.getPixelRatio(),mobileControls:getComputedStyle($("touchControls")).display!=="none",controls:{...controls},nitro:player.nitro,cameraMode:camMode,bestLap,position:getPosition(),canvasWidth:canvas.width,canvasHeight:canvas.height}),
+ getState:()=>({worldReady,carModelsLoaded,carModelLoadErrors,mode,player:{x:player.x,z:player.z,yaw:player.yaw,speed:player.speed,progress:player.progress,lap:player.lap},ai:ai.length,trackSamples:SAMPLES,roadWidth:ROAD_WIDTH,trackLength,rendererPixelRatio:renderer.getPixelRatio(),mobileControls:getComputedStyle($("touchControls")).display!=="none",controls:{...controls},nitro:player.nitro,cameraMode:camMode,bestLap,position:getPosition(),canvasWidth:canvas.width,canvasHeight:canvas.height}),
  setProgress:(progress)=>nearestProgressForTest(progress),
  setControl:(name,value)=>{if(name in controls)controls[name]=!!value;},
  finishLap:()=>{player.prevProgress=.99;player.progress=.01;player.lap++;if(player.lap>=3)finishRace();},
  start:beginRace
 };
-$("loadStatus").textContent="PISTA 3D CARREGADA • "+SAMPLES+" PONTOS DE TRAÇADO";$("startBtn").disabled=false;$("startBtn").textContent="INICIAR CORRIDA";
+$("loadStatus").textContent="PISTA 3D CARREGADA • "+SAMPLES+" PONTOS DE TRAÇADO";loadCarVisuals();
 </script>
 </body></html>
