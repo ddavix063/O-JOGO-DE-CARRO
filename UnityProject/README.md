@@ -21,7 +21,7 @@ The URP package is included, but the actual URP pipeline asset still needs to be
 2. Use **UNDERGROUND → Build Playable Circuit Prototype**.
 3. Open `Assets/Scenes/UNDERGROUND_Circuit.unity` if it is not already open.
 4. Press Play. On desktop, use WASD/arrow keys, Space for brake and Shift for handbrake. On touch screens, use the on-screen controls.
-5. Run **UNDERGROUND → Validate Current Circuit Scene** and resolve every error.
+5. The builder automatically applies the art pass, checkpoint gates and HUD. Run **UNDERGROUND → Validate Current Circuit Scene** and resolve every error.
 6. Validate the steering sign before tuning. If right turns left on the target build, stop and fix it rather than adding a compensating inversion.
 
 The generated circuit now includes a full procedural motorsport dressing pass and race timing. The player car is still a procedural placeholder rather than a final licensed high-detail vehicle model. The validator is a static scene check only; it does not prove that Unity compiles, that handling is correct, or that a mobile build runs.
