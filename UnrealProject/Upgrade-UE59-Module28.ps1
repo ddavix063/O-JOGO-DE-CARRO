@@ -148,13 +148,13 @@ $vehicleCpp=$vehicleCpp.Replace('Input->BindAction("WheelPackage",IE_Pressed,thi
 $inputPath=Join-Path $root "Config/DefaultInput.ini"
 $input=[System.IO.File]::ReadAllText($inputPath)
 if($input -notmatch "ActionName=""BuyVehicle"""){
-    $input+=$nl+'[/Script/Engine.InputSettings]'+$nl+'+ActionMappings=(ActionName="BuyVehicle",Key=B)'+$nl+'+ActionMappings=(ActionName="SellVehicle",Key=V)'+$nl
+    $input+=$nl+'[/Script/Engine.InputSettings]'+$nl+'+ActionMappings=(ActionName="BuyVehicle",Key=B)'+$nl+'+ActionMappings=(ActionName="CycleVehicle",Key=M)'+$nl+'+ActionMappings=(ActionName="SellVehicle",Key=V)'+$nl
     [System.IO.File]::WriteAllText($inputPath,$input,$utf8)
 }
 
 $hudPath=Join-Path $root "Source/UndergroundGame/Private/UndergroundHUD.cpp"
 $hud=[System.IO.File]::ReadAllText($hudPath)
-if(!$hud.Contains("DEALER  B BUY"))
+if(!$hud.Contains("DEALER: B BUY"))
 {
     $close=$hud.LastIndexOf("}")
     if($close -lt 0){throw "Could not locate HUD closing brace for dealership controls"}
