@@ -56,7 +56,7 @@ try{
  if((await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState().mode))!=="paused")throw new Error("Pause button did not pause the race");
  await page.locator("#resumeBtn").click();
  if((await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState().mode))!=="race")throw new Error("Resume button did not resume the race");
- await page.evaluate(()=>{const t=window.__UNDERGROUND_TEST__;t.finishLap();t.finishLap();t.finishLap();});
+ for(let lap=1;lap<=3;lap++){await page.evaluate(()=>window.__UNDERGROUND_TEST__.setProgress(.999));await page.waitForFunction(expected=>window.__UNDERGROUND_TEST__.getState().player.lap>=expected||window.__UNDERGROUND_TEST__.getState().mode==="finished",lap,{timeout:5000});}
  const finished=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState());
  if(finished.mode!=="finished"||!(await page.locator("#finishMenu").isVisible()))throw new Error("Three-lap finish flow did not complete");
  await page.screenshot({path:"artifacts/underground-mobile-finish.png"});
