@@ -136,6 +136,7 @@ jobs:
           $vehicleHeader = Get-Content ./UnrealProject/Source/UndergroundGame/Public/UndergroundVehiclePawn.h -Raw
           $city = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundCityGenerator.cpp -Raw
           $trafficDirector = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundTrafficDirector.cpp -Raw
+          $trafficVehicle = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundTrafficVehicle.cpp -Raw
           $delivery = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundDeliveryMission.cpp -Raw
           $damage = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundVehicleDamageComponent.cpp -Raw
           $custom = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundCustomizationComponent.cpp -Raw
@@ -148,6 +149,7 @@ jobs:
           if ($world -notmatch "CircuitRaceEvent" -or $world -notmatch "CircuitCheckpoints" -or $hud -notmatch "TRACK CIRCUIT") { throw "Playable AI circuit race event is incomplete" }
           if ($city -notmatch "AsphaltStraight" -or $city -notmatch "AsphaltCrossings" -or $city -notmatch "Sidewalks" -or $city -notmatch "bHasCC0RoadAssets" -or $city -notmatch "FVector\(0,0,-45\)") { throw "Open city asphalt and sidewalk grid is incomplete" }
           if ($traffic -notmatch "RoadX1" -or $traffic -notmatch "RoadY1" -or $traffic -notmatch "RoadX2" -or $traffic -notmatch "RoadY2" -or $traffic -notmatch "LaneOffset") { throw "Ambient traffic is not following the city grid" }
+          if ($trafficVehicle -notmatch "SM_CarroEletrico" -or $trafficVehicle -notmatch "SM_Taxi" -or $trafficVehicle -notmatch "SM_Ambulancia" -or $trafficVehicle -notmatch "SM_Caminhao" -or $trafficVehicle -notmatch "SM_Onibus" -or $trafficVehicle -notmatch "SM_CaminhaoBombeiros" -or $trafficVehicle -notmatch "SM_CaminhaoLixo" -or $trafficVehicle -notmatch "SM_CaminhaoPipa") { throw "Diverse CC0 city traffic vehicles are incomplete" }
           if ($delivery -notmatch "MakeRoadObjective" -or $delivery -notmatch "StartNextDelivery" -or $delivery -notmatch "DropoffLocation") { throw "Repeatable city delivery contracts are incomplete" }
           if ($dayNight -notmatch "UpdateLighting" -or $dayNight -notmatch "SetTimeOfDay" -or $police -notmatch "SetPursuitTarget" -or $police -notmatch "GetWantedLevel") { throw "Open-world time or police systems are incomplete" }
           if ($track -notmatch "Ground->AddInstance" -or $track -notmatch "Barriers" -or $track -notmatch "RadiusX" -or $rival -notmatch "TrackCenter" -or $rival -notmatch "SetActorLocationAndRotation") { throw "Optional race circuit and AI rival path are incomplete" }
@@ -178,7 +180,7 @@ jobs:
           if (!$vehicle.Contains("SwapEnginePreset") -or !$vehicle.Contains("TrySpendCredits(8000)") -or !$hud.Contains("SWAP [3]") -or !$input.Contains("EngineSwap")) { throw "Engine swap presets are incomplete" }
           if ($vehicle -notmatch "ApplyBodyKitLevel" -or $vehicle -notmatch "ApplyWheelPackageLevel" -or $custom -notmatch "PurchaseBodyKit" -or $custom -notmatch "PurchaseWheelPackage") { throw "Body kits and wheel packages are incomplete" }
           if ($damage -notmatch "Repair" -or $vehicle -notmatch "RepairVehicle" -or $hud -notmatch "REPAIR") { throw "Vehicle damage and repair are incomplete" }
-          if ((Get-ChildItem ./UnrealProject/Content/SourceAssets/CC0CityKit -Filter *.glb).Count -ne 10) { throw "CC0 source asset set is incomplete" }
+          if ((Get-ChildItem ./UnrealProject/Content/SourceAssets/CC0CityKit -Filter *.glb).Count -ne 18) { throw "CC0 source asset set is incomplete" }
           Write-Host "UNDERGROUND open-world + circuit source validation passed. This does not replace an Unreal Editor C++ build."
       - name: Upload generated Unreal project
         uses: actions/upload-artifact@v4
