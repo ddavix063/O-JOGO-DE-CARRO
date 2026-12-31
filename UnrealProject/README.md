@@ -8,7 +8,7 @@ Explore a 5×5 city with imported CC0 Brazilian buildings, asphalt roads, inters
 
 A paved link road connects the city grid to a separate asphalt race circuit beyond the city. The circuit includes barriers, a start/finish stripe, a pit apron, a garage and five AI rivals. The street checkpoint race in the city remains available as well.
 
-The player car has an imported low-poly body, tinted windows, body-kit and wheel-package upgrades, five engine presets, a six-speed automatic transmission, nitro, collision damage and paid repairs.
+The player car has an imported low-poly body, tinted windows, body-kit and wheel-package upgrades, five engine presets, a six-speed automatic transmission, nitro, collision damage and paid repairs. Three additional vehicle models can be purchased, switched and resold at the workshop.
 
 ## Controls
 
@@ -34,6 +34,8 @@ The player car has an imported low-poly body, tinted windows, body-kit and wheel
 
 Dealership catalog: Electric Coupe — $18,000; Taxi Sport — $22,000; Utility Truck — $28,000. Resale returns 70% of the purchase price.
 - Delivery — drive into the pickup marker, then follow the marker to the drop-off
+- Street race — follow the city race checkpoint markers; it is legal during daytime and becomes an illegal high-reward event at night
+- Circuit race — drive to the separate circuit and follow its five checkpoints; the dedicated track event remains legal
 
 ## Included systems
 
@@ -61,7 +63,7 @@ From the repository root in PowerShell, run one command:
 powershell -ExecutionPolicy Bypass -File .\UnrealProject\Build-UNDERGROUND-Project.ps1
 ```
 
-The generator runs Setup and all 27 gameplay modules in order, downloads the CC0 source assets and prepares the Unreal project. Then:
+The generator runs Setup and all 29 gameplay modules in order, downloads the CC0 source assets and prepares the Unreal project. Then:
 
 1. Open `UnrealProject\UNDERGROUND.uproject` in Unreal Engine 5.9.
 2. On Windows, use Visual Studio 2022 with the C++ desktop workload and a Windows 10/11 SDK. Let Unreal Build Tool compile the project.
