@@ -39,6 +39,7 @@ try {
   if(ready.cityModels<20)throw new Error("Expected imported small-town assets; got "+ready.cityModels);
   if(ready.trafficModels<4)throw new Error("Expected imported traffic cars; got "+ready.trafficModels);
   if(ready.activeCarVisual!=="street")throw new Error("Player car GLB did not load: "+ready.activeCarVisual);
+  if(!ready.engineKeys.includes("v6")||!ready.engineKeys.includes("v8")||ready.engineButtons.length!==3)throw new Error("Engine swap catalogue/buttons mismatch: "+JSON.stringify({keys:ready.engineKeys,buttons:ready.engineButtons}));
   await mkdir("artifacts",{recursive:true});
   await page.screenshot({path:"artifacts/underground-city-ready.png",fullPage:false});
   await page.locator("#play").click();
