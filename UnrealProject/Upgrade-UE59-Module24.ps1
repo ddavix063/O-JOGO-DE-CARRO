@@ -61,7 +61,9 @@ void AUndergroundVehiclePawn::ApplyBodyKitLevel(int32 Level)
         if(N.Contains(TEXT("SideSkirt"))) S.Z=0.075f+0.012f*Level;
         if(N.Contains(TEXT("Spoiler"))) S.Z=0.045f+0.012f*Level;
         Part->SetRelativeScale3D(S);
-        if(N.Contains(TEXT("SpoilerSupport"))) Part->SetVisibility(Level>0,true);
+        const bool IsKitPart=N.Contains(TEXT("Bumper"))||N.Contains(TEXT("SideSkirt"))||N.Contains(TEXT("Spoiler"));
+        if(IsKitPart) Part->SetVisibility(Level>0,false);
+        if(N.Contains(TEXT("SpoilerSupport"))) Part->SetVisibility(Level>0,false);
     }
 }
 void AUndergroundVehiclePawn::ApplyWheelPackageLevel(int32 Level)
@@ -72,6 +74,7 @@ void AUndergroundVehiclePawn::ApplyWheelPackageLevel(int32 Level)
         if(!Wheel) continue;
         Wheel->SetVisibility(Level>0,true);
         Wheel->SetRelativeScale3D(FVector(0.36f*Scale,0.18f,0.36f*Scale));
+        Wheel->SetVisibility(Level>0,false);
         UMaterialInstanceDynamic* Mat=Wheel->CreateAndSetMaterialInstanceDynamic(0);
         if(Mat) Mat->SetVectorParameterValue(FName("BaseColor"),Level==0?FLinearColor(0.08f,0.08f,0.09f):FLinearColor(0.32f,0.34f,0.37f));
     }
