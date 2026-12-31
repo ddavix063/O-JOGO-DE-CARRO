@@ -78,7 +78,7 @@ namespace Underground.EditorTools
             body.mass = 1320f;
             body.drag = 0.015f;
             body.angularDrag = 0.55f;
-            body.centerOfMass = new Vector3(0f, -0.42f, 0.05f);
+            body.centerOfMass = Vector3.zero; // VehicleController applies the configured offset once in Awake.
             body.interpolation = RigidbodyInterpolation.Interpolate;
             body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
 
