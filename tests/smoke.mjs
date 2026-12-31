@@ -46,8 +46,11 @@ try {
   await page.locator("#play").click();
   const overlayDisplay=await page.locator("#start").evaluate(e=>getComputedStyle(e).display);
   if(overlayDisplay!=="none")throw new Error("The Enter City button did not close the start screen");
+  await page.bringToFront();
   await page.keyboard.down("w");
-  await page.waitForTimeout(900);
+  const keyHeld=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState().keys.w);
+  if(!keyHeld)throw new Error("W keydown was not received by the game");
+  await page.waitForTimeout(1500);
   await page.keyboard.up("w");
   const moved=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState().carPosition);
   if(moved.z<2)throw new Error("Player car did not move after pressing W: "+JSON.stringify(moved));
