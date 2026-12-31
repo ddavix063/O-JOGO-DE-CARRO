@@ -91,7 +91,9 @@ jobs:
       - name: Install pit garage and tune AI opponents
         shell: pwsh
         run: ./UnrealProject/Upgrade-UE59-Module25.ps1
-      - name: Install four-wheel raycast suspension\n        shell: pwsh\n        run: ./UnrealProject/Upgrade-UE59-Module26.ps1\n      - name: Validate circuit racing and car systems
+      - name: Install four-wheel raycast suspension
+        shell: pwsh
+        run: ./UnrealProject/Upgrade-UE59-Module26.ps1
         shell: pwsh
         run: |
           $project = Get-Content ./UnrealProject/UNDERGROUND.uproject -Raw | ConvertFrom-Json
