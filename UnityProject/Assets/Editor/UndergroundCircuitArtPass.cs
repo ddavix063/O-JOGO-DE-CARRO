@@ -1,6 +1,7 @@
 using UnityEditor;
 using UnityEngine;
-using UnityEngine.Rendering;\nusing UnityEngine.UI;\nusing Underground.Racing;
+using UnityEngine.Rendering;
+using UnityEngine.UI;\nusing Underground.Racing;
 using Underground.World;
 
 namespace Underground.EditorTools
@@ -52,7 +53,8 @@ namespace Underground.EditorTools
             BuildFloodlights(root.transform, dark, light);
             BuildGrandstand(root.transform, grandstand, accent, dark);
             BuildPitComplex(root.transform, grandstand, dark, accent, glass);
-            BuildStartFinish(root.transform, dark, accent, light);\n            BuildRaceGates(root.transform, accent);\n            BuildRaceHud(root.transform);
+            BuildStartFinish(root.transform, dark, accent, light);
+            BuildRaceGates(root.transform, accent);\n            BuildRaceHud(root.transform);
             BuildTireStacks(root.transform, tire);
             DetailPlayerCar(glass, dark, accent, light, tire);
 
