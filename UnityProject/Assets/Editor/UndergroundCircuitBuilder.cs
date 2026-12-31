@@ -66,7 +66,7 @@ namespace Underground.EditorTools
         {
             var root = new GameObject("Player - Prototype Coupe");
             root.transform.SetParent(parent);
-            root.transform.position = new Vector3(0f, 1.15f, -48f);
+            root.transform.position = new Vector3(0f, 0.95f, -48f);
             root.transform.rotation = Quaternion.identity;
 
             var body = root.AddComponent<Rigidbody>();
@@ -107,6 +107,7 @@ namespace Underground.EditorTools
 
             var controller = root.AddComponent<VehicleController>();
             var serialized = new SerializedObject(controller);
+            serialized.FindProperty("readLegacyInput").boolValue = false;
             SerializedProperty axles = serialized.FindProperty("axles");
             axles.arraySize = 2;
             SetAxle(axles.GetArrayElementAtIndex(0), fl, fr, flv, frv, true, true, false);
@@ -182,7 +183,7 @@ namespace Underground.EditorTools
             var line = GameObject.CreatePrimitive(PrimitiveType.Cube);
             line.name = "Start Finish Line";
             line.transform.SetParent(parent);
-            line.transform.position = new Vector3(0f, 0.145f, -48f);
+            line.transform.position = new Vector3(0f, 0.265f, -48f);
             line.transform.localScale = new Vector3(12.8f, 0.018f, 0.55f);
             line.GetComponent<Renderer>().sharedMaterial = material;
         }
