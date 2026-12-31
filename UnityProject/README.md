@@ -11,8 +11,8 @@ This is a separate Unity implementation track. The existing browser game at the 
 The URP package is included, but the actual URP pipeline asset still needs to be created and assigned in the Editor. Unity Editor compilation, scene generation and device profiling have not yet been verified.
 
 ## Current gameplay foundation
-- A procedural closed oval circuit generator with a MeshCollider and configurable dimensions.
-- An Editor command that creates `Assets/Scenes/UNDERGROUND_Circuit.unity`, a four-wheel prototype coupe, WheelCollider suspension, chase camera and on-screen touch controls.
+- A procedural closed stadium circuit generator with a MeshCollider, kerbs, barriers, floodlights, grandstand, pit complex and a start gantry.
+- An Editor command that creates `Assets/Scenes/UNDERGROUND_Circuit.unity`, a four-wheel coupe prototype, WheelCollider suspension, chase camera, mobile controls, ordered checkpoint gates, a 3-lap timer HUD and procedural motorsport dressing.
 - A single input router with an explicit sign contract: positive steering = right; negative steering = left. Keyboard input can be disabled independently, avoiding competing input writers.
 - Mobile hold controls for left/right, throttle, reverse, brake and handbrake (Unity UI / EventSystem).
 
@@ -24,7 +24,7 @@ The URP package is included, but the actual URP pipeline asset still needs to be
 5. Run **UNDERGROUND → Validate Current Circuit Scene** and resolve every error.
 6. Validate the steering sign before tuning. If right turns left on the target build, stop and fix it rather than adding a compensating inversion.
 
-This generated scene is a first graybox prototype: the car body and circuit are procedural primitives/mesh, not final high-detail art. The validator is a static scene check only; it does not prove that Unity compiles, that handling is correct, or that a mobile build runs.
+The generated circuit now includes a full procedural motorsport dressing pass and race timing. The player car is still a procedural placeholder rather than a final licensed high-detail vehicle model. The validator is a static scene check only; it does not prove that Unity compiles, that handling is correct, or that a mobile build runs.
 - WheelCollider vehicle controller with configurable drive/steering axles, handbrake, anti-roll and visual wheel synchronization.
 - Direction-change braking: pressing the opposite direction slows the car before engaging reverse/forward drive, avoiding simultaneous brake and reverse torque.
 - Speed-sensitive steering, configurable reverse torque, rolling resistance and a speed limiter.
@@ -53,7 +53,7 @@ The MCP server is local to the computer running Unity. ChatGPT on a separate mob
 6. Record results and any errors before claiming the prototype is playable.
 
 ## Art and asset policy
-The game target is a detailed, believable open-world street-driving experience. The existing CC0 low-poly asset packs are starter content only, not final high-fidelity art. Final cars, roads, buildings, vegetation, decals, audio and animations need appropriate licensed assets and documented sources in `ASSET_CREDITS.md`. Never copy proprietary content from Gran Turismo, Forza or Need for Speed.
+The game target is a detailed, believable single-circuit racing experience. The existing CC0 low-poly asset packs are starter content only, not final high-fidelity art. Final cars, roads, buildings, vegetation, decals, audio and animations need appropriate licensed assets and documented sources in `ASSET_CREDITS.md`. Never copy proprietary content from Gran Turismo, Forza or Need for Speed.
 
 ## Performance policy
 Use scalable URP quality tiers, LODs, texture compression, baked lighting for static environments, occlusion culling where useful, pooled traffic and world-chunk streaming. Profile CPU, GPU, memory and draw calls on actual target hardware before setting final budgets.
