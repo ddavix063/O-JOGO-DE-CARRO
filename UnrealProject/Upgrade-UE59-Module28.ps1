@@ -35,6 +35,37 @@ bool UUndergroundCareerSubsystem::SellVehicle(FName VehicleId,int32 SalePrice)
     [System.IO.File]::WriteAllText($careerCppPath,$careerCpp,$utf8)
 }
 
+$careerHPath=Join-Path $root "Source/UndergroundGame/Public/UndergroundCareerSubsystem.h"
+$careerH=[System.IO.File]::ReadAllText($careerHPath)
+if($careerH -notmatch "GetSelectedVehicleId"){
+    $careerH=$careerH.Replace('UFUNCTION(BlueprintCallable, Category="Career") void SelectVehicle(FName VehicleId);','UFUNCTION(BlueprintCallable, Category="Career") void SelectVehicle(FName VehicleId);'+$nl+'    UFUNCTION(BlueprintPure, Category="Career") FName GetSelectedVehicleId() const;'+$nl+'    UFUNCTION(BlueprintCallable, Category="Career") bool SellVehicle(FName VehicleId, int32 Price);')
+    [System.IO.File]::WriteAllText($careerHPath,$careerH,$utf8)
+}
+$careerCppPath=Join-Path $root "Source/UndergroundGame/Private/UndergroundCareerSubsystem.cpp"
+$careerCpp=[System.IO.File]::ReadAllText($careerCppPath)
+if($careerCpp -notmatch "UUndergroundCareerSubsystem::SellVehicle"){
+    $anchor='void UUndergroundCareerSubsystem::SaveProfile()'
+    $idx=$careerCpp.IndexOf($anchor)
+    if($idx -lt 0){throw "Could not locate career save method for dealership integration"}
+    $methods=@'
+FName UUndergroundCareerSubsystem::GetSelectedVehicleId() const
+{
+    return Profile ? Profile->SelectedVehicle : FName("starter_coupe");
+}
+bool UUndergroundCareerSubsystem::SellVehicle(FName VehicleId,int32 Price)
+{
+    if(!Profile || VehicleId==FName("starter_coupe") || !OwnsVehicle(VehicleId) || Price<0) return false;
+    Profile->OwnedVehicles.Remove(VehicleId);
+    if(Profile->SelectedVehicle==VehicleId) Profile->SelectedVehicle=FName("starter_coupe");
+    AddCredits(Price);
+    SaveProfile();
+    return true;
+}
+'@
+    $careerCpp=$careerCpp.Insert($idx,$methods+$nl)
+    [System.IO.File]::WriteAllText($careerCppPath,$careerCpp,$utf8)
+}
+
 $vehicleHPath=Join-Path $root "Source/UndergroundGame/Public/UndergroundVehiclePawn.h"
 $vehicleH=[System.IO.File]::ReadAllText($vehicleHPath)
 if($vehicleH -notmatch 'class UStaticMesh;'){
