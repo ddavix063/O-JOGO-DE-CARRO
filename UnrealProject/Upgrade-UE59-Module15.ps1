@@ -23,6 +23,7 @@ if($cpp -notmatch 'FrontHood'){
     {
         BodyShell->SetStaticMesh(CarBody.Object);
         BodyShell->SetRelativeScale3D(FVector(4.5f));
+        BodyShell->SetRelativeLocation(FVector(0.0f,0.0f,-44.0f));
         BodyShell->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         bHasCC0BodyShell=true;
         Chassis->SetVisibility(false,false);
