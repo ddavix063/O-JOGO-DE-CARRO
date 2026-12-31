@@ -40,3 +40,10 @@ jobs:
             if ($matches.Count -ne 1) { throw "Missing or duplicate source file: $file" }
           }
           Write-Host "UE 5.9 scaffold validation passed. This does not replace an Unreal Editor C++ build."
+      - name: Upload generated Unreal project
+        uses: actions/upload-artifact@v4
+        with:
+          name: UNDERGROUND-UE59-project
+          path: UnrealProject/
+          if-no-files-found: error
+          retention-days: 14
