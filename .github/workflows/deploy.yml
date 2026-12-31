@@ -37,7 +37,11 @@ jobs:
           for asset in assets:
               if asset.read_bytes()[:4] != b"glTF":
                   raise SystemExit(f"Invalid GLB header: {asset}")
-          print(f"Validated {len(assets)} bundled GLB models")
+          references = sorted(set(re.findall(r'["\\'](assets/[^"\\']+\\.glb)["\\']', html)))
+          missing = [asset for asset in references if not Path(asset).is_file()]
+          if missing:
+              raise SystemExit("Missing referenced GLB assets:\\n" + "\\n".join(missing))
+          print(f"Validated {len(assets)} bundled GLB models and all {len(references)} referenced asset paths")
           PY
           node --check /tmp/game-check.mjs
       - name: Install browser smoke-test tools
