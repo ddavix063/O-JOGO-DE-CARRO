@@ -120,9 +120,7 @@ for(let i=0;i<24;i++){const f=frameAt(i/24),p=f.p.clone().addScaledVector(f.n,RO
 // start/finish stripe and overhead gantry
 const start=frameAt(0),startYaw=Math.atan2(start.d.x,start.d.z);
 for(let i=0;i<12;i++){const x=-ROAD_WIDTH/2+(i+.5)*ROAD_WIDTH/12;const tile=box(ROAD_WIDTH/12,.025,2.2,(i%2?dark:white),start.p.x+start.n.x*x,.13,start.p.z+start.n.z*x);tile.rotation.y=startYaw;}
-const gantryPoint=start.p.clone().addScaledVector(start.d,20);const gantry=box(ROAD_WIDTH+7,.55,1.0,dark,gantryPoint.x,6.1,gantryPoint.z);gantry.rotation.y=startYaw;
-for(const side of [-1,1]){const p=gantryPoint.clone().addScaledVector(start.n,side*(ROAD_WIDTH/2+2.8));box(.55,6.1,.65,red,p.x,3,p.z);}
-const sign=box(ROAD_WIDTH-1,.85,.2,mat(0x0b1720,.45),gantryPoint.x,6.0,gantryPoint.z);sign.rotation.y=startYaw;
+// Start/finish is marked directly on the asphalt to keep the mobile chase-camera sightline clear.
 // Trees and trackside lights.
 const treeTrunk=mat(0x60432c),treeLeaf=mat(0x2c6541),treeLeaf2=mat(0x39784a);
 const trunks=new THREE.InstancedMesh(new THREE.CylinderGeometry(.22,.36,2.2,6),treeTrunk,52),leavesA=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1.9,1),treeLeaf,26),leavesB=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(2.05,1),treeLeaf2,26),treeDummy=new THREE.Object3D();
