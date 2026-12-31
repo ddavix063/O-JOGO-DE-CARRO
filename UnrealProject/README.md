@@ -32,7 +32,7 @@ The player car has an imported low-poly body, tinted windows, body-kit and wheel
 
 ## Included systems
 
-- Physics-driven player car and chase camera
+- Physics-driven player car with four-wheel raycast spring/damper suspension, wheel-contact telemetry and chase camera
 - Five-by-five city grid with CC0 Brazilian houses, shops, gas station, workshop, vegetation, asphalt tiles, intersections and sidewalks
 - Ambient traffic following block-based road loops
 - Dynamic day/night lighting and police pursuit
@@ -52,7 +52,7 @@ The player car has an imported low-poly body, tinted windows, body-kit and wheel
 Run from the repository root in PowerShell:
 
 1. `powershell -ExecutionPolicy Bypass -File .\UnrealProject\Setup-UE59.ps1`
-2. Run `Upgrade-UE59-Module2.ps1` through `Upgrade-UE59-Module25.ps1` in numeric order using the same command pattern.
+2. Run `Upgrade-UE59-Module2.ps1` through `Upgrade-UE59-Module26.ps1` in numeric order using the same command pattern.
 3. Open `UnrealProject\UNDERGROUND.uproject` in Unreal Engine 5.9 and let Unreal Build Tool compile. On Windows, install Visual Studio 2022 with the C++ desktop workload and a Windows 10/11 SDK.
 4. To use the included CC0 city and car models, run `UnrealProject\Import-CC0Assets.bat` after installing Unreal Engine 5.9 at its default path. Otherwise, open the project and use **Tools → Execute Python Script**, selecting `UnrealProject\Import-CC0Assets.py`. Restart the editor after import.
 5. After the C++ project compiles successfully, run `UnrealProject\Package-UNDERGROUND-Win64.bat` to build, cook, stage and archive a Win64 Shipping build into `UnrealProject\Builds\Windows`.
