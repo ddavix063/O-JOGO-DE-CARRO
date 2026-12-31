@@ -30,7 +30,7 @@ if($trackCpp -notmatch 'TEXT\("PitArea"\)'){
 }
 $hudPath=Join-Path $root "Source/UndergroundGame/Private/UndergroundHUD.cpp"
 $hud=[System.IO.File]::ReadAllText($hudPath)
-if(!$hud.Contains("PIT GARAGE")){
+if(!$hud.Contains("CITY WORKSHOP / CIRCUIT PIT")){
     $close=$hud.LastIndexOf("}")
     if($close -lt 0){throw "Could not locate DrawHUD closing brace for pit garage hint"}
     $hudLine=$nl+'    Canvas->SetDrawColor(FColor(245,195,85));'+$nl+'    Canvas->DrawText(Font,TEXT("CITY WORKSHOP / CIRCUIT PIT: SERVICE AND TUNING"),42.0f,560.0f,0.30f,0.30f);'+$nl
