@@ -34,6 +34,7 @@ try{
  await page.screenshot({path:"artifacts/underground-mobile-menu.png"});
  await page.locator("#startBtn").click();
  await page.waitForFunction(()=>window.__UNDERGROUND_TEST__.getState().mode==="race",null,{timeout:7000});
+ await page.screenshot({path:"artifacts/underground-mobile-racing.png"});
  const before=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState().player);
  await page.locator('[data-control="gas"]').dispatchEvent("pointerdown",{pointerId:7,pointerType:"touch",isPrimary:true,clientX:340,clientY:770,button:0,buttons:1});
  await page.waitForTimeout(900);
