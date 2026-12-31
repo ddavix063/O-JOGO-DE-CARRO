@@ -98,8 +98,9 @@ private:
     UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> Body;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> Cabin;
     UPROPERTY(VisibleAnywhere) TArray<TObjectPtr<UStaticMeshComponent>> Wheels;
-    float Phase=0.0f;
-    float SpeedScale=1.0f;
+    UPROPERTY() TArray<FVector> Route;
+    int32 TargetIndex=1;
+    float CruiseSpeed=700.0f;
     float LaneOffset=0.0f;
 };
 '@
@@ -131,18 +132,29 @@ AUndergroundAIRival::AUndergroundAIRival()
 }
 void AUndergroundAIRival::ConfigureRival(float InPhase,float InSpeedScale,int32 InNumber)
 {
-    Phase=InPhase;SpeedScale=InSpeedScale;LaneOffset=static_cast<float>((InNumber%3)-1)*360.0f;
-    const float A=Phase;
-    const FVector Pos((5600.0f+LaneOffset)*FMath::Cos(A),(3400.0f+LaneOffset)*FMath::Sin(A),115.0f);
-    SetActorLocation(Pos);
+    LaneOffset=160.0f+static_cast<float>(InNumber%3)*190.0f;
+    const float L=LaneOffset;
+    Route={
+        FVector(3500.0f,-1200.0f+L,50.0f),
+        FVector(6000.0f-L,-1200.0f+L,50.0f),
+        FVector(6000.0f-L,1200.0f-L,50.0f),
+        FVector(-1200.0f+L,1200.0f-L,50.0f),
+        FVector(-1200.0f+L,-1200.0f+L,50.0f)
+    };
+    CruiseSpeed=FMath::Clamp(700.0f*InSpeedScale,500.0f,950.0f);
+    TargetIndex=FMath::Clamp(InNumber,0,Route.Num()-1);
+    if(Route.Num()>0) SetActorLocation(Route[TargetIndex]);
 }
 void AUndergroundAIRival::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
-    Phase=FMath::Fmod(Phase+DeltaSeconds*0.55f*SpeedScale,2.0f*PI);
-    const FVector Pos((5600.0f+LaneOffset)*FMath::Cos(Phase),(3400.0f+LaneOffset)*FMath::Sin(Phase),115.0f);
-    const FVector Tangent(-5600.0f*FMath::Sin(Phase),3400.0f*FMath::Cos(Phase),0.0f);
-    SetActorLocationAndRotation(Pos,Tangent.Rotation());
+    if(Route.Num()<2) return;
+    if(FVector::DistSquared2D(GetActorLocation(),Route[TargetIndex])<FMath::Square(220.0f))
+        TargetIndex=(TargetIndex+1)%Route.Num();
+    const FVector Direction=(Route[TargetIndex]-GetActorLocation()).GetSafeNormal2D();
+    SetActorLocation(GetActorLocation()+Direction*CruiseSpeed*DeltaSeconds);
+    if(!Direction.IsNearlyZero())
+        SetActorRotation(FMath::RInterpTo(GetActorRotation(),Direction.Rotation(),DeltaSeconds,4.0f));
 }
 '@
 foreach($entry in $files.GetEnumerator()){
@@ -153,19 +165,15 @@ foreach($entry in $files.GetEnumerator()){
 }
 $modePath=Join-Path $root "Source/UndergroundGame/Private/UndergroundGameMode.cpp"
 $mode=[System.IO.File]::ReadAllText($modePath)
-if($mode -notmatch "UndergroundRaceTrack.h"){
-    $mode=$mode.Replace('#include "UndergroundCityGenerator.h"','#include "UndergroundRaceTrack.h"'+$nl+'#include "UndergroundAIRival.h"')
-    $mode=$mode.Replace('GetWorld()->SpawnActor<AUndergroundCityGenerator>(AUndergroundCityGenerator::StaticClass(), FVector::ZeroVector, FRotator::ZeroRotator, P);','GetWorld()->SpawnActor<AUndergroundRaceTrack>(AUndergroundRaceTrack::StaticClass(), FVector::ZeroVector, FRotator::ZeroRotator, P);'+$nl+'    for(int32 I=0;I<5;++I){AUndergroundAIRival* Rival=GetWorld()->SpawnActor<AUndergroundAIRival>(AUndergroundAIRival::StaticClass(),FVector::ZeroVector,FRotator::ZeroRotator,P);if(Rival)Rival->ConfigureRival(4.62f+I*0.035f,0.92f+I*0.035f,I+1);}')
-    # Remove city-only systems: the current game loop is circuit racing only.
-    $mode=[regex]::Replace($mode,'(?m)^\s*GetWorld\(\)->SpawnActor<AUnderground(?:TrafficDirector|DayNightCycle|PoliceDirector|DeliveryMission)>.*?;\r?\n','')
-    $mode=$mode.Replace('FVector(3600.0f,0.0f,0.0f)','FVector(0.0f,-2550.0f,0.0f)')
+if($mode -notmatch "UndergroundAIRival.h"){
+    $mode=$mode.Replace('#include "UndergroundCityGenerator.h"','#include "UndergroundCityGenerator.h"'+$nl+'#include "UndergroundAIRival.h"')
+    $needle='            if (Checkpoint) Checkpoint->InitializeCheckpoint(RaceEvent,I+1);'
+    $rivals='        for(int32 I=0;I<5;++I){AUndergroundAIRival* Rival=GetWorld()->SpawnActor<AUndergroundAIRival>(AUndergroundAIRival::StaticClass(),FVector::ZeroVector,FRotator::ZeroRotator,P);if(Rival)Rival->ConfigureRival(0.0f,0.92f+I*0.035f,I);}'
+    $mode=$mode.Replace($needle,$needle+$nl+$rivals)
     [System.IO.File]::WriteAllText($modePath,$mode,$utf8)
 }
 $controllerPath=Join-Path $root "Source/UndergroundGame/Private/UndergroundPlayerController.cpp"
 $controller=[System.IO.File]::ReadAllText($controllerPath)
 $controller=$controller.Replace('FVector(0,-1200,180), FRotator::ZeroRotator','FVector(0,-3400,180), FRotator(0,0,0)')
 [System.IO.File]::WriteAllText($controllerPath,$controller,$utf8)
-$mode=[System.IO.File]::ReadAllText($modePath)
-$mode=$mode.Replace('FVector(3500,-1200,120),FVector(6000,-1200,120),FVector(6000,1200,120),FVector(-1200,1200,120),FVector(-1200,-1200,120)','FVector(3000,-2900,120),FVector(5400,0,120),FVector(0,3200,120),FVector(-5400,0,120),FVector(-3000,-2900,120)')
-[System.IO.File]::WriteAllText($modePath,$mode,$utf8)
 Write-Host "UNDERGROUND Module 23 installed: closed asphalt circuit, barriers, start stripe and five AI rivals."
