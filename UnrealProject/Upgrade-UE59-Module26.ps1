@@ -62,6 +62,7 @@ void AUndergroundVehiclePawn::BuyMuscleCar()
     if(Chassis) Chassis->SetMassOverrideInKg(NAME_None,1520.0f,true);
     SetGripMultiplier(1.08f);
     if(Customization) Customization->SetPaintColor(FLinearColor(0.42f,0.035f,0.025f));
+    ApplyBodyKitLevel(2);ApplyWheelPackageLevel(1);
     ActiveVehicleName=TEXT("V8 Muscle");
 }
 void AUndergroundVehiclePawn::BuyTrackCar()
@@ -74,6 +75,7 @@ void AUndergroundVehiclePawn::BuyTrackCar()
     if(Chassis) Chassis->SetMassOverrideInKg(NAME_None,1260.0f,true);
     SetGripMultiplier(1.24f);
     if(Customization) Customization->SetPaintColor(FLinearColor(0.015f,0.42f,0.62f));
+    ApplyBodyKitLevel(3);ApplyWheelPackageLevel(2);
     ActiveVehicleName=TEXT("Turbo Track");
 }
 '@
