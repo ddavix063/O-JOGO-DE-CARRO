@@ -83,8 +83,8 @@ void AUndergroundRaceTrack::BuildTrack()
     // Checkered start/finish stripe across the main straight.
     for(int32 I=0;I<16;++I)
     {
-        const float X=RadiusX-RoadWidth*0.5f+(I+0.5f)*(RoadWidth/16.0f);
-        Markings->AddInstance(FTransform(FRotator::ZeroRotator,FVector(X,0,2),FVector(0.48f,0.45f,0.025f)));
+        const float X=-RoadWidth*0.5f+(I+0.5f)*(RoadWidth/16.0f);
+        Markings->AddInstance(FTransform(FRotator::ZeroRotator,FVector(X,-RadiusY,2),FVector(0.48f,0.45f,0.025f)));
     }
 }
 '@
