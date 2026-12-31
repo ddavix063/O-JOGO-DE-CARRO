@@ -47,7 +47,7 @@ ProjectID=7E2D4A1141C84D61A80C6F4F5B2C9A10
 ProjectName=UNDERGROUND
 ProjectVersion=0.1.0
 CompanyName=Underground Studio
-Description=Open-world street racing and car culture
+Description=Closed-circuit racing and deep car customization
 '@
 
 $files["Config/DefaultInput.ini"] = @'
