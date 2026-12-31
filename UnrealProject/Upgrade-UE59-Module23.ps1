@@ -99,7 +99,7 @@ private:
     UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> Cabin;
     UPROPERTY(VisibleAnywhere) TArray<TObjectPtr<UStaticMeshComponent>> Wheels;
     float Phase=0.0f;
-    float SpeedScale=1.0f;
+    float SpeedScale=1.0f;\n    float LaneOffset=0.0f;
 };
 '@
 $files["Source/UndergroundGame/Private/UndergroundAIRival.cpp"]=@'
@@ -130,16 +130,16 @@ AUndergroundAIRival::AUndergroundAIRival()
 }
 void AUndergroundAIRival::ConfigureRival(float InPhase,float InSpeedScale,int32 InNumber)
 {
-    Phase=InPhase;SpeedScale=InSpeedScale;
+    Phase=InPhase;SpeedScale=InSpeedScale;LaneOffset=static_cast<float>((InNumber%3)-1)*360.0f;
     const float A=Phase;
-    const FVector Pos(5600.0f*FMath::Cos(A),3400.0f*FMath::Sin(A),115.0f);
+    const FVector Pos((5600.0f+LaneOffset)*FMath::Cos(A),(3400.0f+LaneOffset)*FMath::Sin(A),115.0f);
     SetActorLocation(Pos);
 }
 void AUndergroundAIRival::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
-    Phase=FMath::Fmod(Phase+DeltaSeconds*0.22f*SpeedScale,2.0f*PI);
-    const FVector Pos(5600.0f*FMath::Cos(Phase),3400.0f*FMath::Sin(Phase),115.0f);
+    Phase=FMath::Fmod(Phase+DeltaSeconds*0.55f*SpeedScale,2.0f*PI);
+    const FVector Pos((5600.0f+LaneOffset)*FMath::Cos(Phase),(3400.0f+LaneOffset)*FMath::Sin(Phase),115.0f);
     const FVector Tangent(-5600.0f*FMath::Sin(Phase),3400.0f*FMath::Cos(Phase),0.0f);
     SetActorLocationAndRotation(Pos,Tangent.Rotation());
 }
@@ -154,7 +154,7 @@ $modePath=Join-Path $root "Source/UndergroundGame/Private/UndergroundGameMode.cp
 $mode=[System.IO.File]::ReadAllText($modePath)
 if($mode -notmatch "UndergroundRaceTrack.h"){
     $mode=$mode.Replace('#include "UndergroundCityGenerator.h"','#include "UndergroundRaceTrack.h"'+$nl+'#include "UndergroundAIRival.h"')
-    $mode=$mode.Replace('GetWorld()->SpawnActor<AUndergroundCityGenerator>(AUndergroundCityGenerator::StaticClass(), FVector::ZeroVector, FRotator::ZeroRotator, P);','GetWorld()->SpawnActor<AUndergroundRaceTrack>(AUndergroundRaceTrack::StaticClass(), FVector::ZeroVector, FRotator::ZeroRotator, P);'+$nl+'    for(int32 I=0;I<5;++I){AUndergroundAIRival* Rival=GetWorld()->SpawnActor<AUndergroundAIRival>(AUndergroundAIRival::StaticClass(),FVector::ZeroVector,FRotator::ZeroRotator,P);if(Rival)Rival->ConfigureRival(0.35f+I*0.32f,0.92f+I*0.035f,I+1);}')
+    $mode=$mode.Replace('GetWorld()->SpawnActor<AUndergroundCityGenerator>(AUndergroundCityGenerator::StaticClass(), FVector::ZeroVector, FRotator::ZeroRotator, P);','GetWorld()->SpawnActor<AUndergroundRaceTrack>(AUndergroundRaceTrack::StaticClass(), FVector::ZeroVector, FRotator::ZeroRotator, P);'+$nl+'    for(int32 I=0;I<5;++I){AUndergroundAIRival* Rival=GetWorld()->SpawnActor<AUndergroundAIRival>(AUndergroundAIRival::StaticClass(),FVector::ZeroVector,FRotator::ZeroRotator,P);if(Rival)Rival->ConfigureRival(4.62f+I*0.035f,0.92f+I*0.035f,I+1);}')
     // Remove city-only systems: the current game loop is circuit racing only.
     $mode=[regex]::Replace($mode,'(?m)^\s*GetWorld\(\)->SpawnActor<AUnderground(?:TrafficDirector|DayNightCycle|PoliceDirector|DeliveryMission)>.*?;\r?\n','')
     $mode=$mode.Replace('FVector(3600.0f,0.0f,0.0f)','FVector(0.0f,-2550.0f,0.0f)')
