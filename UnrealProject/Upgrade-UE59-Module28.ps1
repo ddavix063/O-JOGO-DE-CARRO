@@ -77,6 +77,7 @@ if($vehicleCpp -notmatch "ElectricVehicleMesh")
     if($vehicleCpp -notmatch "StandardVehicleMesh="){
         $vehicleCpp=$vehicleCpp.Replace('        bHasCC0BodyShell=true;','        bHasCC0BodyShell=true;'+$nl+'        StandardVehicleMesh='+$standardFinderName+'.Object;')
     }
+}
 $oldBegin='void AUndergroundVehiclePawn::BeginPlay() { Super::BeginPlay(); Chassis->WakeAllRigidBodies(); }'
 $newBegin='void AUndergroundVehiclePawn::BeginPlay() { Super::BeginPlay(); Chassis->WakeAllRigidBodies(); if(UGameInstance* GI=GetWorld()?GetWorld()->GetGameInstance():nullptr) if(UUndergroundCareerSubsystem* Career=GI->GetSubsystem<UUndergroundCareerSubsystem>()) ApplyVehicleModel(Career->GetSelectedVehicleId()); }'
 if($vehicleCpp.Contains($oldBegin)){$vehicleCpp=$vehicleCpp.Replace($oldBegin,$newBegin)}
