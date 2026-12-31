@@ -124,7 +124,7 @@ try {
   for(let index=0;index<illegalRoute.length;index++){const point=illegalRoute[index];await page.evaluate(({x,z})=>window.__UNDERGROUND_TEST__.teleport(x,z),point);await page.waitForFunction(expected=>{const state=window.__UNDERGROUND_TEST__.getState();return state.raceCheckpoint>expected||!state.raceActive;},index,{timeout:15000});}
   await page.waitForFunction(()=>window.__UNDERGROUND_TEST__.getState().raceActive===false,null,{timeout:15000});
   const afterIllegal=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState());
-  if(afterIllegal.illegalRace||afterIllegal.policeActive!==0||afterIllegal.wantedLevel!==0||afterIllegal.cash<11000)throw new Error("Night race escape/reward cleanup failed: "+JSON.stringify(afterIllegal));
+  if(afterIllegal.illegalRace||afterIllegal.policeActive!==0||afterIllegal.wantedLevel!==0||afterIllegal.cash<illegalStart.cash+6000)throw new Error("Night race escape/reward cleanup failed: "+JSON.stringify({before:illegalStart.cash,after:afterIllegal}));
   await page.locator("#night").click();
   await page.screenshot({path:"artifacts/underground-garage-car.png",fullPage:false});
   if(pageErrors.length)throw new Error("Browser page errors: "+pageErrors.join(" | "));
