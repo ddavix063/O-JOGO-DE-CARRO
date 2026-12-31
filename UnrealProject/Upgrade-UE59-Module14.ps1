@@ -90,18 +90,22 @@ $cpp=[System.IO.File]::ReadAllText($cppPath)
 if($cpp -notmatch 'UndergroundVehicleDamageComponent.h'){
     $cpp=$cpp.Replace('#include "UndergroundWantedComponent.h"','#include "UndergroundWantedComponent.h"'+$nl+'#include "UndergroundVehicleDamageComponent.h"')
 }
+if($cpp -notmatch 'UndergroundVehicleDamageComponent.h'){
+    $cpp=$cpp.Replace('#include "UndergroundVehiclePawn.h"','#include "UndergroundVehiclePawn.h"'+$nl+'#include "UndergroundVehicleDamageComponent.h"')
+}
 if($cpp -notmatch 'CreateDefaultSubobject<UUndergroundVehicleDamageComponent>'){
-    if($cpp -notmatch 'CreateDefaultSubobject<UUndergroundVehicleDamageComponent>'){
-    $cpp=[regex]::Replace($cpp,'(Chassis->SetCollisionProfileName\\(TEXT\\("PhysicsActor"\\)\\);)',"$1"+$nl+'    DamageSystem = CreateDefaultSubobject<UUndergroundVehicleDamageComponent>(TEXT("DamageSystem"));',1)
+    $cpp=[regex]::Replace($cpp,'(Chassis->SetCollisionProfileName\(TEXT\("PhysicsActor"\)\);)',('$1'+$nl+'    DamageSystem = CreateDefaultSubobject<UUndergroundVehicleDamageComponent>(TEXT("DamageSystem"));'),1)
 }
-if($cpp -notmatch 'Input->BindAction\\(TEXT\\("RepairCar"'){
-    $cpp=[regex]::Replace($cpp,'(Input->BindAction\\(TEXT\\("ResetCar"\\),\\s*IE_Pressed,\\s*this,\\s*&AUndergroundVehiclePawn::ResetVehicle\\);)',"$1"+$nl+'    Input->BindAction(TEXT("RepairCar"), IE_Pressed, this, &AUndergroundVehiclePawn::RepairVehicle);',1)
+if($cpp -notmatch 'ActionName="RepairCar"'){
+    $cpp=[regex]::Replace($cpp,'(Input->BindAction\(TEXT\("ResetCar"\),\s*IE_Pressed,\s*this,\s*&AUndergroundVehiclePawn::ResetVehicle\);)',('$1'+$nl+'    Input->BindAction(TEXT("RepairCar"), IE_Pressed, this, &AUndergroundVehiclePawn::RepairVehicle);'),1)
 }
-$cpp=[regex]::Replace($cpp,'Chassis->AddForce\\(Forward \\* DriveForce \\* Limiter \\* NitroMultiplier\\);','Chassis->AddForce(Forward * DriveForce * Limiter * NitroMultiplier * (DamageSystem ? DamageSystem->GetEngineOutputMultiplier() : 1.0f));',1)
-$cpp=[regex]::Replace($cpp,'Chassis->AddForce\\(Forward \\* DriveForce \\* Limiter\\);','Chassis->AddForce(Forward * DriveForce * Limiter * (DamageSystem ? DamageSystem->GetEngineOutputMultiplier() : 1.0f));',1)
 if($cpp -notmatch 'DamageSystem->GetEngineOutputMultiplier'){
-    $cpp=[regex]::Replace($cpp,'(Chassis->AddForce\\(Forward \\* [^;]+;)',"$1"+$nl+'    // Damage affects engine output.',1)
-    $cpp=$cpp.Replace('const float DriveForce = Engine ? Engine->GetDriveForce(ThrottleInput, SpeedKmh, DeltaSeconds) : ThrottleInput * EngineForce;','const float DriveForce = (Engine ? Engine->GetDriveForce(ThrottleInput, SpeedKmh, DeltaSeconds) : ThrottleInput * EngineForce) * (DamageSystem ? DamageSystem->GetEngineOutputMultiplier() : 1.0f);')
+    $cpp=[regex]::Replace($cpp,'(const float DriveForce = Engine \? Engine->GetDriveForce\(ThrottleInput, SpeedKmh, DeltaSeconds\) : ThrottleInput \* EngineForce;)',('$1'+$nl+'    const float DamageMultiplier = DamageSystem ? DamageSystem->GetEngineOutputMultiplier() : 1.0f;'),1)
+    $cpp=$cpp.Replace('Chassis->AddForce(Forward * DriveForce * Limiter * NitroMultiplier);','Chassis->AddForce(Forward * DriveForce * Limiter * NitroMultiplier * DamageMultiplier);')
+    $cpp=$cpp.Replace('Chassis->AddForce(Forward * DriveForce * Limiter);','Chassis->AddForce(Forward * DriveForce * Limiter * DamageMultiplier);')
+}
+if($cpp -notmatch 'void AUndergroundVehiclePawn::RepairVehicle\('){
+    $cpp += $nl+'void AUndergroundVehiclePawn::RepairVehicle() { if (DamageSystem) DamageSystem->Repair(1000); }'+$nl+'float AUndergroundVehiclePawn::GetVehicleHealth() const { return DamageSystem ? DamageSystem->GetHealth() : 100.0f; }'+$nl
 }
 [System.IO.File]::WriteAllText($cppPath,$cpp,$utf8)
 if($cpp -notmatch "DamageSystem->GetEngineOutputMultiplier" -or $cpp -notmatch "DamageSystem->Repair") { throw "Vehicle damage component wiring failed. Power=$($cpp -match 'DamageSystem->GetEngineOutputMultiplier'); Repair=$($cpp -match 'DamageSystem->Repair')" }
