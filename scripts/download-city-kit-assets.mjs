@@ -93,6 +93,26 @@ const packs = [
     ]
   }
 ];
+
+// Premium CC0 vehicles: replace three low-poly placeholders with detailed,
+ // independently licensed glTF models (30k+ triangles, PBR materials).
+const premiumVehicles = [
+  { file: "street_coupe_dengo.glb", url: "https://cdn.3dassets.dev/assets/32488/v1/model.glb" },
+  { file: "street_hatchback_bombom.glb", url: "https://cdn.3dassets.dev/assets/32494/v1/model.glb" },
+  { file: "rally_suv_itatiaia.glb", url: "https://cdn.3dassets.dev/assets/32502/v1/model.glb" }
+];
+const premiumDir = path.join(root, "assets", "cars");
+await mkdir(premiumDir, { recursive: true });
+for (const vehicle of premiumVehicles) {
+  const response = await fetch(vehicle.url);
+  if (!response.ok) throw new Error(`Could not download premium vehicle ${vehicle.file}: HTTP ${response.status}`);
+  const data = Buffer.from(await response.arrayBuffer());
+  if (data.subarray(0, 4).toString("ascii") !== "glTF") throw new Error(`Invalid premium GLB: ${vehicle.file}`);
+  if (data.length > 5 * 1024 * 1024) throw new Error(`Premium vehicle unexpectedly large: ${vehicle.file} (${data.length} bytes)`);
+  await writeFile(path.join(premiumDir, vehicle.file), data);
+  console.log(`Downloaded premium CC0 vehicle: ${vehicle.file} (${data.length} bytes)`);
+}
+
 for (const pack of packs) {
   const destination = path.join(root, "assets", pack.destination);
   await mkdir(destination, { recursive: true });
