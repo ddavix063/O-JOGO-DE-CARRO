@@ -82,7 +82,7 @@ $hud=[System.IO.File]::ReadAllText($hudPath)
 if($hud -notmatch 'SWAP \[3\]'){
     $last=$hud.LastIndexOf("}")
     if($last -lt 0){throw "HUD function closing brace was not found"}
-    $line='    Canvas->SetDrawColor(FColor(80,215,245));'+$nl+'    Canvas->DrawText(Font,FString::Printf(TEXT("ENGINE  %s  |  SWAP [3] $8,000"),*Car->GetEnginePresetName()),42.0f,410.0f,0.32f,0.32f);'+$nl
+    $line='    Canvas->SetDrawColor(FColor(80,215,245));'+$nl+'    Canvas->DrawText(Font,FString::Printf(TEXT("ENGINE  %s  |  SWAP [3] $8,000"),*Car->GetEnginePresetName()),42.0f,440.0f,0.32f,0.32f);'+$nl
     $hud=$hud.Insert($last,$line)
     [System.IO.File]::WriteAllText($hudPath,$hud,$utf8)
 }
