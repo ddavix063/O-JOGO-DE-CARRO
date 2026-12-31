@@ -46,6 +46,6 @@ $mode=$mode.Replace("CircuitRaceEvent->StartRace(5,8000,1200);","CircuitRaceEven
 
 $hudPath=Join-Path $root "Source/UndergroundGame/Private/UndergroundHUD.cpp"
 $hud=[System.IO.File]::ReadAllText($hudPath)
-$hud=$hud.Replace('TEXT("STREET CIRCUIT  %d / %d")','TEXT("STREET RACE  DAY LEGAL / NIGHT ILLEGAL  %d / %d")')
+$hud=$hud.Replace('TEXT("STREET CIRCUIT  %d / %d")','TEXT("STREET CIRCUIT / DAY LEGAL / NIGHT ILLEGAL  %d / %d")')
 [System.IO.File]::WriteAllText($hudPath,$hud,$utf8)
 Write-Host "UNDERGROUND Module 29 installed: daytime street races are legal; nighttime street races pay more and raise police heat. The dedicated circuit stays legal."
