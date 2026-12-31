@@ -7,6 +7,10 @@ The following models are bundled with UNDERGROUND and remain under their origina
 - Race props: Kayque Rotondo, Race Track & Street Props Low Poly 3D — https://github.com/kayquer/race-track-street-props-low-poly-3d
 - Additional city buildings, street props and Brazilian vegetation: Kayque Rotondo, Kit Cidade Low Poly — https://github.com/kayquer/kit-cidade-lowpoly (CC0 1.0; downloaded during deployment by `scripts/download-city-kit-assets.mjs`).
 - Animated pedestrians and crowd characters: Kayque Rotondo, Low Poly Characters: Rigged & Animated 3D People — https://github.com/kayquer/low-poly-characters-rigged-animated (CC0 1.0; six crowd variants and five named story characters downloaded during deployment).
-- License: CC0 1.0 Universal — https://creativecommons.org/publicdomain/zero/1.0/
 
-All vehicle brands and models in the referenced pack are fictional.
+## Art-direction status
+
+These CC0 packs are a legal starter library for the existing browser build and graybox/world-prototype work. Their low-poly visual style is not approved as the final high-fidelity Unity vehicle or environment art direction. Before a pack is promoted into the final Unity build, record its exact source, license file/commit and any required attribution here. Do not imply that these packs contain licensed real-world automotive brands.
+
+- License reference: CC0 1.0 Universal — https://creativecommons.org/publicdomain/zero/1.0/
+- All vehicle brands and models in the referenced pack are fictional.
