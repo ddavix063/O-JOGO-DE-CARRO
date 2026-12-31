@@ -31,6 +31,8 @@ The player car has an imported low-poly body, tinted windows, body-kit and wheel
 - B — buy the next vehicle at the city workshop or circuit pit garage
 - M — switch between owned vehicles at the city workshop or circuit pit garage
 - V — sell the selected non-starter vehicle at the city workshop or circuit pit garage
+
+Dealership catalog: Electric Coupe — $18,000; Taxi Sport — $22,000; Utility Truck — $28,000. Resale returns 70% of the purchase price.
 - Delivery — drive into the pickup marker, then follow the marker to the drop-off
 
 ## Included systems
