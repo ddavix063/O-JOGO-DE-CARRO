@@ -56,6 +56,17 @@ try {
   await page.keyboard.up("w");
   const moved=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState().carPosition);
   if(moved.z<0.1)throw new Error("Player car did not move after pressing W: "+JSON.stringify(moved));
+  await page.keyboard.down("a");
+  await page.waitForTimeout(650);
+  await page.keyboard.up("a");
+  const steering=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState());
+  if(Math.abs(steering.heading)<0.08)throw new Error("Steering did not rotate the car: "+JSON.stringify(steering));
+  await page.evaluate(()=>window.__UNDERGROUND_TEST__.teleport(-42,-42));
+  const offroad=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState().onRoad);
+  if(offroad)throw new Error("Off-road surface detection failed");
+  await page.evaluate(()=>window.__UNDERGROUND_TEST__.teleport(-42,-60));
+  const asphalt=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState().onRoad);
+  if(!asphalt)throw new Error("Road surface detection failed");
   await page.locator("#raceStart").click();
   if(!(await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState().raceActive)))throw new Error("Race did not start");
   const route=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getRaceRoute());
