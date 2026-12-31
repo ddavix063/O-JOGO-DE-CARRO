@@ -49,7 +49,7 @@ namespace Underground.EditorTools
             CreateStartLine(world.transform, paint);
             GameObject car = CreateCar(world.transform, bodyPaint, rubber);
             CreateCamera(car.transform);
-            CreateMobileControls(car.GetComponent<VehicleInputRouter>());
+            CreateMobileControls(car.GetComponent<VehicleInputRouter>());\n            UndergroundCircuitArtPass.Apply();
 
             var sun = GameObject.Find("Directional Light");
             if (sun != null)
