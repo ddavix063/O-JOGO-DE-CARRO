@@ -102,6 +102,7 @@ jobs:
           }
           $vehicle = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundVehiclePawn.cpp -Raw
           $trafficScript = Get-Content ./UnrealProject/Upgrade-UE59-Module5.ps1 -Raw
+          $policeScript = Get-Content ./UnrealProject/Upgrade-UE59-Module9.ps1 -Raw
           $hud = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundHUD.cpp -Raw
           $career = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundCareerSubsystem.cpp -Raw
           $race = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundRaceEvent.cpp -Raw
@@ -120,6 +121,7 @@ jobs:
           if ($career -notmatch "SaveGameToSlot" -or $career -notmatch "PurchaseVehicle") { throw "Career save/economy integration is incomplete" }
           if ($race -notmatch "RegisterCheckpoint" -or $race -notmatch "FinishRace") { throw "Race event flow is incomplete" }
           if ($trafficScript -notmatch "StreetIndex" -or $trafficScript -notmatch "LaneOffset" -or $trafficScript -notmatch "StreetCenter" -or $trafficScript -notmatch "StreetA" -or $trafficScript -notmatch "StreetB" -or $trafficScript -notmatch "XMin") { throw "Traffic lane routes are incomplete" }
+          if ($trafficScript -notmatch "StreetB-LaneOffset,30" -or $policeScript -notmatch "FVector\(0,0,30\)") { throw "Traffic/police spawn heights are incomplete" }
           if ($checkpoint -notmatch "OnCheckpointOverlap" -or $checkpoint -notmatch "RegisterCheckpoint" -or $checkpoint -notmatch "ECC_PhysicsBody") { throw "Playable checkpoint triggers are incomplete" }
           if ($world -notmatch "UndergroundTrafficDirector" -or $world -notmatch "UndergroundDayNightCycle" -or $world -notmatch "UndergroundPoliceDirector" -or  $world -notmatch "UndergroundRaceCheckpoint" -or $world -notmatch "UndergroundDeliveryMission") { throw "World systems/race circuit are not spawned by the game mode" }
           if ($custom -notmatch "PurchaseEngineUpgrade" -or $custom -notmatch "PurchaseTireUpgrade" -or $custom -notmatch "ComponentHasTag" -or $custom -notmatch "Cabin") { throw "Customization/paintable body integration is incomplete" }
