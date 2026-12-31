@@ -30,10 +30,14 @@ $files["Source/UndergroundGame/Private/UndergroundRaceTrack.cpp"]=@'
 #include "UndergroundRaceTrack.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "UObject/ConstructorHelpers.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Materials/MaterialInterface.h"
 AUndergroundRaceTrack::AUndergroundRaceTrack()
 {
     PrimaryActorTick.bCanEverTick=false;
     static ConstructorHelpers::FObjectFinder<UStaticMesh> Cube(TEXT("/Engine/BasicShapes/Cube.Cube"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> RoadStraight(TEXT("/Game/UNDERGROUND/CC0CityKit/SM_AsfaltoReta.SM_AsfaltoReta"));
+    static ConstructorHelpers::FObjectFinder<UMaterialInterface> BasicMaterial(TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
     Ground=CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("TrackGround"));
     SetRootComponent(Ground);
     Asphalt=CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("TrackAsphalt"));
@@ -49,6 +53,23 @@ AUndergroundRaceTrack::AUndergroundRaceTrack()
         Barriers->SetStaticMesh(Cube.Object);
         Markings->SetStaticMesh(Cube.Object);
     }
+    if(RoadStraight.Succeeded()) Asphalt->SetStaticMesh(RoadStraight.Object);
+    if(BasicMaterial.Succeeded())
+    {
+        UMaterialInstanceDynamic* Grass=UMaterialInstanceDynamic::Create(BasicMaterial.Object,this);
+        Grass->SetVectorParameterValue(FName("Color"),FLinearColor(0.08f,0.19f,0.06f));
+        Grass->SetVectorParameterValue(FName("BaseColor"),FLinearColor(0.08f,0.19f,0.06f));
+        Ground->SetMaterial(0,Grass);
+        UMaterialInstanceDynamic* Barrier=UMaterialInstanceDynamic::Create(BasicMaterial.Object,this);
+        Barrier->SetVectorParameterValue(FName("Color"),FLinearColor(0.72f,0.055f,0.035f));
+        Barrier->SetVectorParameterValue(FName("BaseColor"),FLinearColor(0.72f,0.055f,0.035f));
+        Barriers->SetMaterial(0,Barrier);
+        UMaterialInstanceDynamic* Paint=UMaterialInstanceDynamic::Create(BasicMaterial.Object,this);
+        Paint->SetVectorParameterValue(FName("Color"),FLinearColor::White);
+        Paint->SetVectorParameterValue(FName("BaseColor"),FLinearColor::White);
+        Markings->SetMaterial(0,Paint);
+    }
+    }
     Ground->SetCollisionProfileName(TEXT("BlockAll"));
     Asphalt->SetCollisionProfileName(TEXT("BlockAll"));
     Barriers->SetCollisionProfileName(TEXT("BlockAll"));
@@ -62,7 +83,7 @@ void AUndergroundRaceTrack::BuildTrack()
     constexpr float RoadWidth=1600.0f;
     Ground->AddInstance(FTransform(FRotator::ZeroRotator,FVector(0,0,-60),FVector(150,100,1.0f)));
     // Continuous connector from the city road grid to the circuit entrance.
-    Asphalt->AddInstance(FTransform(FRotator::ZeroRotator,FVector(-7300.0f,0.0f,-10.0f),FVector(34.0f,11.0f,0.22f)));
+    Asphalt->AddInstance(FTransform(FRotator::ZeroRotator,FVector(-7300.0f,0.0f,-10.0f),FVector(17.06f,5.5f,0.1f)));
     const float Step=2.0f*PI/static_cast<float>(Segments);
     for(int32 I=0;I<Segments;++I)
     {
@@ -72,7 +93,7 @@ void AUndergroundRaceTrack::BuildTrack()
         const FVector Mid=(P0+P1)*0.5f;
         const float Length=FVector::Dist2D(P0,P1);
         const float Yaw=FMath::RadiansToDegrees(FMath::Atan2(P1.Y-P0.Y,P1.X-P0.X));
-        Asphalt->AddInstance(FTransform(FRotator(0,Yaw,0),Mid,FVector(Length/100.0f+0.12f,RoadWidth/100.0f,0.22f)));
+        Asphalt->AddInstance(FTransform(FRotator(0,Yaw,0),Mid,FVector(Length/200.0f+0.06f,RoadWidth/200.0f,0.1f)));
         const FVector Normal(FMath::Cos(AM),FMath::Sin(AM),0);
         for(int32 Side : {-1,1})
         {
@@ -81,7 +102,7 @@ void AUndergroundRaceTrack::BuildTrack()
                 Barriers->AddInstance(FTransform(FRotator(0,Yaw,0),Edge+FVector(0,0,75),FVector(Length/100.0f+0.12f,0.28f,1.5f)));
         }
         if(I%2==0)
-            Markings->AddInstance(FTransform(FRotator(0,Yaw,0),Mid+FVector(0,0,12),FVector(Length/100.0f*0.42f,0.035f,0.018f)));
+            Markings->AddInstance(FTransform(FRotator(0,Yaw,0),Mid+FVector(0,0,2),FVector(Length/100.0f*0.42f,0.035f,0.018f)));
     }
     // Checkered start/finish stripe across the main straight.
     for(int32 I=0;I<16;++I)
