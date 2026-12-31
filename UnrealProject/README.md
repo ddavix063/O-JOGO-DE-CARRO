@@ -1,12 +1,12 @@
 # UNDERGROUND — Unreal Engine 5.9
 
-A separate Unreal Engine 5.9 C++ prototype. The build scripts generate the project source in a clean checkout.
+An open-world driving and street-racing prototype built as a separate Unreal Engine 5.9 C++ project.
 
 ## Play loop
 
-UNDERGROUND is now focused on closed-circuit racing rather than an open city. The game generates one asphalt circuit with long straights, sweeping bends, barriers and a start/finish stripe. Five AI rivals circulate the same track. Complete the five checkpoint gates to receive credits and XP, then spend the winnings on engine, tire and vehicle upgrades.
+Explore a generated city with traffic, a gas station, a tuning workshop, delivery jobs and police patrols. Take repeatable delivery contracts, earn credits and XP, improve the car, then head to the separate closed race circuit east of the city to compete against five AI rivals. The city and circuit are connected by a continuous ground area; the circuit is an additional venue, not a replacement for the open world.
 
-The player car is still a prototype vehicle built from engine primitive meshes. The next development focus is to turn its visual parts and mechanical tuning into a proper garage customization loop.
+Day/night lighting, wanted heat, traffic, fuel consumption, collision damage, nitro and career progression are part of the current prototype.
 
 ## Controls
 - W / S — accelerate / reverse
@@ -15,39 +15,46 @@ The player car is still a prototype vehicle built from engine primitive meshes. 
 - Left Shift — handbrake
 - R — reset car
 - N — activate rechargeable nitro
-- 1 — buy engine upgrade ($2,500)
-- 2 — buy tire grip upgrade ($2,000)
-- 3 — cycle engine preset ($8,000)
+- 1 — buy engine upgrade ($2,500) at the city workshop or pit garage
+- 2 — buy tire grip upgrade ($2,000) at the city workshop or pit garage
+- 3 — swap engine preset ($8,000) at the workshop or pit garage
+- 4 — purchase the next body kit ($3,500) at the workshop or pit garage
+- 5 — purchase the next wheel package ($2,800) at the workshop or pit garage
 - C — cycle paint color
-- H — repair collision damage ($1,000)
-- 4 — purchase the next body kit ($3,500)
-- 5 — purchase the next wheel package ($2,800)
+- H — repair collision damage ($1,000) at the workshop or pit garage
+- F — refuel at the gas station west of the city
+- E — accept another randomized delivery after completing the current contract
+- P — raise wanted heat and trigger police attention
 
 ## Included systems
+- Open city layout with roads, intersections, sidewalks, houses, shops, a gas station, a tuning workshop and vegetation
+- Ambient traffic following block-level city road loops
+- Dynamic day/night cycle and automatic vehicle lighting
+- Police pursuit and wanted-heat system
+- Repeatable pickup-to-drop-off delivery contracts with career rewards
+- Separate closed asphalt circuit with straights, sweeping curves, barriers, start/finish stripe and five AI rivals
+- Physical pit apron and garage building at the circuit
 - Physics-driven player car and chase camera
-- Closed asphalt circuit with straights, sweeping curves, barriers and start/finish stripe
-- Five AI rival cars following the circuit
+- Torque curve, six-speed automatic transmission and five engine-swap presets (I4, V6, V8, turbo I4 and rotary)
+- Engine/tire upgrades, three body-kit levels, three wheel packages and paint controls
 - Tinted windshield, rear window and side windows
-- Three purchasable body-kit levels and three wheel packages (keys 4 and 5 at the pit/workshop area)
-- Physical pit apron and garage building at the start/finish area; tuning and repairs are restricted to this pit zone
-- Five-checkpoint race flow with career rewards
-- Torque curve and six-speed automatic transmission
-- Speed, RPM, gear and career HUD
-- Garage ownership and vehicle purchase/select APIs
-- Engine and tire upgrades, paint controls and engine-swap profiles
-- Detailed placeholder car silhouette: hood, deck, bumpers, grille, side skirts, spoiler, mirrors, headlights and tail lights
-- Collision damage and paid repairs
-- Nitro boost with recharge
-- Career profile, credits, XP, reputation and save/load
-- Legacy delivery, traffic, city, police and day/night modules remain in the source generator for compatibility, but the current game mode no longer spawns the city or its unrelated systems
+- Collision damage, engine limp mode, paid repairs and workshop/pit-garage service zones
+- Fuel consumption based on speed and throttle, low-fuel limp mode and paid gas-station refueling
+- Rechargeable nitro boost
+- Speed, RPM, gear, fuel, nitro, race and career HUD
+- Career profile, credits, XP, reputation, vehicle ownership and save/load
+- CC0 low-poly Brazilian city and vehicle asset import pipeline with graybox fallback
 
 ## Generate the project
+
 Run from the repository root in PowerShell:
-1. `powershell -ExecutionPolicy Bypass -File .\UnrealProject\Setup-UE59.ps1`
-2. Run `Upgrade-UE59-Module2.ps1` through `Upgrade-UE59-Module25.ps1` in numeric order using the same command pattern.
-3. Open `UnrealProject\UNDERGROUND.uproject` in Unreal Engine 5.9 and let Unreal Build Tool compile.
-4. To package a Windows build after the Unreal C++ project compiles successfully, run `UnrealProject\Package-UNDERGROUND-Win64.bat`. It uses Unreal Automation Tool to build, cook, stage and archive a Win64 Development build into `UnrealProject\Build\Win64`.
-5. To use the included CC0 city/car models, run `UnrealProject\Import-CC0Assets.bat` after installing Unreal Engine 5.9 at its default path. Otherwise, open the project and use **Tools → Execute Python Script**, selecting `UnrealProject\Import-CC0Assets.py`. Restart the editor after import so the city generator can load the meshes.
+
+1. powershell -ExecutionPolicy Bypass -File .\UnrealProject\Setup-UE59.ps1
+2. Run Upgrade-UE59-Module2.ps1 through Upgrade-UE59-Module25.ps1 in numeric order using the same command pattern.
+3. Open UnrealProject\UNDERGROUND.uproject in Unreal Engine 5.9 and let Unreal Build Tool compile.
+4. Run UnrealProject\Import-CC0Assets.bat, or use Tools → Execute Python Script and select Import-CC0Assets.py. Restart the Editor after import so the city and traffic constructors can resolve the meshes.
+5. After a successful Editor compile and asset import, run UnrealProject\Package-UNDERGROUND-Win64.bat to cook and package the Windows Shipping build. The default output folder is UnrealProject\Builds\Windows. Set UE_5_9_ROOT if Unreal Engine 5.9 is installed outside the default Epic Games folder.
 
 ## Honest validation status
-GitHub Actions runs all PowerShell generators, checks generated source files and key system integration, and uploads the generated project artifact. It does **not** have Unreal Engine 5.9 installed, so it cannot run Unreal Build Tool, launch the Editor, simulate the car or package a Windows executable. The starter player car, police vehicles and checkpoint markers still use primitive placeholder meshes. The city and ambient traffic can use the included CC0 models after the import step. This remains an early prototype: the AI cars are scripted track-followers, the player vehicle uses placeholder meshes, and Unreal compilation and in-editor driving still need verification.
+
+GitHub Actions runs all PowerShell generators, checks generated source files and key system integration, and uploads the generated project artifact. It does not have Unreal Engine 5.9 installed, so it cannot run Unreal Build Tool, launch the Editor, simulate the car or package a Windows executable. The city and traffic use CC0 models after the import step; some player-car and AI-rival geometry remains primitive-based. The AI rivals are scripted track-followers, not advanced racing opponents. Unreal compilation and in-editor driving still need verification.
