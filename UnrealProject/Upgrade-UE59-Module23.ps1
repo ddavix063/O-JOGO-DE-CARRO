@@ -69,7 +69,6 @@ AUndergroundRaceTrack::AUndergroundRaceTrack()
         Paint->SetVectorParameterValue(FName("BaseColor"),FLinearColor::White);
         Markings->SetMaterial(0,Paint);
     }
-    }
     Ground->SetCollisionProfileName(TEXT("BlockAll"));
     Asphalt->SetCollisionProfileName(TEXT("BlockAll"));
     Barriers->SetCollisionProfileName(TEXT("BlockAll"));
