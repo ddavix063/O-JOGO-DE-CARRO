@@ -211,7 +211,9 @@ if($vehicleCpp -notmatch "BodyShell->SetStaticMesh"){
         BodyShell->SetRelativeLocation(FVector(0.0f,0.0f,-14.0f));
         BodyShell->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         BodyShell->ComponentTags.Add(FName("Paintable"));
-        TArray<UStaticMeshComponent*> AllMeshComponents;\n        GetComponents<UStaticMeshComponent>(AllMeshComponents);\n        for(UStaticMeshComponent* Part:AllMeshComponents) if(Part && Part->ComponentHasTag(FName("Glass"))) Part->SetVisibility(false,false);
+        TArray<UStaticMeshComponent*> AllMeshComponents;
+        GetComponents<UStaticMeshComponent>(AllMeshComponents);
+        for(UStaticMeshComponent* Part:AllMeshComponents) if(Part && Part->ComponentHasTag(FName("Glass"))) Part->SetVisibility(false,false);
         Chassis->SetVisibility(false,false);
         Cabin->SetVisibility(false,false);
         for(UStaticMeshComponent* Part:BodyDetails) if(Part) Part->SetVisibility(false,false);
