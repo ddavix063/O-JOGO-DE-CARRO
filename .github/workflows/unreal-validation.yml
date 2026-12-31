@@ -159,7 +159,7 @@ jobs:
           if ($city -notmatch "AsphaltStraight" -or $city -notmatch "AsphaltCrossings" -or $city -notmatch "Sidewalks" -or $city -notmatch "bHasCC0RoadAssets") { throw "CC0 city roads, crossings and sidewalks are incomplete" }
           if ($trafficDirector -notmatch "RoadX1" -or $trafficDirector -notmatch "RoadY1" -or $trafficDirector -notmatch "LaneOffset") { throw "Ambient traffic is not following the road grid" }
           if ($vehicle -notmatch "ActivateNitro" -or $hud -notmatch "NITRO" -or $input -notmatch "Nitro") { throw "Nitro gameplay integration is incomplete" }
-          if ($vehicle -notmatch "SwapEnginePreset" -or !$vehicle.Contains("TrySpendCredits(8000)") -or $hud -notmatch "SWAP \\[3\\]" -or $input -notmatch "EngineSwap") { throw "Engine swap presets are incomplete" }
+          if (!$vehicle.Contains("SwapEnginePreset") -or !$vehicle.Contains("TrySpendCredits(8000)") -or !$hud.Contains("SWAP [3]") -or !$input.Contains("EngineSwap")) { throw "Engine swap presets are incomplete" }
           if ($vehicle -notmatch "ApplyBodyKitLevel" -or $vehicle -notmatch "ApplyWheelPackageLevel" -or $custom -notmatch "PurchaseBodyKit" -or $custom -notmatch "PurchaseWheelPackage") { throw "Body kits and wheel packages are incomplete" }
           if ($damage -notmatch "Repair" -or $vehicle -notmatch "RepairVehicle" -or $hud -notmatch "REPAIR") { throw "Vehicle damage and repair are incomplete" }
           if ((Get-ChildItem ./UnrealProject/Content/SourceAssets/CC0CityKit -Filter *.glb).Count -ne 10) { throw "CC0 source asset set is incomplete" }
