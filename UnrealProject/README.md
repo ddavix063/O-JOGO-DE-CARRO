@@ -29,6 +29,7 @@ The player car is still a prototype vehicle built from engine primitive meshes. 
 - Five AI rival cars following the circuit
 - Tinted windshield, rear window and side windows
 - Three purchasable body-kit levels and three wheel packages (keys 4 and 5 at the pit/workshop area)
+- Physical pit apron and garage building at the start/finish area; tuning and repairs are restricted to this pit zone
 - Five-checkpoint race flow with career rewards
 - Torque curve and six-speed automatic transmission
 - Speed, RPM, gear and career HUD
@@ -43,7 +44,7 @@ The player car is still a prototype vehicle built from engine primitive meshes. 
 ## Generate the project
 Run from the repository root in PowerShell:
 1. `powershell -ExecutionPolicy Bypass -File .\UnrealProject\Setup-UE59.ps1`
-2. Run `Upgrade-UE59-Module2.ps1` through `Upgrade-UE59-Module24.ps1` in numeric order using the same command pattern.
+2. Run `Upgrade-UE59-Module2.ps1` through `Upgrade-UE59-Module25.ps1` in numeric order using the same command pattern.
 3. Open `UnrealProject\UNDERGROUND.uproject` in Unreal Engine 5.9 and let Unreal Build Tool compile.
 4. To package a Windows build after the Unreal C++ project compiles successfully, run `UnrealProject\Package-UNDERGROUND-Win64.bat`. It uses Unreal Automation Tool to build, cook, stage and archive a Win64 Development build into `UnrealProject\Build\Win64`.
 5. To use the included CC0 city/car models, run `UnrealProject\Import-CC0Assets.bat` after installing Unreal Engine 5.9 at its default path. Otherwise, open the project and use **Tools → Execute Python Script**, selecting `UnrealProject\Import-CC0Assets.py`. Restart the editor after import so the city generator can load the meshes.
