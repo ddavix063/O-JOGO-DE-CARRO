@@ -26,4 +26,13 @@ if($trackCpp -notmatch 'TEXT\("PitArea"\)'){
     $trackCpp=$trackCpp.Replace($needle,$addition+$needle)
     [System.IO.File]::WriteAllText($trackCppPath,$trackCpp,$utf8)
 }
+$hudPath=Join-Path $root "Source/UndergroundGame/Private/UndergroundHUD.cpp"
+$hud=[System.IO.File]::ReadAllText($hudPath)
+if(!$hud.Contains("PIT GARAGE")){
+    $close=$hud.LastIndexOf("}")
+    if($close -lt 0){throw "Could not locate DrawHUD closing brace for pit garage hint"}
+    $hudLine=$nl+'    Canvas->SetDrawColor(FColor(245,195,85));'+$nl+'    Canvas->DrawText(Font,TEXT("CITY WORKSHOP / CIRCUIT PIT: SERVICE AND TUNING"),42.0f,560.0f,0.30f,0.30f);'+$nl
+    $hud=$hud.Insert($close,$hudLine)
+    [System.IO.File]::WriteAllText($hudPath,$hud,$utf8)
+}
 Write-Host "UNDERGROUND Module 25 installed: pit apron and garage building."
