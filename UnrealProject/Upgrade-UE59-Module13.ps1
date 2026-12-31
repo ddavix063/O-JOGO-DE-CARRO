@@ -113,4 +113,24 @@ if ($mode -notmatch 'UndergroundDeliveryMission.h') {
     $mode=$mode.Replace($needle,$needle+[Environment]::NewLine+'    GetWorld()->SpawnActor<AUndergroundDeliveryMission>(AUndergroundDeliveryMission::StaticClass(), FVector::ZeroVector, FRotator::ZeroRotator, P);')
     [System.IO.File]::WriteAllText($modePath,$mode,$utf8)
 }
-Write-Host "UNDERGROUND Module 13 installed: pickup and drop-off mission with career rewards."
+$hudPath=Join-Path $root "Source/UndergroundGame/Private/UndergroundHUD.cpp"
+$hud=[System.IO.File]::ReadAllText($hudPath)
+if ($hud -notmatch 'UndergroundDeliveryMission.h') {
+    $hud=$hud.Replace('#include "UndergroundVehiclePawn.h"','#include "UndergroundVehiclePawn.h"'+[Environment]::NewLine+'#include "UndergroundDeliveryMission.h"'+[Environment]::NewLine+'#include "EngineUtils.h"')
+    $insert=@'
+    for (TActorIterator<AUndergroundDeliveryMission> It(GetWorld()); It; ++It)
+    {
+        const EUndergroundDeliveryState State=It->GetDeliveryState();
+        const TCHAR* Stage=State==EUndergroundDeliveryState::WaitingForPickup?TEXT("PICKUP"):State==EUndergroundDeliveryState::CarryingPackage?TEXT("DROP-OFF"):TEXT("COMPLETED");
+        const float Distance=FMath::Max(0.0f,It->GetDistanceToObjective())/100.0f;
+        Canvas->SetDrawColor(FColor(255,195,65));
+        Canvas->DrawText(Font,FString::Printf(TEXT("DELIVERY  %s  |  %0.0f M"),Stage,Distance),42.0f,350.0f,0.34f,0.34f);
+        break;
+    }
+'@
+    $close=$hud.LastIndexOf("}")
+    if ($close -lt 0) { throw "Could not locate HUD DrawHUD closing brace" }
+    $hud=$hud.Insert($close,$insert+[Environment]::NewLine)
+    [System.IO.File]::WriteAllText($hudPath,$hud,$utf8)
+}
+Write-Host "UNDERGROUND Module 13 installed: pickup and drop-off mission, HUD objective and career rewards."
