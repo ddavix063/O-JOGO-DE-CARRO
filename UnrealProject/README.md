@@ -22,11 +22,12 @@ The game starts in a generated city blockout with a physics-driven starter car. 
 - Physics-driven car pawn and chase camera
 - Torque curve and six-speed automatic transmission
 - Speed, RPM and gear HUD
-- Procedural graybox city blockout
+- Procedural city layout with CC0 Brazilian houses, shops, gas station, workshop and vegetation (after the included Interchange import step)
+- Procedural graybox fallback when optional assets are not imported
 - Career profile, credits, XP, reputation and save/load
 - Garage ownership and vehicle purchase/select APIs
 - Five-checkpoint race circuit with automatic rewards
-- Ambient traffic vehicles routed through continuous one-way loops on the generated city streets, positioned at road height
+- Ambient traffic vehicles routed through continuous one-way loops, using the CC0 car mesh when imported
 - Engine and tire upgrades and paint color controls
 - Playable pickup-to-drop-off delivery contract with career rewards and live HUD objective
 - Collision damage that reduces engine output, with paid repairs
@@ -39,8 +40,8 @@ The game starts in a generated city blockout with a physics-driven starter car. 
 ## Generate the project
 Run from the repository root in PowerShell:
 1. `powershell -ExecutionPolicy Bypass -File .\UnrealProject\Setup-UE59.ps1`
-2. Run `Upgrade-UE59-Module2.ps1` through `Upgrade-UE59-Module16.ps1` in numeric order using the same command pattern.
+2. Run `Upgrade-UE59-Module2.ps1` through `Upgrade-UE59-Module17.ps1` in numeric order using the same command pattern.
 3. Open `UnrealProject\UNDERGROUND.uproject` in Unreal Engine 5.9 and let Unreal Build Tool compile.
 
 ## Honest validation status
-GitHub Actions runs all PowerShell generators, checks generated source files and key system integration, and uploads the generated project artifact. It does **not** have Unreal Engine 5.9 installed, so it cannot run Unreal Build Tool, launch the Editor, simulate the car or package a Windows executable. The car, city, traffic, police and checkpoint markers currently use primitive placeholder meshes. This is a playable-foundation prototype, not a polished final game.
+GitHub Actions runs all PowerShell generators, checks generated source files and key system integration, and uploads the generated project artifact. It does **not** have Unreal Engine 5.9 installed, so it cannot run Unreal Build Tool, launch the Editor, simulate the car or package a Windows executable. The starter player car, police vehicles and checkpoint markers still use primitive placeholder meshes. The city and ambient traffic can use the included CC0 models after the import step. This is a playable-foundation prototype, not a polished final game.
