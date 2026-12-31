@@ -71,10 +71,10 @@ void AUndergroundVehiclePawn::ApplyVehicleModel(FName VehicleId)
     if(!BodyShell) return;
     UStaticMesh* SelectedMesh=nullptr;
     float Scale=4.0f;
-    if(VehicleId==FName("starter_coupe")){SelectedMesh=StandardVehicleMesh;VehiclePowerMultiplier=1.0f;MaximumSpeedKmh=210.0f;LateralGrip=4.8f;SteeringTorque=210000000.0f;}
-    else if(VehicleId==FName("electric_coupe")){SelectedMesh=ElectricVehicleMesh;VehiclePowerMultiplier=1.12f;MaximumSpeedKmh=230.0f;LateralGrip=5.0f;SteeringTorque=215000000.0f;}
-    else if(VehicleId==FName("taxi_sport")){SelectedMesh=TaxiVehicleMesh;VehiclePowerMultiplier=0.95f;MaximumSpeedKmh=185.0f;LateralGrip=4.5f;SteeringTorque=200000000.0f;}
-    else if(VehicleId==FName("utility_truck")){SelectedMesh=TruckVehicleMesh;Scale=3.8f;VehiclePowerMultiplier=1.30f;MaximumSpeedKmh=155.0f;LateralGrip=3.5f;SteeringTorque=170000000.0f;}
+    if(VehicleId==FName("starter_coupe")){SelectedMesh=StandardVehicleMesh;VehiclePowerMultiplier=1.0f;MaximumSpeedKmh=210.0f;LateralGrip=4.8f;SteeringTorque=210000000.0f;Chassis->SetMassOverrideInKg(NAME_None,1250.0f,true);}
+    else if(VehicleId==FName("electric_coupe")){SelectedMesh=ElectricVehicleMesh;VehiclePowerMultiplier=1.12f;MaximumSpeedKmh=230.0f;LateralGrip=5.0f;SteeringTorque=215000000.0f;Chassis->SetMassOverrideInKg(NAME_None,1500.0f,true);}
+    else if(VehicleId==FName("taxi_sport")){SelectedMesh=TaxiVehicleMesh;VehiclePowerMultiplier=0.95f;MaximumSpeedKmh=185.0f;LateralGrip=4.5f;SteeringTorque=200000000.0f;Chassis->SetMassOverrideInKg(NAME_None,1350.0f,true);}
+    else if(VehicleId==FName("utility_truck")){SelectedMesh=TruckVehicleMesh;Scale=3.8f;VehiclePowerMultiplier=1.30f;MaximumSpeedKmh=155.0f;LateralGrip=3.5f;SteeringTorque=170000000.0f;Chassis->SetMassOverrideInKg(NAME_None,2350.0f,true);}
     if(SelectedMesh)
     {
         BodyShell->SetStaticMesh(SelectedMesh);
