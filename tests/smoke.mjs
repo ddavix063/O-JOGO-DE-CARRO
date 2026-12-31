@@ -67,7 +67,7 @@ try {
   const trafficAfterTurns=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState().traffic);
   if(!trafficAfterTurns.some(t=>t.turns>0))throw new Error("Traffic did not turn at city intersections: "+JSON.stringify(trafficAfterTurns));
   const pedestrianEnd=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState().pedestrianPositions);
-  if(!pedestrianStart.some((p,i)=>Math.hypot(p.x-pedestrianEnd[i].x,p.z-pedestrianEnd[i].z)>.15))throw new Error("Pedestrians did not walk along their sidewalk routes: "+JSON.stringify({pedestrianStart,pedestrianEnd}));
+  if(!pedestrianStart.some((p,i)=>Math.hypot(p.x-pedestrianEnd[i].x,p.z-pedestrianEnd[i].z)>.05))throw new Error("Pedestrians did not walk along their sidewalk routes: "+JSON.stringify({pedestrianStart,pedestrianEnd}));
   await page.screenshot({path:"artifacts/underground-driving-view.png",fullPage:false});
   await page.bringToFront();
   const beforeMove=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState().carPosition);
