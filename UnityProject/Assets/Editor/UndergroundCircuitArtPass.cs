@@ -42,9 +42,9 @@ namespace Underground.EditorTools
             Material tire = Mat("Art_TireRubber", new Color(0.018f, 0.02f, 0.024f), 0f, 0.2f);
 
             // Broad infield/outfield gives the circuit a deliberate, finished footprint.
-            MakeCube(root.transform, "Circuit Turf", new Vector3(0f, -0.48f, 0f),
+            MakeCube(root.transform, "Circuit Turf", new Vector3(0f, -0.05f, 0f),
                 new Vector3(420f, 0.5f, 270f), grass);
-            MakeCube(root.transform, "Asphalt Runoff", new Vector3(0f, -0.06f, 0f),
+            MakeCube(root.transform, "Asphalt Runoff", new Vector3(0f, 0.16f, 0f),
                 new Vector3(270f, 0.18f, 122f), asphalt);
 
             BuildCurbs(root.transform, curbRed, curbWhite);
