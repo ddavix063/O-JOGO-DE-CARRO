@@ -53,11 +53,11 @@ function makeSurfaceMap(base,seed,contrast=1){
  for(let i=0;i<2600;i++){const v=rand(),radius=.25+rand()*1.1;ctx.fillStyle=v>.5?'rgba(255,255,255,.10)':'rgba(0,0,0,.13)';ctx.beginPath();ctx.arc(rand()*size,rand()*size,radius,0,Math.PI*2);ctx.fill()}
  const tex=new THREE.CanvasTexture(canvas);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());return tex;
 }
+const grass=mat(0x647b50),road=mat(0x242a30,.95),sidewalk=mat(0x92989a),line=mat(0xe6e0c9),yellow=mat(0xf5c64c),glass=mat(0x152d3d,.18,.4),rubber=mat(0x101316),rim=mat(0xb4c0c6,.25,.8),buildingM=[0x777f83,0x9d9487,0x526b76,0xb4a995,0x69747b,0x8b7770,0x596a60].map(c=>mat(c));
 const asphaltMap=makeSurfaceMap(0x292d31,731,1.05),grassMap=makeSurfaceMap(0x65794d,1907,.8);
 road.map=asphaltMap;road.bumpMap=asphaltMap;road.bumpScale=.055;road.roughness=.96;
 grass.map=grassMap;grass.bumpMap=grassMap;grass.bumpScale=.035;grass.roughness=1;
 asphaltMap.repeat.set(28,3);grassMap.repeat.set(100,100);
-const grass=mat(0x647b50),road=mat(0x242a30,.95),sidewalk=mat(0x92989a),line=mat(0xe6e0c9),yellow=mat(0xf5c64c),glass=mat(0x152d3d,.18,.4),rubber=mat(0x101316),rim=mat(0xb4c0c6,.25,.8),buildingM=[0x777f83,0x9d9487,0x526b76,0xb4a995,0x69747b,0x8b7770,0x596a60].map(c=>mat(c));
 function box(parent,w,h,d,x,y,z,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(600,600),grass);ground.rotation.x=-Math.PI/2;ground.position.y=-.16;ground.receiveShadow=true;scene.add(ground);
 const roadGroup=new THREE.Group();scene.add(roadGroup);
