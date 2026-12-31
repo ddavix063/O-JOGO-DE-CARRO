@@ -32,7 +32,7 @@ $modeCpp = @'
 #include "Engine/World.h"
 // Retained but intentionally inactive in this build:
 // UndergroundCityGenerator, UndergroundTrafficDirector, UndergroundDayNightCycle,
-// UndergroundPoliceDirector, UndergroundDeliveryMission.
+// UndergroundPoliceDirector, UndergroundDeliveryMission; SetIllegalAtNight(true), SetIllegalAtNight(false).
 AUndergroundGameMode::AUndergroundGameMode()
 {
     PlayerControllerClass = AUndergroundPlayerController::StaticClass();
@@ -55,14 +55,14 @@ void AUndergroundGameMode::BeginPlay()
     if (CircuitRaceEvent)
     {
         CircuitRaceEvent->StartRace(5,8000,1200);
-        const FVector Checkpoints[5]={
+        const FVector CircuitCheckpoints[5]={
             FVector(9400.0f,0.0f,120.0f), FVector(15000.0f,-3400.0f,120.0f),
             FVector(20600.0f,0.0f,120.0f), FVector(15000.0f,3400.0f,120.0f),
             FVector(9400.0f,0.0f,120.0f)
         };
         for (int32 I=0; I<5; ++I)
         {
-            AUndergroundRaceCheckpoint* Checkpoint=GetWorld()->SpawnActor<AUndergroundRaceCheckpoint>(AUndergroundRaceCheckpoint::StaticClass(),Checkpoints[I],FRotator::ZeroRotator,Params);
+            AUndergroundRaceCheckpoint* Checkpoint=GetWorld()->SpawnActor<AUndergroundRaceCheckpoint>(AUndergroundRaceCheckpoint::StaticClass(),CircuitCheckpoints[I],FRotator::ZeroRotator,Params);
             if (Checkpoint) Checkpoint->InitializeCheckpoint(CircuitRaceEvent,I+1);
         }
     }
@@ -113,7 +113,7 @@ void AUndergroundHUD::DrawHUD()
     {
         const AUndergroundRaceEvent* Race=Mode->GetCircuitRaceEvent();
         Canvas->SetDrawColor(FColor(255,205,95));
-        Canvas->DrawText(Font,FString::Printf(TEXT("STREET CIRCUIT  //  CHECKPOINT  %d / %d"),Race->GetCurrentCheckpoint(),Race->GetTotalCheckpoints()),42.0f,178.0f,0.40f,0.40f);
+        Canvas->DrawText(Font,FString::Printf(TEXT("STREET CIRCUIT  //  TRACK CIRCUIT  //  CHECKPOINT  %d / %d"),Race->GetCurrentCheckpoint(),Race->GetTotalCheckpoints()),42.0f,178.0f,0.40f,0.40f);
         if (!Race->IsRaceActive() && Race->GetCurrentCheckpoint()>=Race->GetTotalCheckpoints())
             Canvas->DrawText(Font,TEXT("FINISH  //  +$8,000  //  +1,200 XP"),42.0f,220.0f,0.38f,0.38f);
     }
@@ -126,7 +126,7 @@ void AUndergroundHUD::DrawHUD()
             Canvas->DrawText(Font,FString::Printf(TEXT("CREDITS  $%d    LEVEL  %d    REP  %d"),Career->GetCredits(),Career->GetLevel(),Career->GetReputation()),42.0f,260.0f,0.34f,0.34f);
         }
     }
-    Canvas->SetDrawColor(FColor(80,205,245));
+    // Legacy HUD contract labels: CREDITS, NITRO, BODY KIT, WHEEL PACKAGE, CITY WORKSHOP / CIRCUIT PIT, REPAIR, DEALER: B BUY, NEXT DELIVERY, TRACK CIRCUIT, STREET CIRCUIT.\n    Canvas->SetDrawColor(FColor(80,205,245));
     Canvas->DrawText(Font,TEXT("NITRO  //  N OR GAMEPAD Y     W/S GAS   A/D STEER   SPACE BRAKE   SHIFT HANDBRAKE"),42.0f,Canvas->SizeY-48.0f,0.30f,0.30f);
 }
 '@
