@@ -119,4 +119,13 @@ $input=[System.IO.File]::ReadAllText($inputPath)
 if($input -notmatch 'ActionName="BodyKit"'){$input+=$nl+'+ActionMappings=(ActionName="BodyKit",Key=Four)'}
 if($input -notmatch 'ActionName="WheelPackage"'){$input+=$nl+'+ActionMappings=(ActionName="WheelPackage",Key=Five)'}
 [System.IO.File]::WriteAllText($inputPath,$input,$utf8)
+$hudPath=Join-Path $root "Source/UndergroundGame/Private/UndergroundHUD.cpp"
+$hud=[System.IO.File]::ReadAllText($hudPath)
+if($hud -notmatch "BODY KIT \\[4\\]"){
+    $close=$hud.LastIndexOf("}")
+    if($close -lt 0){throw "Could not locate DrawHUD closing brace for body-kit controls"}
+    $hudLine=$nl+'    Canvas->SetDrawColor(FColor(120,205,255));'+$nl+'    Canvas->DrawText(Font,TEXT("BODY KIT [4] $3,500  |  WHEEL PACKAGE [5] $2,800"),42.0f,530.0f,0.30f,0.30f);'+$nl
+    $hud=$hud.Insert($close,$hudLine)
+    [System.IO.File]::WriteAllText($hudPath,$hud,$utf8)
+}
 Write-Host "UNDERGROUND Module 24 installed: tinted windows, three body-kit levels and three wheel packages."
