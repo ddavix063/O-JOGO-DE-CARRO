@@ -115,7 +115,7 @@ jobs:
           if ($hud -notmatch "GetCurrentGear" -or $hud -notmatch "RPMFill" -or $hud -notmatch "STREET CIRCUIT" -or $hud -notmatch "CREDITS" -or $hud -notmatch "ENGINE UPGRADE") { throw "Telemetry/career HUD is incomplete" }
           if ($career -notmatch "SaveGameToSlot" -or $career -notmatch "PurchaseVehicle") { throw "Career save/economy integration is incomplete" }
           if ($race -notmatch "RegisterCheckpoint" -or $race -notmatch "FinishRace") { throw "Race event flow is incomplete" }
-          if ($trafficScript -notmatch "StreetIndex" -or $trafficScript -notmatch "LaneOffset" -or $trafficScript -notmatch "StreetCenter") { throw "Traffic lane routes are incomplete" }
+          if ($trafficScript -notmatch "StreetIndex" -or $trafficScript -notmatch "LaneOffset" -or $trafficScript -notmatch "StreetCenter" -or $trafficScript -notmatch "StreetA" -or $trafficScript -notmatch "StreetB" -or $trafficScript -notmatch "XMin") { throw "Traffic lane routes are incomplete" }
           if ($checkpoint -notmatch "OnCheckpointOverlap" -or $checkpoint -notmatch "RegisterCheckpoint" -or $checkpoint -notmatch "ECC_PhysicsBody") { throw "Playable checkpoint triggers are incomplete" }
           if ($world -notmatch "UndergroundTrafficDirector" -or $world -notmatch "UndergroundDayNightCycle" -or $world -notmatch "UndergroundPoliceDirector" -or  $world -notmatch "UndergroundRaceCheckpoint" -or $world -notmatch "UndergroundDeliveryMission") { throw "World systems/race circuit are not spawned by the game mode" }
           if ($custom -notmatch "PurchaseEngineUpgrade" -or $custom -notmatch "PurchaseTireUpgrade" -or $custom -notmatch "ComponentHasTag" -or $custom -notmatch "Cabin") { throw "Customization/paintable body integration is incomplete" }
