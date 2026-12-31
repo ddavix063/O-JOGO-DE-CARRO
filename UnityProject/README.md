@@ -11,6 +11,19 @@ This is a separate Unity implementation track. The existing browser game at the 
 The URP package is included, but the actual URP pipeline asset still needs to be created and assigned in the Editor. Unity Editor compilation, scene generation and device profiling have not yet been verified.
 
 ## Current gameplay foundation
+- A procedural closed oval circuit generator with a MeshCollider and configurable dimensions.
+- An Editor command that creates `Assets/Scenes/UNDERGROUND_Circuit.unity`, a four-wheel prototype coupe, WheelCollider suspension, chase camera and on-screen touch controls.
+- A single input router with an explicit sign contract: positive steering = right; negative steering = left. Keyboard input can be disabled independently, avoiding competing input writers.
+- Mobile hold controls for left/right, throttle, reverse, brake and handbrake (Unity UI / EventSystem).
+
+## Build the first circuit
+1. Open this folder in Unity Hub and wait for Package Manager to resolve.
+2. Use **UNDERGROUND → Build Playable Circuit Prototype**.
+3. Open `Assets/Scenes/UNDERGROUND_Circuit.unity` if it is not already open.
+4. Press Play. On desktop, use WASD/arrow keys, Space for brake and Shift for handbrake. On touch screens, use the on-screen controls.
+5. Validate the steering sign before tuning. If right turns left on the target build, stop and fix it rather than adding a compensating inversion.
+
+This generated scene is a first graybox prototype: the car body and circuit are procedural primitives/mesh, not final high-detail art.
 - WheelCollider vehicle controller with configurable drive/steering axles, handbrake, anti-roll and visual wheel synchronization.
 - Direction-change braking: pressing the opposite direction slows the car before engaging reverse/forward drive, avoiding simultaneous brake and reverse torque.
 - Speed-sensitive steering, configurable reverse torque, rolling resistance and a speed limiter.
