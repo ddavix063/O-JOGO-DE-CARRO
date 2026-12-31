@@ -18,9 +18,9 @@ if($trackCpp -notmatch 'TEXT\("PitArea"\)'){
     $addition=@'
     // Pit apron and garage sit just outside the start/finish bend.
     PitArea->SetCollisionProfileName(TEXT("BlockAll"));
-    PitArea->AddInstance(FTransform(FRotator::ZeroRotator,FVector(0.0f,-2500.0f,-42.0f),FVector(12.0f,9.0f,0.16f)));
+    PitArea->AddInstance(FTransform(FRotator::ZeroRotator,FVector(0.0f,-2500.0f,-7.0f),FVector(12.0f,9.0f,0.16f)));
     GarageBuilding->SetCollisionProfileName(TEXT("BlockAll"));
-    GarageBuilding->AddInstance(FTransform(FRotator::ZeroRotator,FVector(0.0f,-1900.0f,185.0f),FVector(6.0f,4.0f,2.2f)));
+    GarageBuilding->AddInstance(FTransform(FRotator::ZeroRotator,FVector(0.0f,-2300.0f,111.0f),FVector(6.0f,4.0f,2.2f)));
 '@
     if(!$trackCpp.Contains($needle)){throw "Could not locate start/finish section for pit garage"}
     $trackCpp=$trackCpp.Replace($needle,$addition+$needle)
