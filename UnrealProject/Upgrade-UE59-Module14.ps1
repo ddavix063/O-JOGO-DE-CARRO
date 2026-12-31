@@ -117,8 +117,8 @@ $hudPath=Join-Path $root "Source/UndergroundGame/Private/UndergroundHUD.cpp"
 $hud=[System.IO.File]::ReadAllText($hudPath)
 if($hud -notmatch 'VEHICLE CONDITION'){
     $hud=$hud.Replace('#include "UndergroundVehiclePawn.h"','#include "UndergroundVehiclePawn.h"'+$nl+'#include "UndergroundVehicleDamageComponent.h"')
-    $needle='Canvas->DrawText(Font,FString::Printf(TEXT("DELIVERY  %s  |  %0.0f M"),Stage,Distance),42.0f,350.0f,0.34f,0.34f);'
-    $hud=$hud.Replace($needle,$needle+$nl+'        Canvas->SetDrawColor(FColor(235,170,95));'+$nl+'        Canvas->DrawText(Font,FString::Printf(TEXT("VEHICLE CONDITION  %0.0f%%  |  REPAIR [H] $1,000"),Car->GetVehicleHealth()),42.0f,380.0f,0.32f,0.32f);')
+    $needle='Canvas->DrawText(Font,FString::Printf(TEXT("DELIVERY  %s  |  %0.0f M"),Stage,Distance),42.0f,380.0f,0.34f,0.34f);'
+    $hud=$hud.Replace($needle,$needle+$nl+'        Canvas->SetDrawColor(FColor(235,170,95));'+$nl+'        Canvas->DrawText(Font,FString::Printf(TEXT("VEHICLE CONDITION  %0.0f%%  |  REPAIR [H] $1,000"),Car->GetVehicleHealth()),42.0f,410.0f,0.32f,0.32f);')
     [System.IO.File]::WriteAllText($hudPath,$hud,$utf8)
 }
 Write-Host "UNDERGROUND Module 14 installed: impact damage, engine power loss and paid repair."
