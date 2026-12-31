@@ -52,7 +52,10 @@ jobs:
       - name: Install nitro boost gameplay module
         shell: pwsh
         run: ./UnrealProject/Upgrade-UE59-Module12.ps1
-      - name: Install playable delivery route\n        shell: pwsh\n        run: ./UnrealProject/Upgrade-UE59-Module13.ps1\n      - name: Validate project descriptor and source layout
+      - name: Install playable delivery route
+        shell: pwsh
+        run: ./UnrealProject/Upgrade-UE59-Module13.ps1
+      - name: Validate project descriptor and source layout
         shell: pwsh
         run: |
           $project = Get-Content ./UnrealProject/UNDERGROUND.uproject -Raw | ConvertFrom-Json
@@ -73,7 +76,8 @@ jobs:
             "UndergroundTrafficVehicle.cpp","UndergroundTrafficDirector.h",
             "UndergroundTrafficDirector.cpp","UndergroundCustomizationComponent.h",
             "UndergroundCustomizationComponent.cpp","UndergroundDeliveryJob.h",
-            "UndergroundDeliveryJob.cpp","UndergroundDeliveryMission.h",\n            "UndergroundDeliveryMission.cpp","UndergroundDayNightCycle.h",
+            "UndergroundDeliveryJob.cpp","UndergroundDeliveryMission.h",
+            "UndergroundDeliveryMission.cpp","UndergroundDayNightCycle.h",
             "UndergroundDayNightCycle.cpp","UndergroundWantedComponent.h",
             "UndergroundWantedComponent.cpp","UndergroundPoliceVehicle.h",
             "UndergroundPoliceVehicle.cpp","UndergroundPoliceDirector.h",
@@ -90,7 +94,8 @@ jobs:
           $checkpoint = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundRaceCheckpoint.cpp -Raw
           $world = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundGameMode.cpp -Raw
           $custom = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundCustomizationComponent.cpp -Raw
-          $jobs = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundDeliveryJob.cpp -Raw\n          $delivery = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundDeliveryMission.cpp -Raw
+          $jobs = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundDeliveryJob.cpp -Raw
+          $delivery = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundDeliveryMission.cpp -Raw
           $time = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundDayNightCycle.cpp -Raw
           $police = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundPoliceDirector.cpp -Raw
           $input = Get-Content ./UnrealProject/Config/DefaultInput.ini -Raw
@@ -101,7 +106,8 @@ jobs:
           if ($checkpoint -notmatch "OnCheckpointOverlap" -or $checkpoint -notmatch "RegisterCheckpoint" -or $checkpoint -notmatch "ECC_PhysicsBody") { throw "Playable checkpoint triggers are incomplete" }
           if ($world -notmatch "UndergroundTrafficDirector" -or $world -notmatch "UndergroundDayNightCycle" -or $world -notmatch "UndergroundPoliceDirector" -or  $world -notmatch "UndergroundRaceCheckpoint" -or $world -notmatch "UndergroundDeliveryMission") { throw "World systems/race circuit are not spawned by the game mode" }
           if ($custom -notmatch "PurchaseEngineUpgrade" -or $custom -notmatch "PurchaseTireUpgrade") { throw "Customization upgrades are incomplete" }
-          if ($jobs -notmatch "CompleteDelivery" -or $jobs -notmatch "FailDelivery") { throw "Delivery job flow is incomplete" }\n          if ($delivery -notmatch "WaitingForPickup" -or $delivery -notmatch "CarryingPackage" -or $delivery -notmatch "AddCredits" -or $delivery -notmatch "DropoffLocation") { throw "Playable delivery route is incomplete" }
+          if ($jobs -notmatch "CompleteDelivery" -or $jobs -notmatch "FailDelivery") { throw "Delivery job flow is incomplete" }
+          if ($delivery -notmatch "WaitingForPickup" -or $delivery -notmatch "CarryingPackage" -or $delivery -notmatch "AddCredits" -or $delivery -notmatch "DropoffLocation") { throw "Playable delivery route is incomplete" }
           if ($time -notmatch "UpdateLighting" -or $time -notmatch "SetTimeOfDay") { throw "Day/night cycle is incomplete" }
           if ($police -notmatch "SetPursuitTarget" -or $police -notmatch "GetWantedLevel") { throw "Police pursuit flow is incomplete" }
           $vehicleHeader = Get-Content ./UnrealProject/Source/UndergroundGame/Public/UndergroundVehiclePawn.h -Raw
