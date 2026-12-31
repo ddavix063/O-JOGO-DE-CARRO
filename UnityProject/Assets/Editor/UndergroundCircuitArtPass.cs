@@ -382,7 +382,8 @@ namespace Underground.EditorTools
             obj.transform.localScale = scale;
             if (rotation.HasValue) obj.transform.rotation = rotation.Value;
             obj.GetComponent<Renderer>().sharedMaterial = material;
-            Collider primitiveCollider = obj.GetComponent<Collider>();\n            if (primitiveCollider != null) Object.DestroyImmediate(primitiveCollider);
+            Collider primitiveCollider = obj.GetComponent<Collider>();
+            if (primitiveCollider != null) Object.DestroyImmediate(primitiveCollider);
             return obj;
         }
 
