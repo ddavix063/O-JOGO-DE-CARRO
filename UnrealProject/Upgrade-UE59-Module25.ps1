@@ -20,8 +20,6 @@ if($trackCpp -notmatch 'TEXT\("PitArea"\)'){
         GarageBuilding->SetStaticMesh(PitGarage.Succeeded()?PitGarage.Object:Cube.Object);')
     $needle='    // Checkered start/finish stripe across the main straight.'
     $addition=@'
-    // Paved link from the east city road into the circuit.
-    Asphalt->AddInstance(FTransform(FRotator::ZeroRotator,FVector(-7300.0f,0.0f,-10.0f),FVector(34.0f,16.0f,0.22f)));
     // Pit apron and garage sit just outside the start/finish bend.
     PitArea->SetCollisionProfileName(TEXT("BlockAll"));
     PitArea->AddInstance(FTransform(FRotator::ZeroRotator,FVector(0.0f,-2500.0f,-10.0f),FVector(6.0f,4.5f,0.1f)));
