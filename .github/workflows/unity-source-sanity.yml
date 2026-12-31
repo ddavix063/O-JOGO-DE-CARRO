@@ -1,0 +1,26 @@
+name: UNDERGROUND Unity source sanity
+on:
+  push:
+    branches: ["underground-unity-rebuild"]
+    paths:
+      - "UnityProject/Assets/**/*.cs"
+      - "tests/validate-unity-source.py"
+      - ".github/workflows/unity-source-sanity.yml"
+  pull_request:
+    paths:
+      - "UnityProject/Assets/**/*.cs"
+      - "tests/validate-unity-source.py"
+      - ".github/workflows/unity-source-sanity.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-sanity:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check Unity C# source structure
+        run: python3 tests/validate-unity-source.py
