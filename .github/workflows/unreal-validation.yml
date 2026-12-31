@@ -25,6 +25,9 @@ jobs:
       - name: Install telemetry HUD module
         shell: pwsh
         run: ./UnrealProject/Upgrade-UE59-Module3.ps1
+      - name: Install career, economy, garage and race module
+        shell: pwsh
+        run: ./UnrealProject/Upgrade-UE59-Module4.ps1
       - name: Validate project descriptor and source layout
         shell: pwsh
         run: |
@@ -43,7 +46,14 @@ jobs:
             "UndergroundEngineComponent.h",
             "UndergroundEngineComponent.cpp",
             "UndergroundHUD.h",
-            "UndergroundHUD.cpp"
+            "UndergroundHUD.cpp",
+            "UndergroundProfileSaveGame.h",
+            "UndergroundCareerSubsystem.h",
+            "UndergroundCareerSubsystem.cpp",
+            "UndergroundGarageComponent.h",
+            "UndergroundGarageComponent.cpp",
+            "UndergroundRaceEvent.h",
+            "UndergroundRaceEvent.cpp"
           )
           foreach ($file in $required) {
             $matches = Get-ChildItem ./UnrealProject/Source/UndergroundGame -Recurse -Filter $file
@@ -51,9 +61,13 @@ jobs:
           }
           $vehicle = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundVehiclePawn.cpp -Raw
           $hud = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundHUD.cpp -Raw
+          $career = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundCareerSubsystem.cpp -Raw
+          $race = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundRaceEvent.cpp -Raw
           if ($vehicle -notmatch "GetDriveForce" -or $vehicle -notmatch "GetEngineRPM") { throw "Vehicle engine/telemetry integration is incomplete" }
           if ($hud -notmatch "GetCurrentGear" -or $hud -notmatch "RPMFill") { throw "Telemetry HUD is incomplete" }
-          Write-Host "UE 5.9 source scaffold and modules 2-3 validation passed. This does not replace an Unreal Editor C++ build."
+          if ($career -notmatch "SaveGameToSlot" -or $career -notmatch "PurchaseVehicle") { throw "Career save/economy integration is incomplete" }
+          if ($race -notmatch "RegisterCheckpoint" -or $race -notmatch "FinishRace") { throw "Race event flow is incomplete" }
+          Write-Host "UE 5.9 source scaffold and modules 2-4 validation passed. This does not replace an Unreal Editor C++ build."
       - name: Upload generated Unreal project
         uses: actions/upload-artifact@v4
         with:
