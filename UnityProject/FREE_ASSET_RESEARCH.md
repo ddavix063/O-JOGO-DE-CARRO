@@ -47,7 +47,7 @@ This document records candidates, not claims that binary assets or third-party s
 - TLabVehiclePhysics is the first physics candidate to prototype because its stated Unity/URP version matches the project's target more closely than Unity 6-only alternatives.
 - Use CC0 models only after checking whether wheels are separate meshes, applying correct scale/orientation, creating colliders, and optimizing textures/meshes.
 - No proprietary Need for Speed, Gran Turismo, Forza, or other commercial-game assets/code are included.
-- No third-party code or binary asset from this research list has been copied into the project yet.
+- The procedural art pass and lap/checkpoint HUD are authored project code. No third-party code or binary model from this research list has been copied into the project yet; the hero car remains a placeholder until an individual CC0 model is downloaded and imported.
 
 ## Validation gate
 
