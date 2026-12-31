@@ -61,6 +61,8 @@ void AUndergroundRaceTrack::BuildTrack()
     constexpr float RadiusX=5600.0f,RadiusY=3400.0f;
     constexpr float RoadWidth=1600.0f;
     Ground->AddInstance(FTransform(FRotator::ZeroRotator,FVector(0,0,-60),FVector(150,100,1.0f)));
+    // Continuous connector from the city road grid to the circuit entrance.
+    Asphalt->AddInstance(FTransform(FRotator::ZeroRotator,FVector(-7300.0f,0.0f,-10.0f),FVector(34.0f,11.0f,0.22f)));
     const float Step=2.0f*PI/static_cast<float>(Segments);
     for(int32 I=0;I<Segments;++I)
     {
