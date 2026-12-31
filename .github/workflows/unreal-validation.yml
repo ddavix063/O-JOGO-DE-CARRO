@@ -153,16 +153,16 @@ jobs:
           if ($police -notmatch "SetPursuitTarget" -or $police -notmatch "GetWantedLevel") { throw "Police pursuit flow is incomplete" }
           Write-Host "ENGINE_SWAP_DIAG engine=$($engine -match 'CycleEnginePreset') v8=$($engine -match 'V8 5.0L') header=$($engineHeader -match 'GetPresetName') method=$($vehicle -match 'SwapEnginePreset') cost=$($vehicle -match 'TrySpendCredits\(8000\)') hud=$($hud -match 'SWAP \[3\]') input=$($input -match 'EngineSwap')"
           if ($engine -notmatch "CycleEnginePreset" -or $engine -notmatch "V8 5.0L" -or $engineHeader -notmatch "GetPresetName" -or $vehicle -notmatch "SwapEnginePreset" -or $vehicle -notmatch "TrySpendCredits\(8000\)" -or $hud -notmatch "SWAP \[3\]" -or $input -notmatch "EngineSwap") { throw "Engine swap presets are incomplete" }
-          if ($vehicle -notmatch "UpdateFuel" -or $vehicle -notmatch "RefuelAtStation" -or $vehicle -notmatch "FuelAmount" -or $hud -notmatch "FUEL" -or $input -notmatch "RefuelCar" -or $input -notmatch "Key=F") { throw "Fuel consumption/refueling integration is incomplete" }
-          if ($delivery -notmatch "StartNextDelivery" -or $vehicle -notmatch "AcceptNextDelivery" -or $hud -notmatch "NEXT DELIVERY" -or $input -notmatch "DeliveryAccept" -or $input -notmatch "Key=E") { throw "Repeatable delivery contract flow is incomplete" }
-          if ($vehicle -notmatch "IsNearWorkshop" -or $vehicle -notmatch "3600.0f,0.0f,0.0f" -or $hud -notmatch "AT WORKSHOP") { throw "Workshop-gated repairs and tuning are incomplete" }
+          if ($vehicle -notmatch "UpdateFuel" -or $vehicle -notmatch "RefuelAtStation" -or $vehicle -notmatch "FuelAmount" -or $vehicle -notmatch "-4800.0f,0.0f,0.0f" -or $hud -notmatch "FUEL" -or $input -notmatch "RefuelCar" -or $input -notmatch "Key=F") { throw "Fuel consumption/refueling integration is incomplete" }
+          if ($delivery -notmatch "StartNextDelivery" -or $delivery -notmatch "MakeRoadObjective" -or $delivery -notmatch "StreetCenter" -or $vehicle -notmatch "AcceptNextDelivery" -or $hud -notmatch "NEXT DELIVERY" -or $input -notmatch "DeliveryAccept" -or $input -notmatch "Key=E") { throw "Repeatable delivery contract flow is incomplete" }
+          if ($vehicle -notmatch "IsNearWorkshop" -or $vehicle -notmatch "4800.0f,0.0f,0.0f" -or $hud -notmatch "AT WORKSHOP") { throw "Workshop-gated repairs and tuning are incomplete" }
           $fuelHudIndex = $hud.IndexOf("FUEL  %03.0f")
           if ($fuelHudIndex -lt 0 -or $hud.LastIndexOf("}") -lt $fuelHudIndex) { throw "Fuel HUD text is outside DrawHUD" }
           $vehicleHeader = Get-Content ./UnrealProject/Source/UndergroundGame/Public/UndergroundVehiclePawn.h -Raw
           if ($vehicle -notmatch "ActivateNitro" -or $vehicleHeader -notmatch "NitroForceMultiplier" -or $vehicleHeader -notmatch "GetNitroAmount") { throw "Nitro gameplay system is incomplete" }
           if ($hud -notmatch "NITRO" -or $input -notmatch 'ActionName="Nitro"') { throw "Nitro HUD/input integration is incomplete" }
           if ($hud -match "GetOwningPawn" -or $hud -notmatch "GetOwningPlayerController") { throw "HUD player-pawn lookup is not valid" }
-          foreach ($action in @("EngineUpgrade","TireUpgrade","RaiseHeat","CyclePaint","Nitro","EngineSwap")) { if ($input -notmatch $action) { throw "Missing input mapping: $action" } }
+          foreach ($action in @("EngineUpgrade","TireUpgrade","RaiseHeat","CyclePaint","Nitro","EngineSwap","RefuelCar","DeliveryAccept")) { if ($input -notmatch $action) { throw "Missing input mapping: $action" } }
           Write-Host "UE 5.9 source scaffold and modules 2-21 validation passed. This does not replace an Unreal Editor C++ build."
       - name: Upload generated Unreal project
         uses: actions/upload-artifact@v4
