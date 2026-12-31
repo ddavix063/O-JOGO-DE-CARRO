@@ -21,7 +21,7 @@ if($cpp -notmatch 'bool AUndergroundVehiclePawn::IsNearWorkshop'){
 [System.IO.File]::WriteAllText($cppPath,$cpp,$utf8)
 $hudPath=Join-Path $root "Source/UndergroundGame/Private/UndergroundHUD.cpp"
 $hud=[System.IO.File]::ReadAllText($hudPath)
-$hud=$hud.Replace('ENGINE UPGRADE %d/5  [1]   TIRES %d/5  [2]   PAINT [C]   POLICE HEAT [P]','UPGRADES [1]/[2] AT WORKSHOP   PAINT [C]   POLICE [P]')
+$hud=$hud.Replace('ENGINE UPGRADE %d/5  [1]   TIRES %d/5  [2]   PAINT [C]   POLICE HEAT [P]','ENGINE UPGRADE %d/5  [1]   TIRES %d/5  [2]   AT WORKSHOP   PAINT [C]   POLICE [P]')
 $hud=$hud.Replace('REPAIR [H] $1,000','REPAIR [H] AT WORKSHOP  $1,000')
 $hud=$hud.Replace('SWAP [3] $8,000','SWAP [3] AT WORKSHOP  $8,000')
 [System.IO.File]::WriteAllText($hudPath,$hud,$utf8)
