@@ -30,6 +30,7 @@ The game starts in a generated city blockout with a physics-driven starter car. 
 - Engine and tire upgrades and paint color controls
 - Playable pickup-to-drop-off delivery contract with career rewards and live HUD objective
 - Collision damage that reduces engine output, with paid repairs
+- More detailed car silhouette: hood, deck, bumpers, grille, side skirts, spoiler, mirrors, headlights and tail lights
 - Timed delivery-job API
 - Dynamic day/night lighting
 - Wanted heat and police pursuit system
@@ -37,7 +38,7 @@ The game starts in a generated city blockout with a physics-driven starter car. 
 ## Generate the project
 Run from the repository root in PowerShell:
 1. `powershell -ExecutionPolicy Bypass -File .\UnrealProject\Setup-UE59.ps1`
-2. Run `Upgrade-UE59-Module2.ps1` through `Upgrade-UE59-Module14.ps1` in numeric order using the same command pattern.
+2. Run `Upgrade-UE59-Module2.ps1` through `Upgrade-UE59-Module15.ps1` in numeric order using the same command pattern.
 3. Open `UnrealProject\UNDERGROUND.uproject` in Unreal Engine 5.9 and let Unreal Build Tool compile.
 
 ## Honest validation status
