@@ -424,25 +424,41 @@ void AUndergroundPlayerController::BeginPlay()
 '@
 
 $files["README.md"] = @'
-# UNDERGROUND — Unreal Engine 5.9 prototype
+# UNDERGROUND — Unreal Engine 5.9
 
-The Unreal implementation is separate from the existing browser and Unity versions.
+An open-world driving prototype built in C++ for Unreal Engine 5.9. It includes a 5×5 city grid, CC0 city and vehicle models, traffic, deliveries, fuel, workshop services, police pursuits, and a separate circuit with five AI rivals.
 
-The generator creates a C++ UE 5.9 project with a physics-driven placeholder car, chase camera, keyboard controls, a deterministic graybox city, and a basic speed display. This is an early playable foundation, not the finished open-world game.
+## Features
+- Physics-driven player car with four-wheel raycast suspension, automatic six-speed transmission, engine swaps, nitro, collision damage and repairs.
+- Open city with asphalt roads, intersections, sidewalks, Brazilian low-poly buildings, gas station and workshop.
+- Ambient traffic with cars, taxis, electric cars, emergency vehicles, buses and service trucks.
+- Dynamic day/night lighting, police pursuit, fuel economy and repeatable delivery contracts.
+- Vehicle dealership: buy an electric coupe, taxi sport or utility truck; switch owned vehicles and resell them.
+- Mechanical tuning, body kits, wheel packages and paint color changes.
+- City street race: legal by day and illegal at night, with higher rewards and police heat.
+- Separate asphalt circuit with pit garage, five checkpoints and five AI rivals.
+- Keyboard and XInput-compatible gamepad controls.
 
-## Controls
-- W/S: accelerate / reverse
-- A/D: steer
-- Space: brake
-- Left Shift: handbrake
-- R: reset car
+## Keyboard controls
+- W/S accelerate and reverse; A/D steer; Space brake; Left Shift handbrake; R reset.
+- N nitro; 1 engine upgrade; 2 tire upgrade; 3 engine swap; 4 body kit; 5 wheel package.
+- C paint; P raise police heat; H repair at workshop/pit; F refuel at gas station; E accept next delivery.
+- B buy next vehicle; M switch owned vehicle; V sell selected non-starter vehicle.
+- Gamepad: right trigger accelerate, left trigger reverse, left stick steer, right shoulder brake, B handbrake, Y nitro, Menu reset.
 
-## Setup
-Run this script from the repository root, then open UnrealProject/UNDERGROUND.uproject in Unreal Engine 5.9. Let Unreal Build Tool compile the C++ module and press Play.
+## Generate and open
+From the repository root, run:
+powershell -ExecutionPolicy Bypass -File .\UnrealProject\Build-UNDERGROUND-Project.ps1
 
-## Validation
-The source has not yet been compiled or run in the Unreal Editor in this environment. C++ build, in-editor physics, and packaged Windows build must still be validated. The first car is a primitive placeholder, not a final vehicle asset.
-'@
+Then:
+1. Open UnrealProject\UNDERGROUND.uproject in Unreal Engine 5.9.
+2. Compile with Unreal Build Tool using Visual Studio 2022 and the C++ desktop workload.
+3. Import the included CC0 GLB models by running UnrealProject\Import-CC0Assets.bat, or execute Import-CC0Assets.py inside the Editor.
+4. After a successful editor build, run UnrealProject\Package-UNDERGROUND-Win64.bat to create a Windows Shipping package.
+
+## Validation and limitations
+GitHub Actions has successfully run all 30 PowerShell generation modules, checked generated C++ delimiter/include structure and key gameplay integrations, and uploaded this project artifact. The GitHub runner does not have Unreal Engine 5.9 installed, so this is not a verified Unreal compilation, editor playtest or Windows executable. The imported source models are CC0 assets; the Unreal Editor import and actual physics/gameplay still need a local UE 5.9 build and playtest. AI rivals use scripted track-following.
+'@@
 
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 foreach ($entry in $files.GetEnumerator()) {
