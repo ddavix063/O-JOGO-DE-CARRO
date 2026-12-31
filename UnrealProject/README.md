@@ -17,6 +17,7 @@ The game starts in a generated city blockout with a physics-driven starter car. 
 - C — cycle paint color
 - P — raise wanted heat and trigger police pursuit
 - H — repair collision damage for $1,000
+- 3 — swap engine preset for $8,000 (I4, V6, V8, turbo I4 or rotary)
 - Delivery — drive into the yellow pickup marker, then follow the delivery marker to the drop-off
 
 ## Included systems
