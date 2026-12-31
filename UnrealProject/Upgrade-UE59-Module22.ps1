@@ -82,9 +82,16 @@ $trafficDirector=[regex]::Replace($trafficDirector,$routePattern,$newRoute,1)
 if($trafficDirector -notmatch "RoadX1" -or $trafficDirector -notmatch "RoadY1"){throw "Could not install traffic road-grid route"}
 
 [System.IO.File]::WriteAllText($trafficDirectorPath,$trafficDirector,$utf8)
+$trafficVehicleHeaderPath=Join-Path $root "Source/UndergroundGame/Public/UndergroundTrafficVehicle.h"
+$trafficVehicleHeader=[System.IO.File]::ReadAllText($trafficVehicleHeaderPath)
+if($trafficVehicleHeader -notmatch "bUsesCC0Car"){
+    $trafficVehicleHeader=$trafficVehicleHeader.Replace("UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> Body;","UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> Body;"+$nl+"    UPROPERTY() bool bUsesCC0Car=false;")
+    [System.IO.File]::WriteAllText($trafficVehicleHeaderPath,$trafficVehicleHeader,$utf8)
+}
 $trafficVehiclePath=Join-Path $root "Source/UndergroundGame/Private/UndergroundTrafficVehicle.cpp"
 $trafficVehicle=[System.IO.File]::ReadAllText($trafficVehiclePath)
-$trafficVehicle=$trafficVehicle.Replace('if (Car.Succeeded()) { Body->SetStaticMesh(Car.Object); Body->SetRelativeScale3D(FVector(5.0f)); }','if (Car.Succeeded()) { Body->SetStaticMesh(Car.Object); Body->SetRelativeScale3D(FVector(5.0f)); Body->SetRelativeLocation(FVector(0.0f,0.0f,21.0f)); }')
+$trafficVehicle=$trafficVehicle.Replace('Route=Points; CruiseSpeed=FMath::Clamp(Speed,250.0f,1100.0f); TargetIndex=1;','Route=Points;'+$nl+'    const float HeightOffset=bUsesCC0Car?21.0f:63.0f;'+$nl+'    for(FVector& Point:Route) Point.Z+=HeightOffset;'+$nl+'    CruiseSpeed=FMath::Clamp(Speed,250.0f,1100.0f); TargetIndex=1;')
+$trafficVehicle=$trafficVehicle.Replace('if (Car.Succeeded()) { Body->SetStaticMesh(Car.Object); Body->SetRelativeScale3D(FVector(5.0f)); }','if (Car.Succeeded()) { Body->SetStaticMesh(Car.Object); Body->SetRelativeScale3D(FVector(5.0f)); bUsesCC0Car=true; }')
 $trafficVehicle=$trafficVehicle.Replace('Body->SetRelativeLocation(FVector(0.0f,0.0f,50.0f))','Body->SetRelativeLocation(FVector(0.0f,0.0f,71.0f))')
 [System.IO.File]::WriteAllText($trafficVehiclePath,$trafficVehicle,$utf8)
 Write-Host "UNDERGROUND Module 22 installed: CC0 asphalt road tiles, sidewalk edges and intersection meshes with graybox fallback."
