@@ -64,8 +64,8 @@ $trafficDirectorPath=Join-Path $root "Source/UndergroundGame/Private/Underground
 $trafficDirector=[System.IO.File]::ReadAllText($trafficDirectorPath)
 $routePattern='(?s)        const int32 StreetIndex=Random\.RandRange\(0,4\);.*?        \};'
 $newRoute=@'
-        const int32 BlockX=Random.RandRange(0,4);
-        const int32 BlockY=Random.RandRange(0,4);
+        const int32 BlockX=I%5;
+        const int32 BlockY=(I/5)%5;
         const float RoadX1=-6000.0f+BlockX*2400.0f;
         const float RoadX2=RoadX1+2400.0f;
         const float RoadY1=-6000.0f+BlockY*2400.0f;
