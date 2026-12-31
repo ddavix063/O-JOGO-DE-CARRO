@@ -52,7 +52,7 @@ if($vehicleCpp -notmatch "UndergroundCareerSubsystem.h"){
 if($vehicleCpp -notmatch 'ActionName="EngineSwap"'){
     $vehicleCpp=$vehicleCpp.Replace('Input->BindAction(TEXT("Nitro"), IE_Pressed, this, &AUndergroundVehiclePawn::ActivateNitro);','Input->BindAction(TEXT("Nitro"), IE_Pressed, this, &AUndergroundVehiclePawn::ActivateNitro);'+$nl+'    Input->BindAction(TEXT("EngineSwap"), IE_Pressed, this, &AUndergroundVehiclePawn::SwapEnginePreset);')
 }
-if($vehicleCpp -notmatch "void AUndergroundVehiclePawn::SwapEnginePreset"){
+if($vehicleCpp -notlike "*AUndergroundVehiclePawn::SwapEnginePreset*"){
     $methods=@'
 void AUndergroundVehiclePawn::SwapEnginePreset()
 {
