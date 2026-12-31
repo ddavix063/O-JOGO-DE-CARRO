@@ -38,6 +38,7 @@ $files["Source/UndergroundGame/Private/UndergroundDeliveryMission.cpp"] = @'
 #include "UndergroundDeliveryMission.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/SceneComponent.h"
+#include "Components/SceneComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
 #include "Engine/GameInstance.h"
@@ -47,10 +48,12 @@ AUndergroundDeliveryMission::AUndergroundDeliveryMission()
 {
     PrimaryActorTick.bCanEverTick=true;
     static ConstructorHelpers::FObjectFinder<UStaticMesh> Cube(TEXT("/Engine/BasicShapes/Cube.Cube"));
+    SceneRoot=CreateDefaultSubobject<USceneComponent>(TEXT("SceneRoot"));
+    SetRootComponent(SceneRoot);
     PickupMarker=CreateDefaultSubobject<UStaticMeshComponent>(TEXT("PickupMarker"));
-    SetRootComponent(PickupMarker);
+    PickupMarker->SetupAttachment(SceneRoot);
     DropoffMarker=CreateDefaultSubobject<UStaticMeshComponent>(TEXT("DropoffMarker"));
-    DropoffMarker->SetupAttachment(RootComponent);
+    DropoffMarker->SetupAttachment(SceneRoot);
     if (Cube.Succeeded()) { PickupMarker->SetStaticMesh(Cube.Object); DropoffMarker->SetStaticMesh(Cube.Object); }
     PickupMarker->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     DropoffMarker->SetCollisionEnabled(ECollisionEnabled::NoCollision);
