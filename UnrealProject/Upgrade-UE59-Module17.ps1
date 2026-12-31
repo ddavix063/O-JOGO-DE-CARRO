@@ -125,7 +125,7 @@ if($cityCpp -notmatch "SM_CasaSimples"){
             {
                 const float X=CityRandom.FRandRange(-5200.0f,5200.0f);
                 const float Y=CityRandom.FRandRange(-5200.0f,5200.0f);
-                Vegetation->AddInstance(FTransform(FRotator(0.0f,CityRandom.FRandRange(0.0f,360.0f),0.0f),FVector(X,Y,0.0f),FVector(3.5f)));
+                Vegetation->AddInstance(FTransform(FRotator(0.0f,CityRandom.FRandRange(0.0f,360.0f),0.0f),FVector(X,Y,105.0f),FVector(3.5f)));
             }
     }
 '@
@@ -141,7 +141,11 @@ $trafficCppPath=Join-Path $root "Source/UndergroundGame/Private/UndergroundTraff
 $trafficCpp=[System.IO.File]::ReadAllText($trafficCppPath)
 if($trafficCpp -notmatch "SM_Carro"){
     $trafficCpp=$trafficCpp.Replace('    static ConstructorHelpers::FObjectFinder<UStaticMesh> Cube(TEXT("/Engine/BasicShapes/Cube.Cube"));','    static ConstructorHelpers::FObjectFinder<UStaticMesh> Cube(TEXT("/Engine/BasicShapes/Cube.Cube"));'+[Environment]::NewLine+'    static ConstructorHelpers::FObjectFinder<UStaticMesh> Car(TEXT("/Game/UNDERGROUND/CC0CityKit/SM_Carro.SM_Carro"));')
-    $trafficCpp=$trafficCpp.Replace('    if (Cube.Succeeded()) { Body->SetStaticMesh(Cube.Object); Body->SetRelativeScale3D(FVector(2.0f,0.9f,0.42f)); }','    if (Car.Succeeded()) { Body->SetStaticMesh(Car.Object); Body->SetRelativeScale3D(FVector(5.0f)); }'+[Environment]::NewLine+'    else if (Cube.Succeeded()) { Body->SetStaticMesh(Cube.Object); Body->SetRelativeScale3D(FVector(2.0f,0.9f,0.42f)); }')
+    $trafficCpp=$trafficCpp.Replace('    if (Cube.Succeeded()) { Body->SetStaticMesh(Cube.Object); Body->SetRelativeScale3D(FVector(2.0f,0.9f,0.42f)); }','    if (Car.Succeeded()) { Body->SetStaticMesh(Car.Object); Body->SetRelativeScale3D(FVector(5.0f)); }'+[Environment]::NewLine+'    else if (Cube.Succeeded()) { Body->SetStaticMesh(Cube.Object); Body->SetRelativeScale3D(FVector(2.0f,0.9f,0.42f)); Body->SetRelativeLocation(FVector(0.0f,0.0f,30.0f)); }')
     [System.IO.File]::WriteAllText($trafficCppPath,$trafficCpp,$utf8)
 }
+$trafficDirectorCppPath=Join-Path $root "Source/UndergroundGame/Private/UndergroundTrafficDirector.cpp"
+$trafficDirectorCpp=[System.IO.File]::ReadAllText($trafficDirectorCppPath)
+$trafficDirectorCpp=$trafficDirectorCpp.Replace(",30)",",0)")
+[System.IO.File]::WriteAllText($trafficDirectorCppPath,$trafficDirectorCpp,$utf8)
 Write-Host "UNDERGROUND Module 17 installed: CC0 Brazilian city assets downloaded with Interchange import pipeline and real city/traffic mesh support."
