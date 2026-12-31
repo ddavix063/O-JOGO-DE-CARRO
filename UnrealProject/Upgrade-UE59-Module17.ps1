@@ -14,6 +14,14 @@ $assets=@(
     @{Path="models/comercial/posto_combustivel.glb";Name="SM_PostoCombustivel"},
     @{Path="models/industrial/oficina.glb";Name="SM_Oficina"},
     @{Path="models/veiculos/carro.glb";Name="SM_Carro"},
+    @{Path="models/veiculos/carro_eletrico.glb";Name="SM_CarroEletrico"},
+    @{Path="models/veiculos/taxi.glb";Name="SM_Taxi"},
+    @{Path="models/veiculos/ambulancia.glb";Name="SM_Ambulancia"},
+    @{Path="models/veiculos/caminhao.glb";Name="SM_Caminhao"},
+    @{Path="models/veiculos/onibus.glb";Name="SM_Onibus"},
+    @{Path="models/veiculos/caminhao_bombeiros.glb";Name="SM_CaminhaoBombeiros"},
+    @{Path="models/veiculos/caminhao_lixo.glb";Name="SM_CaminhaoLixo"},
+    @{Path="models/veiculos/caminhao_pipa.glb";Name="SM_CaminhaoPipa"},
     @{Path="models/terreno/arvores_mata.glb";Name="SM_ArvoresMata"}
 )
 $base="https://raw.githubusercontent.com/kayquer/kit-cidade-lowpoly/main/"
@@ -35,7 +43,9 @@ destination = "/Game/UNDERGROUND/CC0CityKit"
 assets = [
     "SM_AsfaltoReta", "SM_AsfaltoCruzamento", "SM_Calcada",
     "SM_CasaSimples", "SM_CasaMedia", "SM_LojaEsquina",
-    "SM_PostoCombustivel", "SM_Oficina", "SM_Carro", "SM_ArvoresMata"
+    "SM_PostoCombustivel", "SM_Oficina", "SM_Carro", "SM_CarroEletrico", "SM_Taxi",
+    "SM_Ambulancia", "SM_Caminhao", "SM_Onibus", "SM_CaminhaoBombeiros",
+    "SM_CaminhaoLixo", "SM_CaminhaoPipa", "SM_ArvoresMata"
 ]
 tasks = []
 for name in assets:
