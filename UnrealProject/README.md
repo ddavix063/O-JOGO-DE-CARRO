@@ -13,6 +13,7 @@ The game starts in a generated city blockout with a physics-driven starter car. 
 - R — reset car
 - 1 — buy engine upgrade ($2,500)
 - 2 — buy tire grip upgrade ($2,000)
+- 3 — buy and cycle to the next engine preset ($8,000)
 - C — cycle paint color
 - P — raise wanted heat and trigger police pursuit
 - H — repair collision damage for $1,000
@@ -28,7 +29,7 @@ The game starts in a generated city blockout with a physics-driven starter car. 
 - Garage ownership and vehicle purchase/select APIs
 - Five-checkpoint race circuit with automatic rewards
 - Ambient traffic vehicles routed through continuous one-way loops, using the CC0 car mesh when imported
-- Engine and tire upgrades and paint color controls
+- Engine and tire upgrades, paint color controls and five paid engine-swap profiles
 - Playable pickup-to-drop-off delivery contract with career rewards and live HUD objective
 - Collision damage that reduces engine output, with paid repairs
 - More detailed car silhouette: hood, deck, bumpers, grille, side skirts, spoiler, mirrors, headlights and tail lights
@@ -40,7 +41,7 @@ The game starts in a generated city blockout with a physics-driven starter car. 
 ## Generate the project
 Run from the repository root in PowerShell:
 1. `powershell -ExecutionPolicy Bypass -File .\UnrealProject\Setup-UE59.ps1`
-2. Run `Upgrade-UE59-Module2.ps1` through `Upgrade-UE59-Module17.ps1` in numeric order using the same command pattern.
+2. Run `Upgrade-UE59-Module2.ps1` through `Upgrade-UE59-Module18.ps1` in numeric order using the same command pattern.
 3. Open `UnrealProject\UNDERGROUND.uproject` in Unreal Engine 5.9 and let Unreal Build Tool compile.
 4. To use the included CC0 city/car models, run `UnrealProject\Import-CC0Assets.bat` after installing Unreal Engine 5.9 at its default path. Otherwise, open the project and use **Tools → Execute Python Script**, selecting `UnrealProject\Import-CC0Assets.py`. Restart the editor after import so the city generator can load the meshes.
 
