@@ -95,10 +95,10 @@ void AUndergroundTrafficDirector::SpawnTraffic()
         const float XMin=-6000.0f+LaneOffset;
         const float XMax=6000.0f-LaneOffset;
         TArray<FVector> Route={
-            FVector(XMin,StreetA+LaneOffset,95),
-            FVector(XMax,StreetA+LaneOffset,95),
-            FVector(XMax,StreetB-LaneOffset,95),
-            FVector(XMin,StreetB-LaneOffset,95)
+            FVector(XMin,StreetA+LaneOffset,30),
+            FVector(XMax,StreetA+LaneOffset,30),
+            FVector(XMax,StreetB-LaneOffset,30),
+            FVector(XMin,StreetB-LaneOffset,30)
         };
         FActorSpawnParameters Params;
         Params.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
