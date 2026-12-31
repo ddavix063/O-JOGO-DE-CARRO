@@ -43,6 +43,9 @@ jobs:
       - name: Install police pursuit module
         shell: pwsh
         run: ./UnrealProject/Upgrade-UE59-Module9.ps1
+      - name: Install playable street circuit
+        shell: pwsh
+        run: ./UnrealProject/Upgrade-UE59-Module10.ps1
       - name: Validate project descriptor and source layout
         shell: pwsh
         run: |
@@ -59,7 +62,8 @@ jobs:
             "UndergroundProfileSaveGame.h","UndergroundCareerSubsystem.h",
             "UndergroundCareerSubsystem.cpp","UndergroundGarageComponent.h",
             "UndergroundGarageComponent.cpp","UndergroundRaceEvent.h",
-            "UndergroundRaceEvent.cpp","UndergroundTrafficVehicle.h",
+            "UndergroundRaceEvent.cpp","UndergroundRaceCheckpoint.h",
+            "UndergroundRaceCheckpoint.cpp","UndergroundTrafficVehicle.h",
             "UndergroundTrafficVehicle.cpp","UndergroundTrafficDirector.h",
             "UndergroundTrafficDirector.cpp","UndergroundCustomizationComponent.h",
             "UndergroundCustomizationComponent.cpp","UndergroundDeliveryJob.h",
@@ -77,21 +81,23 @@ jobs:
           $hud = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundHUD.cpp -Raw
           $career = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundCareerSubsystem.cpp -Raw
           $race = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundRaceEvent.cpp -Raw
+          $checkpoint = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundRaceCheckpoint.cpp -Raw
           $world = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundGameMode.cpp -Raw
           $custom = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundCustomizationComponent.cpp -Raw
           $jobs = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundDeliveryJob.cpp -Raw
           $time = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundDayNightCycle.cpp -Raw
           $police = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundPoliceDirector.cpp -Raw
           if ($vehicle -notmatch "GetDriveForce" -or $vehicle -notmatch "GetEngineRPM" -or $vehicle -notmatch "GripUpgradeMultiplier" -or $vehicle -notmatch "UndergroundWantedComponent") { throw "Vehicle systems integration is incomplete" }
-          if ($hud -notmatch "GetCurrentGear" -or $hud -notmatch "RPMFill") { throw "Telemetry HUD is incomplete" }
+          if ($hud -notmatch "GetCurrentGear" -or $hud -notmatch "RPMFill" -or $hud -notmatch "STREET CIRCUIT" -or $hud -notmatch "CREDITS") { throw "Telemetry/career HUD is incomplete" }
           if ($career -notmatch "SaveGameToSlot" -or $career -notmatch "PurchaseVehicle") { throw "Career save/economy integration is incomplete" }
           if ($race -notmatch "RegisterCheckpoint" -or $race -notmatch "FinishRace") { throw "Race event flow is incomplete" }
-          if ($world -notmatch "UndergroundTrafficDirector" -or $world -notmatch "UndergroundDayNightCycle" -or $world -notmatch "UndergroundPoliceDirector") { throw "World systems are not spawned by the game mode" }
+          if ($checkpoint -notmatch "OnCheckpointOverlap" -or $checkpoint -notmatch "RegisterCheckpoint") { throw "Playable checkpoint triggers are incomplete" }
+          if ($world -notmatch "UndergroundTrafficDirector" -or $world -notmatch "UndergroundDayNightCycle" -or $world -notmatch "UndergroundPoliceDirector" -or $world -notmatch "UndergroundRaceCheckpoint") { throw "World systems/race circuit are not spawned by the game mode" }
           if ($custom -notmatch "PurchaseEngineUpgrade" -or $custom -notmatch "PurchaseTireUpgrade") { throw "Customization upgrades are incomplete" }
           if ($jobs -notmatch "CompleteDelivery" -or $jobs -notmatch "FailDelivery") { throw "Delivery job flow is incomplete" }
           if ($time -notmatch "UpdateLighting" -or $time -notmatch "SetTimeOfDay") { throw "Day/night cycle is incomplete" }
           if ($police -notmatch "SetPursuitTarget" -or $police -notmatch "GetWantedLevel") { throw "Police pursuit flow is incomplete" }
-          Write-Host "UE 5.9 source scaffold and modules 2-9 validation passed. This does not replace an Unreal Editor C++ build."
+          Write-Host "UE 5.9 source scaffold and modules 2-10 validation passed. This does not replace an Unreal Editor C++ build."
       - name: Upload generated Unreal project
         uses: actions/upload-artifact@v4
         with:
