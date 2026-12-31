@@ -141,8 +141,7 @@ void AUndergroundVehiclePawn::SellSelectedVehicle()
     if($idx -lt 0){throw "Could not locate vehicle upgrade methods for dealership"}
     $vehicleCpp=$vehicleCpp.Insert($idx,$methods+$nl)
 }
-$vehicleCpp=$vehicleCpp.Replace('Input->BindAction("WheelPackage",IE_Pressed,this,&AUndergroundVehiclePawn::BuyWheelPackage);','Input->BindAction("WheelPackage",IE_Pressed,this,&AUndergroundVehiclePawn::BuyWheelPackage);'+$nl+'    Input->BindAction("BuyVehicle",IE_Pressed,this,&AUndergroundVehiclePawn::PurchaseNextVehicle);
-    Input->BindAction("CycleVehicle",IE_Pressed,this,&AUndergroundVehiclePawn::CycleOwnedVehicle);'+$nl+'    Input->BindAction("SellVehicle",IE_Pressed,this,&AUndergroundVehiclePawn::SellSelectedVehicle);')
+$vehicleCpp=$vehicleCpp.Replace('Input->BindAction(TEXT("WheelPackage"), IE_Pressed, this, &AUndergroundVehiclePawn::BuyWheelPackage);','Input->BindAction(TEXT("WheelPackage"), IE_Pressed, this, &AUndergroundVehiclePawn::BuyWheelPackage);'+$nl+'    Input->BindAction(TEXT("BuyVehicle"), IE_Pressed, this, &AUndergroundVehiclePawn::PurchaseNextVehicle);'+$nl+'    Input->BindAction(TEXT("CycleVehicle"), IE_Pressed, this, &AUndergroundVehiclePawn::CycleOwnedVehicle);'+$nl+'    Input->BindAction(TEXT("SellVehicle"), IE_Pressed, this, &AUndergroundVehiclePawn::SellSelectedVehicle);')
 [System.IO.File]::WriteAllText($vehicleCppPath,$vehicleCpp,$utf8)
 
 $inputPath=Join-Path $root "Config/DefaultInput.ini"
