@@ -115,6 +115,7 @@ jobs:
           $engineHeader = Get-Content ./UnrealProject/Source/UndergroundGame/Public/UndergroundEngineComponent.h -Raw
           $trafficScript = Get-Content ./UnrealProject/Upgrade-UE59-Module5.ps1 -Raw
           $policeScript = Get-Content ./UnrealProject/Upgrade-UE59-Module9.ps1 -Raw
+          $assetScript = Get-Content ./UnrealProject/Upgrade-UE59-Module17.ps1 -Raw
           $hud = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundHUD.cpp -Raw
           $career = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundCareerSubsystem.cpp -Raw
           $race = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundRaceEvent.cpp -Raw
@@ -133,7 +134,7 @@ jobs:
           if ($career -notmatch "SaveGameToSlot" -or $career -notmatch "PurchaseVehicle") { throw "Career save/economy integration is incomplete" }
           if ($race -notmatch "RegisterCheckpoint" -or $race -notmatch "FinishRace") { throw "Race event flow is incomplete" }
           if ($trafficScript -notmatch "StreetIndex" -or $trafficScript -notmatch "LaneOffset" -or $trafficScript -notmatch "StreetA" -or $trafficScript -notmatch "StreetB" -or $trafficScript -notmatch "XMin") { throw "Traffic lane routes are incomplete" }
-          if ($trafficScript -notmatch "StreetB-LaneOffset,30" -or $policeScript -notmatch "FVector\(0,0,30\)") { throw "Traffic/police spawn heights are incomplete" }
+          if ($trafficScript -notmatch "StreetB-LaneOffset,30" -or $policeScript -notmatch "FVector\(0,0,50\)" -or $assetScript -notmatch "FVector\(0.0f,0.0f,50.0f\)") { throw "Traffic/police spawn heights are incomplete" }
           if ($checkpoint -notmatch "OnCheckpointOverlap" -or $checkpoint -notmatch "RegisterCheckpoint" -or $checkpoint -notmatch "ECC_PhysicsBody") { throw "Playable checkpoint triggers are incomplete" }
           if ($world -notmatch "UndergroundTrafficDirector" -or $world -notmatch "UndergroundDayNightCycle" -or $world -notmatch "UndergroundPoliceDirector" -or  $world -notmatch "UndergroundRaceCheckpoint" -or $world -notmatch "UndergroundDeliveryMission") { throw "World systems/race circuit are not spawned by the game mode" }
           if ($custom -notmatch "PurchaseEngineUpgrade" -or $custom -notmatch "PurchaseTireUpgrade" -or $custom -notmatch "ComponentHasTag" -or $custom -notmatch "Cabin") { throw "Customization/paintable body integration is incomplete" }
@@ -144,7 +145,7 @@ jobs:
           $vehicleHeader = Get-Content ./UnrealProject/Source/UndergroundGame/Public/UndergroundVehiclePawn.h -Raw
           if ($vehicleHeader -notmatch "BodyDetails" -or $vehicle -notmatch "FrontHood" -or $vehicle -notmatch "FrontGrille" -or $vehicle -notmatch "PointLightComponent") { throw "Vehicle visual detailing is incomplete" }
           $cc0Assets = Get-ChildItem ./UnrealProject/Content/SourceAssets/CC0CityKit -Filter *.glb
-          if ($cc0Assets.Count -ne 10 -or !(Test-Path ./UnrealProject/Import-CC0Assets.py) -or $city -notmatch "SM_CasaSimples" -or $city -notmatch "SM_PostoCombustivel" -or $city -notmatch "SM_Oficina" -or $city -notmatch "X<=BlocksPerSide" -or $city -notmatch "X-BlocksPerSide\*0.5f" -or $city -notmatch "X==0 && Y==2" -or $city -notmatch "FVector\(-4800.0f,0.0f,0.0f\)" -or $city -notmatch "I/2\)\*1350.0f" -or $city -notmatch "AsphaltStraight" -or $city -notmatch "AsphaltCrossings" -or $city -notmatch "Sidewalks->AddInstance" -or $city -notmatch "bHasCC0RoadAssets") { throw "CC0 city asset/grid/road/sidewalk integration is incomplete" }
+          if ($cc0Assets.Count -ne 10 -or !(Test-Path ./UnrealProject/Import-CC0Assets.py) -or $city -notmatch "SM_CasaSimples" -or $city -notmatch "SM_PostoCombustivel" -or $city -notmatch "SM_Oficina" -or $city -notmatch "X<=BlocksPerSide" -or $city -notmatch "X-BlocksPerSide\*0.5f" -or $city -notmatch "X==0 && Y==2" -or $city -notmatch "FVector\(-4800.0f,0.0f,0.0f\)" -or $city -notmatch "I/2\)\*1350.0f" -or $city -notmatch "AsphaltStraight" -or $city -notmatch "AsphaltCrossings" -or $city -notmatch "Sidewalks->AddInstance" -or $city -notmatch "bHasCC0RoadAssets" -or $city -notmatch "FVector\(0,0,-45\)") { throw "CC0 city asset/grid/road/sidewalk integration is incomplete" }
           if ($time -notmatch "UpdateLighting" -or $time -notmatch "SetTimeOfDay" -or $time -notmatch "VehicleLights" -or $time -notmatch "bNight") { throw "Day/night cycle and automatic vehicle lighting are incomplete" }
           if ($police -notmatch "SetPursuitTarget" -or $police -notmatch "GetWantedLevel") { throw "Police pursuit flow is incomplete" }
           Write-Host "ENGINE_SWAP_DIAG engine=$($engine -match 'CycleEnginePreset') v8=$($engine -match 'V8 5.0L') header=$($engineHeader -match 'GetPresetName') method=$($vehicle -match 'SwapEnginePreset') cost=$($vehicle -match 'TrySpendCredits\(8000\)') hud=$($hud -match 'SWAP \[3\]') input=$($input -match 'EngineSwap')"
