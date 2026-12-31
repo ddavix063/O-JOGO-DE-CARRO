@@ -45,6 +45,7 @@ try {
   if(ready.cityKitBuildings<8)throw new Error("Expected the expanded Brazilian town buildings: "+ready.cityKitBuildings);
   if(ready.cityOuterBuildings<10)throw new Error("The outer town district did not load its low-power building set: "+ready.cityOuterBuildings);
   if(ready.traffic.length<7)throw new Error("Expanded city traffic population is too low: "+ready.traffic.length);
+  if(new Set(ready.traffic.map(t=>t.roadLine)).size<4)throw new Error("Traffic is not distributed across the expanded road grid: "+JSON.stringify(ready.traffic));
   if(ready.pedestrians<3||ready.pedestrianAnimations!==ready.pedestrians)throw new Error("Animated pedestrian population failed to load: "+JSON.stringify({count:ready.pedestrians,animations:ready.pedestrianAnimations}));
   if(ready.npcs<3||ready.npcAnimations!==ready.npcs)throw new Error("Named story NPCs failed to load with idle animations: "+JSON.stringify({npcs:ready.npcs,animations:ready.npcAnimations,names:ready.npcNames}));
   if(ready.carCatalogue?.length!==20||ready.loadedCarModels!==20||ready.carButtons?.length!==19)throw new Error("Expanded 20-car dealership did not load completely: "+JSON.stringify({catalogue:ready.carCatalogue?.length,loaded:ready.loadedCarModels,buttons:ready.carButtons?.length}));
@@ -59,6 +60,10 @@ try {
   if(overlayDisplay!=="none")throw new Error("The Enter City button did not close the start screen");
   const pedestrianStart=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState().pedestrianPositions);
   await page.waitForTimeout(1400);
+  const trafficBeforeTurns=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState().traffic);
+  await page.waitForTimeout(4500);
+  const trafficAfterTurns=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState().traffic);
+  if(!trafficAfterTurns.some(t=>t.turns>0))throw new Error("Traffic did not turn at city intersections: "+JSON.stringify({trafficBeforeTurns,trafficAfterTurns}));
   const pedestrianEnd=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState().pedestrianPositions);
   if(!pedestrianStart.some((p,i)=>Math.hypot(p.x-pedestrianEnd[i].x,p.z-pedestrianEnd[i].z)>.15))throw new Error("Pedestrians did not walk along their sidewalk routes: "+JSON.stringify({pedestrianStart,pedestrianEnd}));
   await page.screenshot({path:"artifacts/underground-driving-view.png",fullPage:false});
