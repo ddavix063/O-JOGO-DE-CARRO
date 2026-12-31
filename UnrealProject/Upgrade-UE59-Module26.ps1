@@ -47,7 +47,10 @@ void AUndergroundVehiclePawn::ApplySuspensionForces()
         const float CompressionCm=FMath::Clamp(45.0f-Distance,0.0f,45.0f);
         const FVector PointVelocity=Chassis->GetPhysicsLinearVelocityAtPoint(WheelMount);
         const float VerticalSpeedMeters=FVector::DotProduct(PointVelocity,Up)*0.01f;
-        const float SpringForceNewtons=FMath::Clamp(CompressionCm*0.01f*13000.0f-VerticalSpeedMeters*1800.0f,0.0f,5000.0f);
+        const float QuarterMass=Chassis->GetMass()*0.25f;
+        const float SpringStiffness=FMath::Max(9000.0f,(QuarterMass*9.81f)/0.23f);
+        const float SuspensionDamping=2.0f*FMath::Sqrt(SpringStiffness*QuarterMass)*0.65f;
+        const float SpringForceNewtons=FMath::Clamp(CompressionCm*0.01f*SpringStiffness-VerticalSpeedMeters*SuspensionDamping,0.0f,10000.0f);
         const float SpringForce=SpringForceNewtons*100.0f;
         if(SpringForce>0.0f) Chassis->AddForceAtLocation(Up*SpringForce,WheelMount);
     }
