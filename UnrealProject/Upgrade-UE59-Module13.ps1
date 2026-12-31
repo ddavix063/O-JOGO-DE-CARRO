@@ -27,8 +27,8 @@ private:
     UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> PickupMarker;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> DropoffMarker;
     UPROPERTY() EUndergroundDeliveryState State=EUndergroundDeliveryState::WaitingForPickup;
-    UPROPERTY(EditAnywhere, Category="Jobs") FVector PickupLocation=FVector(700,500,100);
-    UPROPERTY(EditAnywhere, Category="Jobs") FVector DropoffLocation=FVector(5200,-3600,100);
+    UPROPERTY(EditAnywhere, Category="Jobs") FVector PickupLocation=FVector(0,-1550,100);
+    UPROPERTY(EditAnywhere, Category="Jobs") FVector DropoffLocation=FVector(5200,-850,100);
     UPROPERTY(EditAnywhere, Category="Jobs") float InteractionRadius=420.0f;
     UPROPERTY(EditAnywhere, Category="Jobs") int32 CreditReward=1800;
     UPROPERTY(EditAnywhere, Category="Jobs") int32 XPReward=220;
