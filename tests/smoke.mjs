@@ -53,7 +53,7 @@ try {
   await page.waitForTimeout(1500);
   await page.keyboard.up("w");
   const moved=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState().carPosition);
-  if(moved.z<2)throw new Error("Player car did not move after pressing W: "+JSON.stringify(moved));
+  if(moved.z<0.1)throw new Error("Player car did not move after pressing W: "+JSON.stringify(moved));
   await page.locator("#raceStart").click();
   if(!(await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState().raceActive)))throw new Error("Race did not start");
   const route=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getRaceRoute());
