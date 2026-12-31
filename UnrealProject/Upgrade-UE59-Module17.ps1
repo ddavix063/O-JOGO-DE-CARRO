@@ -190,7 +190,7 @@ $trafficCppPath=Join-Path $root "Source/UndergroundGame/Private/UndergroundTraff
 $trafficCpp=[System.IO.File]::ReadAllText($trafficCppPath)
 if($trafficCpp -notmatch "SM_Carro"){
     $trafficCpp=$trafficCpp.Replace('    static ConstructorHelpers::FObjectFinder<UStaticMesh> Cube(TEXT("/Engine/BasicShapes/Cube.Cube"));','    static ConstructorHelpers::FObjectFinder<UStaticMesh> Cube(TEXT("/Engine/BasicShapes/Cube.Cube"));'+[Environment]::NewLine+'    static ConstructorHelpers::FObjectFinder<UStaticMesh> Car(TEXT("/Game/UNDERGROUND/CC0CityKit/SM_Carro.SM_Carro"));')
-    $trafficCpp=$trafficCpp.Replace('    if (Cube.Succeeded()) { Body->SetStaticMesh(Cube.Object); Body->SetRelativeScale3D(FVector(2.0f,0.9f,0.42f)); }','    if (Car.Succeeded()) { Body->SetStaticMesh(Car.Object); Body->SetRelativeScale3D(FVector(5.0f)); }'+[Environment]::NewLine+'    else if (Cube.Succeeded()) { Body->SetStaticMesh(Cube.Object); Body->SetRelativeScale3D(FVector(2.0f,0.9f,0.42f)); Body->SetRelativeLocation(FVector(0.0f,0.0f,30.0f)); }')
+    $trafficCpp=$trafficCpp.Replace('    if (Cube.Succeeded()) { Body->SetStaticMesh(Cube.Object); Body->SetRelativeScale3D(FVector(2.0f,0.9f,0.42f)); }','    if (Car.Succeeded()) { Body->SetStaticMesh(Car.Object); Body->SetRelativeScale3D(FVector(5.0f)); }'+[Environment]::NewLine+'    else if (Cube.Succeeded()) { Body->SetStaticMesh(Cube.Object); Body->SetRelativeScale3D(FVector(2.0f,0.9f,0.42f)); Body->SetRelativeLocation(FVector(0.0f,0.0f,50.0f)); }')
     [System.IO.File]::WriteAllText($trafficCppPath,$trafficCpp,$utf8)
 }
 $trafficDirectorCppPath=Join-Path $root "Source/UndergroundGame/Private/UndergroundTrafficDirector.cpp"
