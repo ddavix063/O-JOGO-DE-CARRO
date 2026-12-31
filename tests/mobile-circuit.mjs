@@ -29,6 +29,7 @@ try{
  const ready=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState());
  if(ready.trackSamples!==420||ready.ai!==5||ready.roadWidth<15)throw new Error("Track or opponent setup invalid: "+JSON.stringify(ready));
  if(ready.carModelsLoaded!==6)throw new Error("The six bundled CC0 car models did not all load: "+JSON.stringify({loaded:ready.carModelsLoaded,errors:ready.carModelLoadErrors}));
+ if(ready.position!==1)throw new Error("Starting grid position should be first before the AI cars cross the line: "+ready.position);
  if(!ready.mobileControls)throw new Error("Touch controls are not visible on mobile viewport");
  if(ready.canvasWidth<390||ready.canvasHeight<800)throw new Error("3D canvas did not fill the mobile viewport: "+JSON.stringify({w:ready.canvasWidth,h:ready.canvasHeight}));
  await mkdir("artifacts",{recursive:true});
