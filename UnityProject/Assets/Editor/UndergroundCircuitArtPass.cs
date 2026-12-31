@@ -1,7 +1,8 @@
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
-using UnityEngine.UI;\nusing Underground.Racing;
+using UnityEngine.UI;
+using Underground.Racing;
 using Underground.World;
 
 namespace Underground.EditorTools
