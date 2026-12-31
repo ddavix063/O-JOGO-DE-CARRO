@@ -78,7 +78,7 @@ const racePropPlacements=[
  {asset:"assets/race/plastic_barrier_red.glb",x:5,z:-140,rot:0},
  {asset:"assets/town/road_gantry.glb",x:0,z:120,rot:0}
 ];
-const car=new THREE.Group();scene.add(car);car.position.set(0,0,42);const wheels=[];const shell=new THREE.Group();car.add(shell);
+const car=new THREE.Group();scene.add(car);car.position.set(0,0,-42);const wheels=[];const shell=new THREE.Group();car.add(shell);
 const paint=new THREE.MeshPhysicalMaterial({color:0x087fa5,metalness:.68,roughness:.22,clearcoat:1,clearcoatRoughness:.08});let paintMaterials=[paint];function applyPaint(hex){paintMaterials.forEach(m=>m.color&&m.color.setHex(hex));}
 box(shell,3.5,.72,7,0,1,0,paint);box(shell,2.8,.9,3.6,0,1.75,-.35,paint);const cabin=box(shell,2.65,.85,3.25,0,1.8,-.4,glass);
 box(shell,2.85,.12,1.2,0,1.25,2.5,paint);box(shell,3.3,.15,.45,0,.72,3.45,mat(0x111820));box(shell,3.3,.16,.45,0,.72,-3.45,mat(0x111820));
