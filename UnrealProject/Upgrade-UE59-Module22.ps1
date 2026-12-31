@@ -62,7 +62,37 @@ if($cpp -notmatch "SM_AsfaltoReta"){
 }
 $trafficDirectorPath=Join-Path $root "Source/UndergroundGame/Private/UndergroundTrafficDirector.cpp"
 $trafficDirector=[System.IO.File]::ReadAllText($trafficDirectorPath)
-$trafficDirector=$trafficDirector.Replace(",0)",",-21)")
+$oldRoute=@'
+        const int32 StreetIndex=Random.RandRange(0,4);
+        const float StreetA=-6000.0f+StreetIndex*2400.0f;
+        const float StreetB=StreetA+2400.0f;
+        const float LaneOffset=Random.FRandRange(300.0f,420.0f);
+        const float XMin=-6000.0f+LaneOffset;
+        const float XMax=6000.0f-LaneOffset;
+        TArray<FVector> Route={
+            FVector(XMin,StreetA+LaneOffset,-21),
+            FVector(XMax,StreetA+LaneOffset,-21),
+            FVector(XMax,StreetB-LaneOffset,-21),
+            FVector(XMin,StreetB-LaneOffset,-21)
+        };
+'@
+$newRoute=@'
+        const int32 BlockX=Random.RandRange(0,4);
+        const int32 BlockY=Random.RandRange(0,4);
+        const float RoadX1=-6000.0f+BlockX*2400.0f;
+        const float RoadX2=RoadX1+2400.0f;
+        const float RoadY1=-6000.0f+BlockY*2400.0f;
+        const float RoadY2=RoadY1+2400.0f;
+        const float LaneOffset=Random.FRandRange(300.0f,420.0f);
+        TArray<FVector> Route={
+            FVector(RoadX1+LaneOffset,RoadY1+LaneOffset,-21),
+            FVector(RoadX2-LaneOffset,RoadY1+LaneOffset,-21),
+            FVector(RoadX2-LaneOffset,RoadY2-LaneOffset,-21),
+            FVector(RoadX1+LaneOffset,RoadY2-LaneOffset,-21)
+        };
+'@
+if(!$trafficDirector.Contains($oldRoute)){throw "Could not locate previous traffic loop route"}
+$trafficDirector=$trafficDirector.Replace($oldRoute,$newRoute)
 [System.IO.File]::WriteAllText($trafficDirectorPath,$trafficDirector,$utf8)
 $trafficVehiclePath=Join-Path $root "Source/UndergroundGame/Private/UndergroundTrafficVehicle.cpp"
 $trafficVehicle=[System.IO.File]::ReadAllText($trafficVehiclePath)
