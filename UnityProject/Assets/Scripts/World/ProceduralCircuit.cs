@@ -12,6 +12,7 @@ namespace Underground.World
         [SerializeField, Range(8, 96)] private int straightSegments = 40;
         [SerializeField, Range(16, 128)] private int curveSegments = 48;
         [SerializeField, Min(0.01f)] private float roadThickness = 0.25f;
+        [SerializeField] private Material edgeLineMaterial;
 
         public void Build()
         {
@@ -89,6 +90,37 @@ namespace Underground.World
             collider.sharedMesh = null;
             collider.sharedMesh = mesh;
             transform.position = new Vector3(0f, roadThickness, 0f);
+            BuildEdgeLines(center);
+        }
+
+        private void BuildEdgeLines(Vector3[] center)
+        {
+            CreateEdgeLine("Left Road Edge", center, -1f);
+            CreateEdgeLine("Right Road Edge", center, 1f);
+        }
+
+        private void CreateEdgeLine(string objectName, Vector3[] center, float sideSign)
+        {
+            Transform existing = transform.Find(objectName);
+            if (existing != null) DestroyImmediate(existing.gameObject);
+            var lineObject = new GameObject(objectName);
+            lineObject.transform.SetParent(transform, false);
+            var line = lineObject.AddComponent<LineRenderer>();
+            line.useWorldSpace = false;
+            line.loop = true;
+            line.positionCount = center.Length;
+            line.widthMultiplier = 0.16f;
+            line.numCapVertices = 2;
+            line.numCornerVertices = 2;
+            line.sharedMaterial = edgeLineMaterial;
+            for (int i = 0; i < center.Length; i++)
+            {
+                Vector3 tangent = (center[(i + 1) % center.Length] -
+                    center[(i - 1 + center.Length) % center.Length]).normalized;
+                Vector3 side = Vector3.Cross(tangent, Vector3.up).normalized;
+                line.SetPosition(i, center[i] + side * (roadWidth * 0.5f - 0.12f) * sideSign
+                    + Vector3.up * 0.025f);
+            }
         }
     }
 }
