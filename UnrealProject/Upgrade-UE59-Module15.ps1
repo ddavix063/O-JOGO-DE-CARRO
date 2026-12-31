@@ -83,4 +83,8 @@ if($cpp -notmatch 'FrontHood'){
     $cpp=$cpp.Replace($needle,$details)
     [System.IO.File]::WriteAllText($cppPath,$cpp,$utf8)
 }
+$customCppPath=Join-Path $root "Source/UndergroundGame/Private/UndergroundCustomizationComponent.cpp"
+$customCpp=[System.IO.File]::ReadAllText($customCppPath)
+$customCpp=$customCpp.Replace('Mesh->GetFName()!=FName("Cabin")','Mesh->GetFName()!=FName("Cabin") && Mesh->GetFName()!=FName("BodyShell")')
+[System.IO.File]::WriteAllText($customCppPath,$customCpp,$utf8)
 Write-Host "UNDERGROUND Module 15 installed: hood, bumpers, grille, skirts, spoiler, mirrors, headlights and tail lights."
