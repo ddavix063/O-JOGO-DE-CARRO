@@ -70,6 +70,9 @@ jobs:
       - name: Install engine swap presets
         shell: pwsh
         run: ./UnrealProject/Upgrade-UE59-Module18.ps1
+      - name: Install fuel economy and gas station refueling
+        shell: pwsh
+        run: ./UnrealProject/Upgrade-UE59-Module19.ps1
       - name: Validate project descriptor and source layout
         shell: pwsh
         run: |
@@ -143,12 +146,13 @@ jobs:
           if ($police -notmatch "SetPursuitTarget" -or $police -notmatch "GetWantedLevel") { throw "Police pursuit flow is incomplete" }
           Write-Host "ENGINE_SWAP_DIAG engine=$($engine -match 'CycleEnginePreset') v8=$($engine -match 'V8 5.0L') header=$($engineHeader -match 'GetPresetName') method=$($vehicle -match 'SwapEnginePreset') cost=$($vehicle -match 'TrySpendCredits\(8000\)') hud=$($hud -match 'SWAP \[3\]') input=$($input -match 'EngineSwap')"
           if ($engine -notmatch "CycleEnginePreset" -or $engine -notmatch "V8 5.0L" -or $engineHeader -notmatch "GetPresetName" -or $vehicle -notmatch "SwapEnginePreset" -or $vehicle -notmatch "TrySpendCredits\(8000\)" -or $hud -notmatch "SWAP \[3\]" -or $input -notmatch "EngineSwap") { throw "Engine swap presets are incomplete" }
+          if ($vehicle -notmatch "UpdateFuel" -or $vehicle -notmatch "RefuelAtStation" -or $vehicle -notmatch "FuelAmount" -or $hud -notmatch "FUEL" -or $input -notmatch "RefuelCar" -or $input -notmatch "Key=F") { throw "Fuel consumption/refueling integration is incomplete" }
           $vehicleHeader = Get-Content ./UnrealProject/Source/UndergroundGame/Public/UndergroundVehiclePawn.h -Raw
           if ($vehicle -notmatch "ActivateNitro" -or $vehicleHeader -notmatch "NitroForceMultiplier" -or $vehicleHeader -notmatch "GetNitroAmount") { throw "Nitro gameplay system is incomplete" }
           if ($hud -notmatch "NITRO" -or $input -notmatch 'ActionName="Nitro"') { throw "Nitro HUD/input integration is incomplete" }
           if ($hud -match "GetOwningPawn" -or $hud -notmatch "GetOwningPlayerController") { throw "HUD player-pawn lookup is not valid" }
           foreach ($action in @("EngineUpgrade","TireUpgrade","RaiseHeat","CyclePaint","Nitro","EngineSwap")) { if ($input -notmatch $action) { throw "Missing input mapping: $action" } }
-          Write-Host "UE 5.9 source scaffold and modules 2-18 validation passed. This does not replace an Unreal Editor C++ build."
+          Write-Host "UE 5.9 source scaffold and modules 2-19 validation passed. This does not replace an Unreal Editor C++ build."
       - name: Upload generated Unreal project
         uses: actions/upload-artifact@v4
         with:
