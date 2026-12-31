@@ -3,7 +3,7 @@
 A separate Unreal Engine 5.9 C++ prototype. The build scripts generate the project source in a clean checkout.
 
 ## Play loop
-The game starts in a generated city blockout with a physics-driven starter car. A five-checkpoint street circuit starts automatically. Drive through the checkpoint posts in order to finish and receive credits and XP. The HUD displays speed, gear, RPM, race progress and career balance.
+The game starts in a generated city blockout with a physics-driven starter car. A five-checkpoint street circuit starts automatically. Drive through the checkpoint posts in order to finish and receive credits and XP. A delivery contract is also active: drive to the pickup marker, then to the drop-off marker, to earn $1,800 and 220 XP. The HUD displays speed, gear, RPM, race progress and career balance.
 
 ## Controls
 - W / S — accelerate / reverse
@@ -15,6 +15,7 @@ The game starts in a generated city blockout with a physics-driven starter car. 
 - 2 — buy tire grip upgrade ($2,000)
 - C — cycle paint color
 - P — raise wanted heat and trigger police pursuit
+- Delivery — drive into the yellow pickup marker, then follow the delivery marker to the drop-off
 
 ## Included systems
 - Physics-driven car pawn and chase camera
@@ -26,6 +27,7 @@ The game starts in a generated city blockout with a physics-driven starter car. 
 - Five-checkpoint race circuit with automatic rewards
 - Ambient traffic vehicles
 - Engine and tire upgrades and paint color controls
+- Playable pickup-to-drop-off delivery contract with career rewards
 - Timed delivery-job API
 - Dynamic day/night lighting
 - Wanted heat and police pursuit system
@@ -33,7 +35,7 @@ The game starts in a generated city blockout with a physics-driven starter car. 
 ## Generate the project
 Run from the repository root in PowerShell:
 1. `powershell -ExecutionPolicy Bypass -File .\UnrealProject\Setup-UE59.ps1`
-2. Run `Upgrade-UE59-Module2.ps1` through `Upgrade-UE59-Module11.ps1` in numeric order using the same command pattern.
+2. Run `Upgrade-UE59-Module2.ps1` through `Upgrade-UE59-Module13.ps1` in numeric order using the same command pattern.
 3. Open `UnrealProject\UNDERGROUND.uproject` in Unreal Engine 5.9 and let Unreal Build Tool compile.
 
 ## Honest validation status
