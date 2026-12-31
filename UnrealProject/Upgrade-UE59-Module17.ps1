@@ -189,7 +189,7 @@ if($cityCpp -notmatch "SM_CasaSimples"){
 $vehicleHeaderPath=Join-Path $root "Source/UndergroundGame/Public/UndergroundVehiclePawn.h"
 $vehicleHeader=[System.IO.File]::ReadAllText($vehicleHeaderPath)
 if($vehicleHeader -notmatch "BodyShell"){
-    $vehicleHeader=$vehicleHeader.Replace("UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> Cabin;","UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> Cabin;"+[Environment]::NewLine+"    UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> BodyShell;")
+    $vehicleHeader=$vehicleHeader.Replace("UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> Cabin;","UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> Cabin;"+[Environment]::NewLine+"    UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> BodyShell;"+[Environment]::NewLine+"    UPROPERTY() bool bHasCC0BodyShell=false;")
     [System.IO.File]::WriteAllText($vehicleHeaderPath,$vehicleHeader,$utf8)
 }
 $vehicleCppPath=Join-Path $root "Source/UndergroundGame/Private/UndergroundVehiclePawn.cpp"
@@ -205,6 +205,7 @@ if($vehicleCpp -notmatch "BodyShell->SetStaticMesh"){
     static ConstructorHelpers::FObjectFinder<UStaticMesh> StarterCar(TEXT("/Game/UNDERGROUND/CC0CityKit/SM_Carro.SM_Carro"));
     if(StarterCar.Succeeded())
     {
+        bHasCC0BodyShell=true;
         BodyShell->SetStaticMesh(StarterCar.Object);
         BodyShell->SetRelativeScale3D(FVector(4.0f));
         BodyShell->SetRelativeLocation(FVector(0.0f,0.0f,-14.0f));
