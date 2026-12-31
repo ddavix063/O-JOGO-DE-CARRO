@@ -232,9 +232,9 @@ namespace Underground.EditorTools
             Vector3[] positions =
             {
                 new Vector3(0f, 1.5f, -48f),
-                new Vector3(110f, 1.5f, 0f),
+                new Vector3(125.5f, 1.5f, 0f),
                 new Vector3(0f, 1.5f, 48f),
-                new Vector3(-110f, 1.5f, 0f)
+                new Vector3(-125.5f, 1.5f, 0f)
             };
             Vector3[] directions = { Vector3.right, Vector3.forward, Vector3.left, Vector3.back };
             for (int i = 0; i < positions.Length; i++)
