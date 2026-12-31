@@ -39,7 +39,7 @@ $vehicleHPath=Join-Path $root "Source/UndergroundGame/Public/UndergroundVehicleP
 $vehicleH=[System.IO.File]::ReadAllText($vehicleHPath)
 if($vehicleH -notmatch "PurchaseNextVehicle"){
     $vehicleH=$vehicleH.Replace("class UStaticMeshComponent;","class UStaticMeshComponent;"+$nl+"class UStaticMesh;")
-    $vehicleH=$vehicleH.Replace("void BuyWheelPackage();","void BuyWheelPackage();"+$nl+"    void PurchaseNextVehicle();"+$nl+"    void SellSelectedVehicle();"+$nl+"    FString GetVehicleModelName() const;")
+    $vehicleH=$vehicleH.Replace("void BuyWheelPackage();","void BuyWheelPackage();"+$nl+"    void PurchaseNextVehicle();"+$nl+"    void CycleOwnedVehicle();"+$nl+"    void SellSelectedVehicle();"+$nl+"    FString GetVehicleModelName() const;")
     $vehicleH=$vehicleH.Replace("UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> BodyShell;","UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> BodyShell;"+$nl+"    UPROPERTY() TObjectPtr<UStaticMesh> StandardVehicleMesh;"+$nl+"    UPROPERTY() TObjectPtr<UStaticMesh> ElectricVehicleMesh;"+$nl+"    UPROPERTY() TObjectPtr<UStaticMesh> TaxiVehicleMesh;"+$nl+"    UPROPERTY() TObjectPtr<UStaticMesh> TruckVehicleMesh;"+$nl+"    UPROPERTY() FName CurrentVehicleId=FName(""starter_coupe"");")
     $vehicleH=$vehicleH.Replace("void ApplyDrivingForces(float DeltaSeconds);","void ApplyDrivingForces(float DeltaSeconds);"+$nl+"    void ApplyVehicleModel(FName VehicleId);")
     [System.IO.File]::WriteAllText($vehicleHPath,$vehicleH,$utf8)
@@ -109,7 +109,13 @@ void AUndergroundVehiclePawn::PurchaseNextVehicle()
         if(Career->PurchaseVehicle(TruckId,28000)){Career->SelectVehicle(TruckId);ApplyVehicleModel(TruckId);}
         return;
     }
-    TArray<FName> Catalog={FName("starter_coupe"),ElectricId,TaxiId,TruckId};
+}
+void AUndergroundVehiclePawn::CycleOwnedVehicle()
+{
+    if(!IsNearWorkshop() || !GetWorld()) return;
+    UUndergroundCareerSubsystem* Career=GetWorld()->GetGameInstance()->GetSubsystem<UUndergroundCareerSubsystem>();
+    if(!Career) return;
+    TArray<FName> Catalog={FName("starter_coupe"),FName("electric_coupe"),FName("taxi_sport"),FName("utility_truck")};
     const int32 CurrentIndex=FMath::Max(0,Catalog.IndexOfByKey(Career->GetSelectedVehicleId()));
     for(int32 Step=1;Step<=Catalog.Num();++Step)
     {
@@ -135,7 +141,8 @@ void AUndergroundVehiclePawn::SellSelectedVehicle()
     if($idx -lt 0){throw "Could not locate vehicle upgrade methods for dealership"}
     $vehicleCpp=$vehicleCpp.Insert($idx,$methods+$nl)
 }
-$vehicleCpp=$vehicleCpp.Replace('Input->BindAction("WheelPackage",IE_Pressed,this,&AUndergroundVehiclePawn::BuyWheelPackage);','Input->BindAction("WheelPackage",IE_Pressed,this,&AUndergroundVehiclePawn::BuyWheelPackage);'+$nl+'    Input->BindAction("BuyVehicle",IE_Pressed,this,&AUndergroundVehiclePawn::PurchaseNextVehicle);'+$nl+'    Input->BindAction("SellVehicle",IE_Pressed,this,&AUndergroundVehiclePawn::SellSelectedVehicle);')
+$vehicleCpp=$vehicleCpp.Replace('Input->BindAction("WheelPackage",IE_Pressed,this,&AUndergroundVehiclePawn::BuyWheelPackage);','Input->BindAction("WheelPackage",IE_Pressed,this,&AUndergroundVehiclePawn::BuyWheelPackage);'+$nl+'    Input->BindAction("BuyVehicle",IE_Pressed,this,&AUndergroundVehiclePawn::PurchaseNextVehicle);
+    Input->BindAction("CycleVehicle",IE_Pressed,this,&AUndergroundVehiclePawn::CycleOwnedVehicle);'+$nl+'    Input->BindAction("SellVehicle",IE_Pressed,this,&AUndergroundVehiclePawn::SellSelectedVehicle);')
 [System.IO.File]::WriteAllText($vehicleCppPath,$vehicleCpp,$utf8)
 
 $inputPath=Join-Path $root "Config/DefaultInput.ini"
@@ -151,7 +158,7 @@ if(!$hud.Contains("DEALER  B BUY"))
 {
     $close=$hud.LastIndexOf("}")
     if($close -lt 0){throw "Could not locate HUD closing brace for dealership controls"}
-    $line='    Canvas->SetDrawColor(FColor(255,215,140));'+$nl+'    Canvas->DrawText(Font,FString::Printf(TEXT("VEHICLE  %s  |  DEALER: B BUY / V SELL"),*Car->GetVehicleModelName()),42.0f,630.0f,0.30f,0.30f);'+$nl
+    $line='    Canvas->SetDrawColor(FColor(255,215,140));'+$nl+'    Canvas->DrawText(Font,FString::Printf(TEXT("VEHICLE  %s  |  DEALER: B BUY / M SWITCH / V SELL"),*Car->GetVehicleModelName()),42.0f,630.0f,0.30f,0.30f);'+$nl
     $hud=$hud.Insert($close,$line)
     [System.IO.File]::WriteAllText($hudPath,$hud,$utf8)
 }
