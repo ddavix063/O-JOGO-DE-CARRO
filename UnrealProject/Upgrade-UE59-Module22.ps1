@@ -84,6 +84,7 @@ if($trafficDirector -notmatch "RoadX1" -or $trafficDirector -notmatch "RoadY1"){
 [System.IO.File]::WriteAllText($trafficDirectorPath,$trafficDirector,$utf8)
 $trafficVehiclePath=Join-Path $root "Source/UndergroundGame/Private/UndergroundTrafficVehicle.cpp"
 $trafficVehicle=[System.IO.File]::ReadAllText($trafficVehiclePath)
-$trafficVehicle=$trafficVehicle.Replace("FVector(0.0f,0.0f,30.0f)","FVector(0.0f,0.0f,21.0f)")
+$trafficVehicle=$trafficVehicle.Replace('if (Car.Succeeded()) { Body->SetStaticMesh(Car.Object); Body->SetRelativeScale3D(FVector(5.0f)); }','if (Car.Succeeded()) { Body->SetStaticMesh(Car.Object); Body->SetRelativeScale3D(FVector(5.0f)); Body->SetRelativeLocation(FVector(0.0f,0.0f,21.0f)); }')
+$trafficVehicle=$trafficVehicle.Replace('Body->SetRelativeLocation(FVector(0.0f,0.0f,50.0f))','Body->SetRelativeLocation(FVector(0.0f,0.0f,71.0f))')
 [System.IO.File]::WriteAllText($trafficVehiclePath,$trafficVehicle,$utf8)
 Write-Host "UNDERGROUND Module 22 installed: CC0 asphalt road tiles, sidewalk edges and intersection meshes with graybox fallback."
