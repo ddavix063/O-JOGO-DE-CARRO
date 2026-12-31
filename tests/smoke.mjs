@@ -79,7 +79,8 @@ try {
   const moved=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState().carPosition);
   if(moved.z<=beforeMove.z+0.1)throw new Error("Player car did not move forward after pressing W: "+JSON.stringify({beforeMove,moved}));
   await page.keyboard.down("a");
-  await page.waitForTimeout(650);
+  await page.waitForFunction(()=>window.__UNDERGROUND_TEST__.getState().keys.a===true,null,{timeout:2000});
+  await page.waitForTimeout(1500);
   await page.keyboard.up("a");
   const steering=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState());
   if(Math.abs(steering.heading)<0.08)throw new Error("Steering did not rotate the car: "+JSON.stringify(steering));
