@@ -63,7 +63,7 @@ if($vehicleCpp.Contains($oldBegin)){$vehicleCpp=$vehicleCpp.Replace($oldBegin,$n
 if($vehicleCpp -notmatch "AUndergroundVehiclePawn::PurchaseNextVehicle")
 {
     if($vehicleCpp -notmatch '#include "UndergroundCareerSubsystem.h"'){
-        $vehicleCpp=$vehicleCpp.Replace('#include "UndergroundVehiclePawn.h"','#include "UndergroundVehiclePawn.h"'+$nl+'#include "UndergroundCareerSubsystem.h"')
+        $vehicleCpp=$vehicleCpp.Replace('#include "UndergroundVehiclePawn.h"','#include "UndergroundVehiclePawn.h"'+$nl+'#include "UndergroundCareerSubsystem.h"'+$nl+'#include "Engine/GameInstance.h"')
     }
     $methods=@'
 void AUndergroundVehiclePawn::ApplyVehicleModel(FName VehicleId)
