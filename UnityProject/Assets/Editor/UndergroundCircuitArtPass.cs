@@ -77,7 +77,7 @@ namespace Underground.EditorTools
                 sun.shadowStrength = 0.82f;
             }
 
-            EditorSceneManagerMarkDirty();
+            AssetDatabase.SaveAssets();\n            EditorSceneManagerMarkDirty();
             Debug.Log("UNDERGROUND: Circuit art pass applied. Inspect the scene and validate in Play Mode.");
         }
 
@@ -400,12 +400,20 @@ namespace Underground.EditorTools
 
         private static Material Mat(string name, Color color, float metallic, float smoothness)
         {
-            Shader shader = Shader.Find("Universal Render Pipeline/Lit");
-            if (shader == null) shader = Shader.Find("Standard");
-            var material = new Material(shader) { name = name };
-            material.color = color;
+            string path = "Assets/Materials/" + name + ".mat";
+            Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
+            {
+                Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+                if (shader == null) shader = Shader.Find("Standard");
+                material = new Material(shader) { name = name };
+                AssetDatabase.CreateAsset(material, path);
+            }
+            if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", color);
+            else material.color = color;
             if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", metallic);
             if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", smoothness);
+            EditorUtility.SetDirty(material);
             return material;
         }
 
