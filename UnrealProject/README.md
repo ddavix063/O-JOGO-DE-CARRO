@@ -6,7 +6,7 @@ An open-world driving prototype built in C++ for Unreal Engine 5.9. The project 
 
 Explore a 5×5 city with imported CC0 Brazilian buildings, asphalt roads, intersections and sidewalks. Drive through ambient traffic, take repeatable pickup/drop-off contracts, manage fuel, refuel at the gas station, and use the city workshop for repairs and mechanical upgrades. Day/night lighting and police pursuit are active in the city.
 
-A separate asphalt race circuit sits beyond the city and includes barriers, a start/finish stripe, a pit apron, a garage and five AI rivals. The street checkpoint race in the city remains available as well.
+A paved link road connects the city grid to a separate asphalt race circuit beyond the city. The circuit includes barriers, a start/finish stripe, a pit apron, a garage and five AI rivals. The street checkpoint race in the city remains available as well.
 
 The player car has an imported low-poly body, tinted windows, body-kit and wheel-package upgrades, five engine presets, a six-speed automatic transmission, nitro, collision damage and paid repairs.
 
