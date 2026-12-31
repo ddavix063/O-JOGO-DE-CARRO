@@ -5,7 +5,8 @@ You are working on the Unity implementation in `UnityProject/`. The browser game
 ## Before editing
 - Inspect the full project structure, package manifest, scripts and Unity Console.
 - Report compile errors before making broad changes.
-- Preserve the current Unity LTS target and URP pipeline unless a compatibility issue is demonstrated.
+- Preserve Unity 2022.3 LTS and URP 14 package versions unless a compatibility issue is demonstrated.
+- First create a URP Asset with Universal Renderer under `Assets/Settings`, assign it in Project Settings → Graphics and the active Quality level, and verify the active render pipeline is URP.
 - Make small, reviewable changes and explain which files changed.
 - Do not claim a scene was tested or a build succeeded unless Unity actually ran it.
 
