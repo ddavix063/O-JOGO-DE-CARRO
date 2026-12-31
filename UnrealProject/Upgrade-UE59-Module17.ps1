@@ -114,18 +114,18 @@ if($cityCpp -notmatch "SM_CasaSimples"){
             const float CX=(X-(BlocksPerSide-1)*0.5f)*BlockSpacing+BlockSpacing*0.5f;
             const float CY=(Y-(BlocksPerSide-1)*0.5f)*BlockSpacing+BlockSpacing*0.5f;
             const FRotator HouseRotation(0.0f,CityRandom.FRandRange(0.0f,360.0f),0.0f);
-            ResidentialSimple->AddInstance(FTransform(HouseRotation,FVector(CX-360.0f,CY-320.0f,0.0f),FVector(1.0f)));
-            ResidentialMedium->AddInstance(FTransform(FRotator(0.0f,HouseRotation.Yaw+90.0f,0.0f),FVector(CX+420.0f,CY+300.0f,0.0f),FVector(0.82f)));
-            if((X+Y)%3==0) Commercial->AddInstance(FTransform(FRotator(0.0f,HouseRotation.Yaw,0.0f),FVector(CX,CY+760.0f,0.0f),FVector(0.9f)));
+            ResidentialSimple->AddInstance(FTransform(HouseRotation,FVector(CX-360.0f,CY-320.0f,0.0f),FVector(4.5f)));
+            ResidentialMedium->AddInstance(FTransform(FRotator(0.0f,HouseRotation.Yaw+90.0f,0.0f),FVector(CX+420.0f,CY+300.0f,0.0f),FVector(4.5f)));
+            if((X+Y)%3==0) Commercial->AddInstance(FTransform(FRotator(0.0f,HouseRotation.Yaw,0.0f),FVector(CX,CY+760.0f,0.0f),FVector(4.5f)));
         }
-        GasStation->AddInstance(FTransform(FRotator(0.0f,90.0f,0.0f),FVector(-3600.0f,0.0f,0.0f),FVector(1.0f)));
-        Workshop->AddInstance(FTransform(FRotator(0.0f,-90.0f,0.0f),FVector(3600.0f,0.0f,0.0f),FVector(1.0f)));
+        GasStation->AddInstance(FTransform(FRotator(0.0f,90.0f,0.0f),FVector(-3600.0f,0.0f,0.0f),FVector(5.0f)));
+        Workshop->AddInstance(FTransform(FRotator(0.0f,-90.0f,0.0f),FVector(3600.0f,0.0f,0.0f),FVector(5.0f)));
         if(Vegetation->GetStaticMesh())
             for(int32 I=0;I<18;++I)
             {
                 const float X=CityRandom.FRandRange(-5200.0f,5200.0f);
                 const float Y=CityRandom.FRandRange(-5200.0f,5200.0f);
-                Vegetation->AddInstance(FTransform(FRotator(0.0f,CityRandom.FRandRange(0.0f,360.0f),0.0f),FVector(X,Y,0.0f),FVector(0.7f)));
+                Vegetation->AddInstance(FTransform(FRotator(0.0f,CityRandom.FRandRange(0.0f,360.0f),0.0f),FVector(X,Y,0.0f),FVector(3.5f)));
             }
     }
 '@
@@ -141,7 +141,7 @@ $trafficCppPath=Join-Path $root "Source/UndergroundGame/Private/UndergroundTraff
 $trafficCpp=[System.IO.File]::ReadAllText($trafficCppPath)
 if($trafficCpp -notmatch "SM_Carro"){
     $trafficCpp=$trafficCpp.Replace('    static ConstructorHelpers::FObjectFinder<UStaticMesh> Cube(TEXT("/Engine/BasicShapes/Cube.Cube"));','    static ConstructorHelpers::FObjectFinder<UStaticMesh> Cube(TEXT("/Engine/BasicShapes/Cube.Cube"));'+[Environment]::NewLine+'    static ConstructorHelpers::FObjectFinder<UStaticMesh> Car(TEXT("/Game/UNDERGROUND/CC0CityKit/SM_Carro.SM_Carro"));')
-    $trafficCpp=$trafficCpp.Replace('    if (Cube.Succeeded()) { Body->SetStaticMesh(Cube.Object); Body->SetRelativeScale3D(FVector(2.0f,0.9f,0.42f)); }','    if (Car.Succeeded()) { Body->SetStaticMesh(Car.Object); Body->SetRelativeScale3D(FVector(1.0f)); }'+[Environment]::NewLine+'    else if (Cube.Succeeded()) { Body->SetStaticMesh(Cube.Object); Body->SetRelativeScale3D(FVector(2.0f,0.9f,0.42f)); }')
+    $trafficCpp=$trafficCpp.Replace('    if (Cube.Succeeded()) { Body->SetStaticMesh(Cube.Object); Body->SetRelativeScale3D(FVector(2.0f,0.9f,0.42f)); }','    if (Car.Succeeded()) { Body->SetStaticMesh(Car.Object); Body->SetRelativeScale3D(FVector(5.0f)); }'+[Environment]::NewLine+'    else if (Cube.Succeeded()) { Body->SetStaticMesh(Cube.Object); Body->SetRelativeScale3D(FVector(2.0f,0.9f,0.42f)); }')
     [System.IO.File]::WriteAllText($trafficCppPath,$trafficCpp,$utf8)
 }
 Write-Host "UNDERGROUND Module 17 installed: CC0 Brazilian city assets downloaded with Interchange import pipeline and real city/traffic mesh support."
