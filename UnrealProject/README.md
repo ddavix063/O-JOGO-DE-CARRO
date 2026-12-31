@@ -4,9 +4,9 @@ An open-world driving and street-racing prototype built as a separate Unreal Eng
 
 ## Play loop
 
-Explore a generated city with traffic, a gas station, a tuning workshop, delivery jobs and police patrols. Take repeatable delivery contracts, earn credits and XP, improve the car, then head to the separate closed race circuit east of the city to compete against five AI rivals. The city and circuit are connected by a continuous ground area; the circuit is an additional venue, not a replacement for the open world.
+UNDERGROUND is now a focused closed-circuit racing game, not an open-world city. It generates one asphalt circuit with a long main straight, sweeping bends, safety barriers, road markings, a start/finish stripe and a pit garage. Five AI rivals circulate the same track. Complete the five checkpoints to earn credits and XP, then spend the winnings on performance and visual upgrades.
 
-Day/night lighting, wanted heat, traffic, fuel consumption, collision damage, nitro and career progression are part of the current prototype.
+The player car uses a physics-driven chassis and chase camera. Garage progression includes engine upgrades and swaps, tire grip, paint, body kits, wheel packages, damage repair and nitro. The imported CC0 car model is used when the optional asset import is completed; primitive body parts remain as a fallback.
 
 ## Controls
 - W / S — accelerate / reverse
@@ -15,35 +15,27 @@ Day/night lighting, wanted heat, traffic, fuel consumption, collision damage, ni
 - Left Shift — handbrake
 - R — reset car
 - N — activate rechargeable nitro
-- 1 — buy engine upgrade ($2,500) at the city workshop or pit garage
-- 2 — buy tire grip upgrade ($2,000) at the city workshop or pit garage
-- 3 — swap engine preset ($8,000) at the workshop or pit garage
-- 4 — purchase the next body kit ($3,500) at the workshop or pit garage
-- 5 — purchase the next wheel package ($2,800) at the workshop or pit garage
+- 1 — engine upgrade
+- 2 — tire grip upgrade
+- 3 — engine swap
 - C — cycle paint color
-- H — repair collision damage ($1,000) at the workshop or pit garage
-- F — refuel at the gas station west of the city
-- E — accept another randomized delivery after completing the current contract
-- P — raise wanted heat and trigger police attention
+- 4 — purchase next body kit
+- 5 — purchase next wheel package
+- H — repair collision damage
+- Tuning and repairs — use the pit garage beside the start/finish straight
 
 ## Included systems
-- Open city layout with roads, intersections, sidewalks, houses, shops, a gas station, a tuning workshop and vegetation
-- Ambient traffic following block-level city road loops
-- Dynamic day/night cycle and automatic vehicle lighting
-- Police pursuit and wanted-heat system
-- Repeatable pickup-to-drop-off delivery contracts with career rewards
-- Separate closed asphalt circuit with straights, sweeping curves, barriers, start/finish stripe and five AI rivals
-- Physical pit apron and garage building at the circuit
+- One closed asphalt circuit with straight, curves, barriers and pit garage
+- Five AI rival cars on separate lanes
+- Five-checkpoint race with credits and XP rewards
 - Physics-driven player car and chase camera
-- Torque curve, six-speed automatic transmission and five engine-swap presets (I4, V6, V8, turbo I4 and rotary)
-- Engine/tire upgrades, three body-kit levels, three wheel packages and paint controls
-- Tinted windshield, rear window and side windows
-- Collision damage, engine limp mode, paid repairs and workshop/pit-garage service zones
-- Fuel consumption based on speed and throttle, low-fuel limp mode and paid gas-station refueling
-- Rechargeable nitro boost
-- Speed, RPM, gear, fuel, nitro, race and career HUD
-- Career profile, credits, XP, reputation, vehicle ownership and save/load
-- CC0 low-poly Brazilian city and vehicle asset import pipeline with graybox fallback
+- Engine torque curve and six-speed automatic transmission
+- Speed, RPM, gear, nitro and career HUD
+- Engine upgrades and five engine swap profiles
+- Tire grip upgrades, three body-kit levels, three wheel packages and paint customization
+- Hood, bumpers, grille, side skirts, spoiler, mirrors, headlights, tail lights and tinted windows
+- Collision damage and paid repairs
+- Career profile, credits, XP, reputation and save/load
 
 ## Generate the project
 
