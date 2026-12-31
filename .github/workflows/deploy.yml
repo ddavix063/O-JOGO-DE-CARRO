@@ -19,6 +19,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Download selected CC0 Brazilian city assets
+        run: node scripts/download-city-kit-assets.mjs
       - name: Validate game JavaScript and bundled GLB files
         run: |
           python3 - <<'PY'
