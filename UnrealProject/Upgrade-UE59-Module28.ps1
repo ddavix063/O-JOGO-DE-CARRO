@@ -49,13 +49,13 @@ $vehicleCppPath=Join-Path $root "Source/UndergroundGame/Private/UndergroundVehic
 $vehicleCpp=[System.IO.File]::ReadAllText($vehicleCppPath)
 if($vehicleCpp -notmatch "ElectricVehicleMesh")
 {
-    $starterFinderIndex=$vehicleCpp.IndexOf('static ConstructorHelpers::FObjectFinder<UStaticMesh> StarterCar(')
+    $starterFinderIndex=$vehicleCpp.IndexOf('static ConstructorHelpers::FObjectFinder<UStaticMesh> CarBody(')
     if($starterFinderIndex -lt 0){throw "Could not locate starter car asset finder"}
     $finderLineEnd=$vehicleCpp.IndexOf($nl,$starterFinderIndex)
     if($finderLineEnd -lt 0){throw "Could not locate end of starter car finder line"}
     $extraFinders=$nl+'    static ConstructorHelpers::FObjectFinder<UStaticMesh> ElectricCar(TEXT("/Game/UNDERGROUND/CC0CityKit/SM_CarroEletrico.SM_CarroEletrico"));'+$nl+'    static ConstructorHelpers::FObjectFinder<UStaticMesh> TaxiCar(TEXT("/Game/UNDERGROUND/CC0CityKit/SM_Taxi.SM_Taxi"));'+$nl+'    static ConstructorHelpers::FObjectFinder<UStaticMesh> UtilityTruck(TEXT("/Game/UNDERGROUND/CC0CityKit/SM_Caminhao.SM_Caminhao"));'+$nl+'    if(ElectricCar.Succeeded()) ElectricVehicleMesh=ElectricCar.Object;'+$nl+'    if(TaxiCar.Succeeded()) TaxiVehicleMesh=TaxiCar.Object;'+$nl+'    if(UtilityTruck.Succeeded()) TruckVehicleMesh=UtilityTruck.Object;'
     $vehicleCpp=$vehicleCpp.Insert($finderLineEnd,$extraFinders)
-    $vehicleCpp=$vehicleCpp.Replace('        bHasCC0BodyShell=true;','        bHasCC0BodyShell=true;'+$nl+'        StandardVehicleMesh=StarterCar.Object;')
+    $vehicleCpp=$vehicleCpp.Replace('        bHasCC0BodyShell=true;','        bHasCC0BodyShell=true;'+$nl+'        StandardVehicleMesh=CarBody.Object;')
 }
 $oldBegin='void AUndergroundVehiclePawn::BeginPlay() { Super::BeginPlay(); Chassis->WakeAllRigidBodies(); }'
 $newBegin='void AUndergroundVehiclePawn::BeginPlay() { Super::BeginPlay(); Chassis->WakeAllRigidBodies(); if(UGameInstance* GI=GetWorld()?GetWorld()->GetGameInstance():nullptr) if(UUndergroundCareerSubsystem* Career=GI->GetSubsystem<UUndergroundCareerSubsystem>()) ApplyVehicleModel(Career->GetSelectedVehicleId()); }'
