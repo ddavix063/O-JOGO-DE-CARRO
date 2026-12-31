@@ -49,7 +49,8 @@ try {
   if(ready.carCatalogue?.length!==20||ready.loadedCarModels!==20||ready.carButtons?.length!==19)throw new Error("Expanded 20-car dealership did not load completely: "+JSON.stringify({catalogue:ready.carCatalogue?.length,loaded:ready.loadedCarModels,buttons:ready.carButtons?.length}));
   if(ready.trafficModels<4)throw new Error("Expected imported traffic cars; got "+ready.trafficModels);
   if(ready.activeCarVisual!=="street")throw new Error("Player car GLB did not load: "+ready.activeCarVisual);
-  if(!ready.engineKeys.includes("v6")||!ready.engineKeys.includes("v8")||ready.engineButtons.length!==3)throw new Error("Engine swap catalogue/buttons mismatch: "+JSON.stringify({keys:ready.engineKeys,buttons:ready.engineButtons}));
+  if(!ready.engineKeys.includes("v6")||!ready.engineKeys.includes("v8")||!ready.engineKeys.includes("turbo4")||!ready.engineKeys.includes("v10")||ready.engineButtons.length!==5)throw new Error("Engine swap catalogue/buttons mismatch: "+JSON.stringify({keys:ready.engineKeys,buttons:ready.engineButtons}));
+  if(ready.deliveryStops<10)throw new Error("Expanded city delivery destinations are missing: "+ready.deliveryStops);
   await mkdir("artifacts",{recursive:true});
   await page.screenshot({path:"artifacts/underground-city-ready.png",fullPage:false});
   await page.locator("#play").click();
