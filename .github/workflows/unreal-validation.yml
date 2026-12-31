@@ -28,6 +28,12 @@ jobs:
       - name: Install career, economy, garage and race module
         shell: pwsh
         run: ./UnrealProject/Upgrade-UE59-Module4.ps1
+      - name: Install ambient traffic module
+        shell: pwsh
+        run: ./UnrealProject/Upgrade-UE59-Module5.ps1
+      - name: Install vehicle customization module
+        shell: pwsh
+        run: ./UnrealProject/Upgrade-UE59-Module6.ps1
       - name: Validate project descriptor and source layout
         shell: pwsh
         run: |
@@ -35,25 +41,19 @@ jobs:
           if ($project.EngineAssociation -ne "5.9") { throw "Expected Unreal Engine 5.9" }
           if (!(Test-Path ./UnrealProject/Source/UndergroundGame/UndergroundGame.Build.cs)) { throw "Missing module Build.cs" }
           $required = @(
-            "UndergroundVehiclePawn.h",
-            "UndergroundVehiclePawn.cpp",
-            "UndergroundCityGenerator.h",
-            "UndergroundCityGenerator.cpp",
-            "UndergroundGameMode.h",
-            "UndergroundGameMode.cpp",
-            "UndergroundPlayerController.h",
-            "UndergroundPlayerController.cpp",
-            "UndergroundEngineComponent.h",
-            "UndergroundEngineComponent.cpp",
-            "UndergroundHUD.h",
-            "UndergroundHUD.cpp",
-            "UndergroundProfileSaveGame.h",
-            "UndergroundCareerSubsystem.h",
-            "UndergroundCareerSubsystem.cpp",
-            "UndergroundGarageComponent.h",
-            "UndergroundGarageComponent.cpp",
-            "UndergroundRaceEvent.h",
-            "UndergroundRaceEvent.cpp"
+            "UndergroundVehiclePawn.h","UndergroundVehiclePawn.cpp",
+            "UndergroundCityGenerator.h","UndergroundCityGenerator.cpp",
+            "UndergroundGameMode.h","UndergroundGameMode.cpp",
+            "UndergroundPlayerController.h","UndergroundPlayerController.cpp",
+            "UndergroundEngineComponent.h","UndergroundEngineComponent.cpp",
+            "UndergroundHUD.h","UndergroundHUD.cpp",
+            "UndergroundProfileSaveGame.h","UndergroundCareerSubsystem.h",
+            "UndergroundCareerSubsystem.cpp","UndergroundGarageComponent.h",
+            "UndergroundGarageComponent.cpp","UndergroundRaceEvent.h",
+            "UndergroundRaceEvent.cpp","UndergroundTrafficVehicle.h",
+            "UndergroundTrafficVehicle.cpp","UndergroundTrafficDirector.h",
+            "UndergroundTrafficDirector.cpp","UndergroundCustomizationComponent.h",
+            "UndergroundCustomizationComponent.cpp"
           )
           foreach ($file in $required) {
             $matches = Get-ChildItem ./UnrealProject/Source/UndergroundGame -Recurse -Filter $file
@@ -63,11 +63,15 @@ jobs:
           $hud = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundHUD.cpp -Raw
           $career = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundCareerSubsystem.cpp -Raw
           $race = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundRaceEvent.cpp -Raw
-          if ($vehicle -notmatch "GetDriveForce" -or $vehicle -notmatch "GetEngineRPM") { throw "Vehicle engine/telemetry integration is incomplete" }
+          $traffic = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundGameMode.cpp -Raw
+          $custom = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundCustomizationComponent.cpp -Raw
+          if ($vehicle -notmatch "GetDriveForce" -or $vehicle -notmatch "GetEngineRPM" -or $vehicle -notmatch "GripUpgradeMultiplier") { throw "Vehicle engine/telemetry/customization integration is incomplete" }
           if ($hud -notmatch "GetCurrentGear" -or $hud -notmatch "RPMFill") { throw "Telemetry HUD is incomplete" }
           if ($career -notmatch "SaveGameToSlot" -or $career -notmatch "PurchaseVehicle") { throw "Career save/economy integration is incomplete" }
           if ($race -notmatch "RegisterCheckpoint" -or $race -notmatch "FinishRace") { throw "Race event flow is incomplete" }
-          Write-Host "UE 5.9 source scaffold and modules 2-4 validation passed. This does not replace an Unreal Editor C++ build."
+          if ($traffic -notmatch "UndergroundTrafficDirector") { throw "Traffic director is not spawned by the game mode" }
+          if ($custom -notmatch "PurchaseEngineUpgrade" -or $custom -notmatch "PurchaseTireUpgrade") { throw "Customization upgrades are incomplete" }
+          Write-Host "UE 5.9 source scaffold and modules 2-6 validation passed. This does not replace an Unreal Editor C++ build."
       - name: Upload generated Unreal project
         uses: actions/upload-artifact@v4
         with:

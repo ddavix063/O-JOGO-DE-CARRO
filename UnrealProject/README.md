@@ -2,13 +2,15 @@
 
 The Unreal implementation is separate from the existing browser and Unity versions.
 
-The generator creates a C++ UE 5.9 project with:
-- A physics-driven placeholder car and chase camera.
+## Included modules
+- Physics-driven starter car and chase camera.
 - Engine torque curve, six-speed automatic gearbox and speed/RPM/gear HUD.
-- A deterministic graybox city blockout.
+- Deterministic graybox city blockout.
 - Persistent player profile, credits, XP, level and reputation.
-- Garage vehicle ownership/purchase/selection logic.
+- Garage vehicle ownership, purchase and selection logic.
 - Checkpoint-based race event flow with career rewards.
+- Ambient traffic director and moving traffic vehicles.
+- Paint color, engine performance and tire-grip upgrades.
 
 ## Controls
 - W/S: accelerate / reverse
@@ -23,10 +25,12 @@ Run these scripts from the repository root in order:
 2. powershell -ExecutionPolicy Bypass -File .\UnrealProject\Upgrade-UE59-Module2.ps1
 3. powershell -ExecutionPolicy Bypass -File .\UnrealProject\Upgrade-UE59-Module3.ps1
 4. powershell -ExecutionPolicy Bypass -File .\UnrealProject\Upgrade-UE59-Module4.ps1
+5. powershell -ExecutionPolicy Bypass -File .\UnrealProject\Upgrade-UE59-Module5.ps1
+6. powershell -ExecutionPolicy Bypass -File .\UnrealProject\Upgrade-UE59-Module6.ps1
 
 Then open UnrealProject/UNDERGROUND.uproject in Unreal Engine 5.9. Let Unreal Build Tool compile the C++ module and press Play.
 
 ## Validation status
-GitHub Actions validates that the generator produces the expected project descriptor and source files and uploads the generated project artifact. It does not compile C++ with Unreal Build Tool or run the game in Unreal Editor. A real editor build, vehicle handling test, save/load test, race flow test and packaged Windows build are still required.
+GitHub Actions validates the generated project descriptor, expected source files and module integration, then uploads the generated project artifact. It does not compile C++ with Unreal Build Tool or run the game in Unreal Editor. A real editor build, vehicle handling test, save/load test, race flow test and packaged Windows build are still required.
 
-This is a playable-foundation prototype, not the finished open-world game. Placeholder primitive meshes are used for the current car and city.
+This is a playable-foundation prototype, not the finished open-world game. The current car, traffic and city use primitive placeholder meshes.
