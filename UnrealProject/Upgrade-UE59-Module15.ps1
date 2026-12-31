@@ -18,7 +18,7 @@ if($cpp -notmatch 'FrontHood'){
     $details=@'
     Cabin->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 
-    auto MakeBodyDetail=[this,&CubeMesh](const TCHAR* Name,const FVector& Location,const FVector& Scale)->UStaticMeshComponent*
+    auto MakeBodyDetail=[this](const TCHAR* Name,const FVector& Location,const FVector& Scale)->UStaticMeshComponent*
     {
         UStaticMeshComponent* Part=CreateDefaultSubobject<UStaticMeshComponent>(FName(Name));
         Part->SetupAttachment(Chassis);
