@@ -1,0 +1,42 @@
+name: Validate Unreal project scaffold
+
+on:
+  push:
+    branches: [unreal-5.9]
+    paths:
+      - "UnrealProject/**"
+      - ".github/workflows/unreal-validation.yml"
+  pull_request:
+    paths:
+      - "UnrealProject/**"
+      - ".github/workflows/unreal-validation.yml"
+
+jobs:
+  scaffold-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate Unreal project files
+        shell: pwsh
+        run: ./UnrealProject/Setup-UE59.ps1
+      - name: Validate project descriptor and source layout
+        shell: pwsh
+        run: |
+          $project = Get-Content ./UnrealProject/UNDERGROUND.uproject -Raw | ConvertFrom-Json
+          if ($project.EngineAssociation -ne "5.9") { throw "Expected Unreal Engine 5.9" }
+          if (!(Test-Path ./UnrealProject/Source/UndergroundGame/UndergroundGame.Build.cs)) { throw "Missing module Build.cs" }
+          $required = @(
+            "UndergroundVehiclePawn.h",
+            "UndergroundVehiclePawn.cpp",
+            "UndergroundCityGenerator.h",
+            "UndergroundCityGenerator.cpp",
+            "UndergroundGameMode.h",
+            "UndergroundGameMode.cpp",
+            "UndergroundPlayerController.h",
+            "UndergroundPlayerController.cpp"
+          )
+          foreach ($file in $required) {
+            $matches = Get-ChildItem ./UnrealProject/Source/UndergroundGame -Recurse -Filter $file
+            if ($matches.Count -ne 1) { throw "Missing or duplicate source file: $file" }
+          }
+          Write-Host "UE 5.9 scaffold validation passed. This does not replace an Unreal Editor C++ build."
