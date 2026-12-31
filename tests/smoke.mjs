@@ -20,13 +20,21 @@ await new Promise(resolve => server.listen(4173,"127.0.0.1",resolve));
 let browser;
 const pageErrors = [], failedRequests = [], consoleErrors = [];
 try {
-  browser = await chromium.launch({headless:true,args:["--no-sandbox","--disable-dev-shm-usage","--use-gl=angle","--use-angle=swiftshader","--enable-webgl","--ignore-gpu-blocklist"]});
+  browser = await chromium.launch({headless:true,args:["--no-sandbox","--disable-dev-shm-usage","--use-gl=angle","--use-angle=swiftshader","--enable-webgl","--ignore-gpu-blocklist","--enable-unsafe-swiftshader"]});
   const page = await browser.newPage({viewport:{width:1365,height:900}});
   page.on("pageerror",e=>pageErrors.push(e.message));
   page.on("requestfailed",r=>failedRequests.push(r.url()+" "+(r.failure()?.errorText||"failed")));
   page.on("console",m=>{if(m.type()==="error")consoleErrors.push(m.text())});
-  await page.goto("http://127.0.0.1:4173/",{waitUntil:"domcontentloaded",timeout:120000});
-  await page.waitForFunction(()=>window.__UNDERGROUND_TEST__?.getState().worldReady===true,null,{timeout:120000});
+  try {
+    await page.goto("http://127.0.0.1:4173/",{waitUntil:"commit",timeout:30000});
+    await page.waitForFunction(()=>window.__UNDERGROUND_TEST__?.getState().worldReady===true || document.querySelector("#loadStatus")?.textContent.includes("ERRO AO CARREGAR"),null,{timeout:45000});
+  } catch (error) {
+    const diagnostic = await page.evaluate(()=>({status:document.querySelector("#loadStatus")?.textContent,buttonDisabled:document.querySelector("#play")?.disabled,ready:!!window.__UNDERGROUND_TEST__?.getState().worldReady})).catch(()=>({pageUnavailable:true}));
+    throw new Error("Game boot diagnostic: "+JSON.stringify({diagnostic,pageErrors,failedRequests,consoleErrors:consoleErrors.slice(-8),cause:error.message}));
+  }
+  if (!window.__UNDERGROUND_TEST__?.getState().worldReady) {
+    throw new Error("World asset loading failed: "+JSON.stringify({status:await page.locator("#loadStatus").textContent(),pageErrors,failedRequests,consoleErrors:consoleErrors.slice(-8)}));
+  }
   const ready=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState());
   if(ready.cityModels<20)throw new Error("Expected imported small-town assets; got "+ready.cityModels);
   if(ready.trafficModels<4)throw new Error("Expected imported traffic cars; got "+ready.trafficModels);
