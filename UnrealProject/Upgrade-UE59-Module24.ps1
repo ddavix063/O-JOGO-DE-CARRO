@@ -15,12 +15,10 @@ if($vehicleCpp -notmatch 'TEXT\("BodyKit"\)'){
     $vehicleCpp=$vehicleCpp.Replace('Input->BindAction(TEXT("EngineSwap"), IE_Pressed, this, &AUndergroundVehiclePawn::SwapEnginePreset);','Input->BindAction(TEXT("EngineSwap"), IE_Pressed, this, &AUndergroundVehiclePawn::SwapEnginePreset);'+$nl+'    Input->BindAction(TEXT("BodyKit"), IE_Pressed, this, &AUndergroundVehiclePawn::BuyBodyKit);'+$nl+'    Input->BindAction(TEXT("WheelPackage"), IE_Pressed, this, &AUndergroundVehiclePawn::BuyWheelPackage);')
 }
 if($vehicleCpp -notmatch 'TEXT\("FrontWindshield"\)'){
-    $needle='    Cabin->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-    if(!bHasCC0BodyShell)
-    {'
+    $needle='    Cabin->SetCollisionEnabled(ECollisionEnabled::NoCollision);'
     $glass=@'
     Cabin->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-    auto MakeGlass=[this](const TCHAR* Name,const FVector& Location,const FVector& Scale,const FRotator& Rotation)
+    if(!bHasCC0BodyShell)\n    {\n    auto MakeGlass=[this](const TCHAR* Name,const FVector& Location,const FVector& Scale,const FRotator& Rotation)
     {
         UStaticMeshComponent* Glass=CreateDefaultSubobject<UStaticMeshComponent>(FName(Name));
         Glass->SetupAttachment(Chassis);
@@ -36,7 +34,7 @@ if($vehicleCpp -notmatch 'TEXT\("FrontWindshield"\)'){
     MakeGlass(TEXT("FrontWindshield"),FVector(45,0,64),FVector(0.025f,0.70f,0.30f),FRotator(0,0,0));
     MakeGlass(TEXT("RearWindow"),FVector(-85,0,64),FVector(0.025f,0.68f,0.27f),FRotator(0,0,0));
     MakeGlass(TEXT("LeftSideWindow"),FVector(-12,-83,63),FVector(0.46f,0.018f,0.26f),FRotator(0,0,0));
-    MakeGlass(TEXT("RightSideWindow"),FVector(-12,83,63),FVector(0.46f,0.018f,0.26f),FRotator(0,0,0));
+    MakeGlass(TEXT("RightSideWindow"),FVector(-12,83,63),FVector(0.46f,0.018f,0.26f),FRotator(0,0,0));\n    }
     }
 '@
     $vehicleCpp=$vehicleCpp.Replace($needle,$glass)
