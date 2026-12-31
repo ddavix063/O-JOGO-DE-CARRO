@@ -107,6 +107,7 @@ jobs:
           $race = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundRaceEvent.cpp -Raw
           $checkpoint = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundRaceCheckpoint.cpp -Raw
           $world = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundGameMode.cpp -Raw
+          $city = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundCityGenerator.cpp -Raw
           $custom = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundCustomizationComponent.cpp -Raw
           $jobs = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundDeliveryJob.cpp -Raw
           $delivery = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundDeliveryMission.cpp -Raw
@@ -129,7 +130,7 @@ jobs:
           $vehicleHeader = Get-Content ./UnrealProject/Source/UndergroundGame/Public/UndergroundVehiclePawn.h -Raw
           if ($vehicleHeader -notmatch "BodyDetails" -or $vehicle -notmatch "FrontHood" -or $vehicle -notmatch "FrontGrille" -or $vehicle -notmatch "PointLightComponent") { throw "Vehicle visual detailing is incomplete" }
           $cc0Assets = Get-ChildItem ./UnrealProject/Content/SourceAssets/CC0CityKit -Filter *.glb
-          if ($cc0Assets.Count -ne 10 -or !(Test-Path ./UnrealProject/Import-CC0Assets.py) -or $world -notmatch "SM_CasaSimples" -or $world -notmatch "SM_PostoCombustivel" -or $world -notmatch "SM_Oficina") { throw "CC0 city asset/import integration is incomplete" }
+          if ($cc0Assets.Count -ne 10 -or !(Test-Path ./UnrealProject/Import-CC0Assets.py) -or $city -notmatch "SM_CasaSimples" -or $city -notmatch "SM_PostoCombustivel" -or $city -notmatch "SM_Oficina") { throw "CC0 city asset/import integration is incomplete" }
           if ($time -notmatch "UpdateLighting" -or $time -notmatch "SetTimeOfDay" -or $time -notmatch "VehicleLights" -or $time -notmatch "bNight") { throw "Day/night cycle and automatic vehicle lighting are incomplete" }
           if ($police -notmatch "SetPursuitTarget" -or $police -notmatch "GetWantedLevel") { throw "Police pursuit flow is incomplete" }
           $vehicleHeader = Get-Content ./UnrealProject/Source/UndergroundGame/Public/UndergroundVehiclePawn.h -Raw
