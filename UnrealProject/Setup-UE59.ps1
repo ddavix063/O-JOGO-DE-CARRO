@@ -417,7 +417,7 @@ void AUndergroundPlayerController::BeginPlay()
         FActorSpawnParameters P;
         P.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
         AUndergroundVehiclePawn* Car = GetWorld()->SpawnActor<AUndergroundVehiclePawn>(
-            AUndergroundVehiclePawn::StaticClass(), FVector(0,0,180), FRotator::ZeroRotator, P);
+            AUndergroundVehiclePawn::StaticClass(), FVector(0,-1550,180), FRotator::ZeroRotator, P);
         if (Car) Possess(Car);
     }
 }
