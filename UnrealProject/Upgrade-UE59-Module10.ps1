@@ -131,13 +131,14 @@ $hudCpp=@'
 #include "UndergroundRaceEvent.h"
 #include "UndergroundCareerSubsystem.h"
 #include "Engine/Canvas.h"
+#include "GameFramework/PlayerController.h"
 #include "Engine/Font.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
 void AUndergroundHUD::DrawHUD()
 {
     Super::DrawHUD();
-    const AUndergroundVehiclePawn* Car=Cast<AUndergroundVehiclePawn>(GetOwningPawn());
+    const AUndergroundVehiclePawn* Car=Cast<AUndergroundVehiclePawn>(GetOwningPlayerController() ? GetOwningPlayerController()->GetPawn() : nullptr);
     if (!Car || !Canvas || !GEngine) return;
     UFont* Font=GEngine->GetLargeFont();
     if (!Font) return;
