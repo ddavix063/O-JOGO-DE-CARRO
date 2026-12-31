@@ -19,7 +19,7 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Validate game JavaScript
+      - name: Validate game JavaScript and bundled GLB files
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -29,8 +29,28 @@ jobs:
           if len(scripts) != 1:
               raise SystemExit(f"Expected one module script, found {len(scripts)}")
           Path("/tmp/game-check.mjs").write_text(scripts[0], encoding="utf-8")
+          assets = list(Path("assets").rglob("*.glb"))
+          if len(assets) < 15:
+              raise SystemExit(f"Expected at least 15 bundled GLB models, found {len(assets)}")
+          for asset in assets:
+              if asset.read_bytes()[:4] != b"glTF":
+                  raise SystemExit(f"Invalid GLB header: {asset}")
+          print(f"Validated {len(assets)} bundled GLB models")
           PY
           node --check /tmp/game-check.mjs
+      - name: Install browser smoke-test tools
+        run: |
+          npm install --no-save playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Run real browser gameplay smoke test
+        run: node tests/smoke.mjs
+      - name: Save browser screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: underground-browser-test
+          path: artifacts/
+          if-no-files-found: ignore
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:

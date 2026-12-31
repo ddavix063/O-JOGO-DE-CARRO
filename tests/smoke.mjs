@@ -1,0 +1,67 @@
+import { chromium } from "playwright";
+import { createServer } from "node:http";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { mkdir } from "node:fs/promises";
+
+const root = process.cwd();
+const mime = {".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".mjs":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".glb":"model/gltf-binary",".png":"image/png",".jpg":"image/jpeg",".json":"application/json"};
+const server = createServer(async (req,res) => {
+  try {
+    const pathname = decodeURIComponent(new URL(req.url,"http://127.0.0.1").pathname);
+    const file = path.resolve(root, pathname === "/" ? "index.html" : "."+pathname);
+    if (!file.startsWith(root + path.sep) && file !== path.join(root,"index.html")) { res.writeHead(403).end(); return; }
+    const data = await readFile(file);
+    res.writeHead(200,{"content-type":mime[path.extname(file)] || "application/octet-stream","cache-control":"no-store"});
+    res.end(data);
+  } catch { res.writeHead(404).end("not found"); }
+});
+await new Promise(resolve => server.listen(4173,"127.0.0.1",resolve));
+let browser;
+const pageErrors = [], failedRequests = [], consoleErrors = [];
+try {
+  browser = await chromium.launch({headless:true,args:["--no-sandbox","--disable-dev-shm-usage","--use-gl=angle","--use-angle=swiftshader","--enable-webgl","--ignore-gpu-blocklist"]});
+  const page = await browser.newPage({viewport:{width:1365,height:900}});
+  page.on("pageerror",e=>pageErrors.push(e.message));
+  page.on("requestfailed",r=>failedRequests.push(r.url()+" "+(r.failure()?.errorText||"failed")));
+  page.on("console",m=>{if(m.type()==="error")consoleErrors.push(m.text())});
+  await page.goto("http://127.0.0.1:4173/",{waitUntil:"domcontentloaded",timeout:120000});
+  await page.waitForFunction(()=>window.__UNDERGROUND_TEST__?.getState().worldReady===true,{timeout:120000});
+  const ready=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState());
+  if(ready.cityModels<20)throw new Error("Expected imported small-town assets; got "+ready.cityModels);
+  if(ready.trafficModels<4)throw new Error("Expected imported traffic cars; got "+ready.trafficModels);
+  if(ready.activeCarVisual!=="street")throw new Error("Player car GLB did not load: "+ready.activeCarVisual);
+  await mkdir("artifacts",{recursive:true});
+  await page.screenshot({path:"artifacts/underground-city-ready.png",fullPage:false});
+  await page.locator("#play").click();
+  const overlayDisplay=await page.locator("#start").evaluate(e=>getComputedStyle(e).display);
+  if(overlayDisplay!=="none")throw new Error("The Enter City button did not close the start screen");
+  await page.keyboard.down("w");
+  await page.waitForTimeout(900);
+  await page.keyboard.up("w");
+  const moved=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState().carPosition);
+  if(moved.z<2)throw new Error("Player car did not move after pressing W: "+JSON.stringify(moved));
+  await page.locator("#raceStart").click();
+  if(!(await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState().raceActive)))throw new Error("Race did not start");
+  const route=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getRaceRoute());
+  for(const point of route){await page.evaluate(({x,z})=>window.__UNDERGROUND_TEST__.teleport(x,z),point);await page.waitForTimeout(180);}
+  await page.waitForFunction(()=>window.__UNDERGROUND_TEST__.getState().raceActive===false,{timeout:5000});
+  const afterRace=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState().cash);
+  if(afterRace<5000)throw new Error("Race reward was not paid");
+  await page.locator("#deliveryStart").click();
+  if(!(await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState().deliveryActive)))throw new Error("Delivery job did not start");
+  await page.evaluate(()=>window.__UNDERGROUND_TEST__.teleport(-65,-65));
+  await page.waitForFunction(()=>window.__UNDERGROUND_TEST__.getState().deliveryActive===false,{timeout:5000});
+  await page.locator("#garageOpen").click();
+  await page.locator('[data-car="sport"]').click();
+  const selected=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState().activeCarVisual);
+  if(selected!=="sport")throw new Error("Garage did not switch to the purchased GLB car: "+selected);
+  await page.screenshot({path:"artifacts/underground-garage-car.png",fullPage:false});
+  if(pageErrors.length)throw new Error("Browser page errors: "+pageErrors.join(" | "));
+  const criticalFailures=failedRequests.filter(x=>x.includes("/assets/")||x.includes("cdn.jsdelivr.net"));
+  if(criticalFailures.length)throw new Error("Critical requests failed: "+criticalFailures.join(" | "));
+  console.log(JSON.stringify({result:"PASS",ready,carMovedTo:moved,raceReward:afterRace,selectedCar:selected,consoleErrors},null,2));
+} finally {
+  if(browser)await browser.close();
+  await new Promise(resolve=>server.close(resolve));
+}
