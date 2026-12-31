@@ -14,7 +14,7 @@ $newRoute=@'
         const float RoadX2=RoadX1+2400.0f;
         const float RoadY1=-6000.0f+BlockY*2400.0f;
         const float RoadY2=RoadY1+2400.0f;
-        const float LaneOffset=Random.FRandRange(280.0f,340.0f);
+        const float LaneOffset=Random.FRandRange(250.0f,300.0f);
         TArray<FVector> Route={
             FVector(RoadX1+LaneOffset,RoadY1+LaneOffset,-21),
             FVector(RoadX2-LaneOffset,RoadY1+LaneOffset,-21),
