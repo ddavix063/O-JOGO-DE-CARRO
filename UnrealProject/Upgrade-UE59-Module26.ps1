@@ -39,7 +39,7 @@ void AUndergroundVehiclePawn::ApplySuspensionForces()
         FHitResult Hit;
         if(!GetWorld()->LineTraceSingleByChannel(Hit,WheelMount,TraceEnd,ECC_Visibility,QueryParams)) continue;
         ++WheelContactCount;
-        const float Distance=FVector::Distance(WheelMount,Hit.ImpactPoint);
+        const float Distance=FVector::Dist(WheelMount,Hit.ImpactPoint);
         const float CompressionCm=FMath::Clamp(45.0f-Distance,0.0f,45.0f);
         const FVector PointVelocity=Chassis->GetPhysicsLinearVelocityAtPoint(WheelMount);
         const float VerticalSpeedMeters=FVector::DotProduct(PointVelocity,Up)*0.01f;
