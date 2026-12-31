@@ -35,6 +35,7 @@ if($vehicleCpp -notmatch 'TEXT\("FrontWindshield"\)'){
     MakeGlass(TEXT("RearWindow"),FVector(-85,0,64),FVector(0.025f,0.68f,0.27f),FRotator(0,0,0));
     MakeGlass(TEXT("LeftSideWindow"),FVector(-12,-83,63),FVector(0.46f,0.018f,0.26f),FRotator(0,0,0));
     MakeGlass(TEXT("RightSideWindow"),FVector(-12,83,63),FVector(0.46f,0.018f,0.26f),FRotator(0,0,0));
+    }
 '@
     $vehicleCpp=$vehicleCpp.Replace($needle,$glass)
 }
@@ -55,6 +56,7 @@ void AUndergroundVehiclePawn::ApplyBodyKitLevel(int32 Level)
         if(!Part) continue;
         const FString N=Part->GetName();
         const bool bKitPart=N.Contains(TEXT("Bumper"))||N.Contains(TEXT("SideSkirt"))||N.Contains(TEXT("Spoiler"));
+        if(bHasCC0BodyShell){Part->SetVisibility(bKitPart && Level>0,false);continue;}
         if(bKitPart) Part->SetVisibility(Level>0,true);
         FVector S=Part->GetRelativeScale3D();
         if(N.Contains(TEXT("Bumper"))) S.X=0.10f+0.025f*Level;
