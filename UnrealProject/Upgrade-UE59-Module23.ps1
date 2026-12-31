@@ -189,6 +189,7 @@ if($mode -notmatch 'SpawnActor<AUndergroundRaceTrack>' -or $mode -notmatch 'Spaw
 $controllerPath=Join-Path $root "Source/UndergroundGame/Private/UndergroundPlayerController.cpp"
 $controller=[System.IO.File]::ReadAllText($controllerPath)
 $controller=$controller.Replace('FVector(0,-1200,180), FRotator::ZeroRotator','FVector(0,-3400,180), FRotator(0,0,0)')
+$controller=$controller.Replace('FVector(0,-1550,180), FRotator::ZeroRotator','FVector(0,-3400,180), FRotator(0,0,0)')
 [System.IO.File]::WriteAllText($controllerPath,$controller,$utf8)
 $vehiclePath=Join-Path $root "Source/UndergroundGame/Private/UndergroundVehiclePawn.cpp"
 $vehicle=[System.IO.File]::ReadAllText($vehiclePath)
