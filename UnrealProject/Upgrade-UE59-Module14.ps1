@@ -107,7 +107,7 @@ if($cpp -notmatch 'AUndergroundVehiclePawn::RepairVehicle'){
     $cpp += $nl+'void AUndergroundVehiclePawn::RepairVehicle() { if (DamageSystem) DamageSystem->Repair(1000); }'+$nl+'float AUndergroundVehiclePawn::GetVehicleHealth() const { return DamageSystem ? DamageSystem->GetHealth() : 100.0f; }'+$nl
 }
 [System.IO.File]::WriteAllText($cppPath,$cpp,$utf8)
-if($cpp -notmatch "DamageSystem->GetEngineOutputMultiplier" -or $cpp -notmatch "DamageSystem->Repair") { throw "Vehicle damage component was not fully wired into the pawn" }
+if($cpp -notmatch "DamageSystem->GetEngineOutputMultiplier" -or $cpp -notmatch "DamageSystem->Repair") { throw "Vehicle damage component wiring failed. Power=$($cpp -match 'DamageSystem->GetEngineOutputMultiplier'); Repair=$($cpp -match 'DamageSystem->Repair')" }
 $inputPath=Join-Path $root "Config/DefaultInput.ini"
 $input=[System.IO.File]::ReadAllText($inputPath)
 if($input -notmatch 'ActionName="RepairCar"'){$input+=$nl+'+ActionMappings=(ActionName="RepairCar",Key=H)'}
