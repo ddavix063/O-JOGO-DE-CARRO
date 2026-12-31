@@ -22,6 +22,9 @@ jobs:
       - name: Install engine and transmission module
         shell: pwsh
         run: ./UnrealProject/Upgrade-UE59-Module2.ps1
+      - name: Install telemetry HUD module
+        shell: pwsh
+        run: ./UnrealProject/Upgrade-UE59-Module3.ps1
       - name: Validate project descriptor and source layout
         shell: pwsh
         run: |
@@ -47,8 +50,10 @@ jobs:
             if ($matches.Count -ne 1) { throw "Missing or duplicate source file: $file" }
           }
           $vehicle = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundVehiclePawn.cpp -Raw
-          if ($vehicle -notmatch "GetDriveForce") { throw "Engine component is not connected to vehicle drive force" }
-          Write-Host "UE 5.9 source scaffold and module 2 validation passed. This does not replace an Unreal Editor C++ build."
+          $hud = Get-Content ./UnrealProject/Source/UndergroundGame/Private/UndergroundHUD.cpp -Raw
+          if ($vehicle -notmatch "GetDriveForce" -or $vehicle -notmatch "GetEngineRPM") { throw "Vehicle engine/telemetry integration is incomplete" }
+          if ($hud -notmatch "GetCurrentGear" -or $hud -notmatch "RPMFill") { throw "Telemetry HUD is incomplete" }
+          Write-Host "UE 5.9 source scaffold and modules 2-3 validation passed. This does not replace an Unreal Editor C++ build."
       - name: Upload generated Unreal project
         uses: actions/upload-artifact@v4
         with:
