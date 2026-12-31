@@ -34,6 +34,7 @@ namespace Underground.EditorTools
             circuitSerialized.FindProperty("straightLength").floatValue = 155f;
             circuitSerialized.FindProperty("endRadius").floatValue = 48f;
             circuitSerialized.FindProperty("roadWidth").floatValue = 13f;
+            circuitSerialized.FindProperty("edgeLineMaterial").objectReferenceValue = paint;
             circuitSerialized.ApplyModifiedPropertiesWithoutUndo();
             circuit.Build();
             trackObject.GetComponent<MeshRenderer>().sharedMaterial = asphalt;
