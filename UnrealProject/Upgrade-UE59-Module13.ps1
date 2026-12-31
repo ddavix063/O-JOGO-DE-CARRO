@@ -127,7 +127,7 @@ if ($hud -notmatch 'UndergroundDeliveryMission.h') {
         const TCHAR* Stage=State==EUndergroundDeliveryState::WaitingForPickup?TEXT("PICKUP"):State==EUndergroundDeliveryState::CarryingPackage?TEXT("DROP-OFF"):TEXT("COMPLETED");
         const float Distance=FMath::Max(0.0f,It->GetDistanceToObjective())/100.0f;
         Canvas->SetDrawColor(FColor(255,195,65));
-        Canvas->DrawText(Font,FString::Printf(TEXT("DELIVERY  %s  |  %0.0f M"),Stage,Distance),42.0f,350.0f,0.34f,0.34f);
+        Canvas->DrawText(Font,FString::Printf(TEXT("DELIVERY  %s  |  %0.0f M"),Stage,Distance),42.0f,380.0f,0.34f,0.34f);
         break;
     }
 '@
