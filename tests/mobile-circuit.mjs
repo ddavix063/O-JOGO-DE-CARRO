@@ -25,7 +25,7 @@ try{
  page.on("requestfailed",r=>failures.push(r.url()+" "+(r.failure()?.errorText||"failed")));
  page.on("console",m=>{if(m.type()==="error")consoleErrors.push(m.text());});
  await page.goto("http://127.0.0.1:4173/",{waitUntil:"domcontentloaded",timeout:30000});
- await page.waitForFunction(()=>window.__UNDERGROUND_TEST__?.getState().worldReady===true,{timeout:30000});
+ await page.waitForFunction(()=>window.__UNDERGROUND_TEST__?.getState().worldReady===true,null,{timeout:30000});
  const ready=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState());
  if(ready.trackSamples!==420||ready.ai!==5||ready.roadWidth<15)throw new Error("Track or opponent setup invalid: "+JSON.stringify(ready));
  if(!ready.mobileControls)throw new Error("Touch controls are not visible on mobile viewport");
@@ -60,7 +60,7 @@ try{
  const desktop=await browser.newPage({viewport:{width:1280,height:720}});
  desktop.on("pageerror",e=>pageErrors.push("desktop: "+e.message));
  await desktop.goto("http://127.0.0.1:4173/",{waitUntil:"domcontentloaded"});
- await desktop.waitForFunction(()=>window.__UNDERGROUND_TEST__?.getState().worldReady===true,{timeout:30000});
+ await desktop.waitForFunction(()=>window.__UNDERGROUND_TEST__?.getState().worldReady===true,null,{timeout:30000});
  const desktopState=await desktop.evaluate(()=>window.__UNDERGROUND_TEST__.getState());
  if(desktopState.canvasWidth<1280||desktopState.canvasHeight<700)throw new Error("Desktop fallback layout failed");
  console.log(JSON.stringify({result:"PASS",mobile:{trackSamples:ready.trackSamples,ai:ready.ai,roadWidth:ready.roadWidth,mobileControls:ready.mobileControls,acceleration:after.player.speed,steeringDelta:steered.player.yaw-before.yaw,finish:finished.mode},desktop:{canvasWidth:desktopState.canvasWidth,canvasHeight:desktopState.canvasHeight},pageErrors,consoleErrors},null,2));
