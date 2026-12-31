@@ -451,7 +451,7 @@ Run Setup-UE59.ps1, then Upgrade-UE59-Module2.ps1 through Upgrade-UE59-Module26.
 
 ## Validation
 GitHub Actions validates project generation and source integration. It does not have Unreal Engine 5.9 installed, so it cannot compile the C++ project, run in-editor physics or package a Windows executable. The AI rivals use scripted track-following; a real editor playtest is still required.
-'@@
+'@
 
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 foreach ($entry in $files.GetEnumerator()) {
