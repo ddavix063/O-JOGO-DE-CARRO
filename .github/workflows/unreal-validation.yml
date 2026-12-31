@@ -167,7 +167,7 @@ jobs:
           if ($vehicle -notmatch "FrontWindshield" -or $vehicle -notmatch "RearWindow") { throw "Fallback glass geometry is missing" }
           if ($vehicle -notmatch "ApplyBodyKitLevel" -or $vehicle -notmatch "ApplyWheelPackageLevel") { throw "Player body kit/wheel methods are missing" }
           if ($vehicle -notmatch "BodyShell->SetStaticMesh" -or $vehicle -notmatch "SM_Carro") { throw "CC0 player car body shell is missing" }
-          if ($vehicle -notmatch "ApplySuspensionForces" -or $vehicle -notmatch "LineTraceSingleByChannel" -or $vehicle -notmatch "AddForceAtLocation" -or $vehicleHeader -notmatch "GetWheelContactCount" -or $hud -notmatch "WHEEL CONTACT") { throw "Four-wheel suspension physics/telemetry is incomplete" }
+          if ($vehicle -notmatch "ApplySuspensionForces" -or $vehicle -notmatch "LineTraceSingleByChannel" -or $vehicle -notmatch "AddForceAtLocation" -or $vehicle -notmatch "QuarterMass" -or $vehicle -notmatch "SetMassOverrideInKg" -or $vehicleHeader -notmatch "GetWheelContactCount" -or $hud -notmatch "WHEEL CONTACT") { throw "Four-wheel suspension physics/telemetry is incomplete" }
           if ($vehicle -notmatch "Part->SetVisibility\(bKitPart && Level>0" -or $vehicle -notmatch "Wheel->SetVisibility\(Level>0") { throw "Body kit/wheel package visual toggles are missing" }
           if ($custom -notmatch "PurchaseEngineUpgrade" -or $custom -notmatch "PurchaseTireUpgrade" -or $custom -notmatch "PurchaseBodyKit" -or $custom -notmatch "PurchaseWheelPackage") { throw "Garage customization purchases are incomplete" }
           if ($race -notmatch "RegisterCheckpoint" -or $race -notmatch "FinishRace" -or $checkpoint -notmatch "OnCheckpointOverlap") { throw "Circuit race and checkpoint flow are incomplete" }
