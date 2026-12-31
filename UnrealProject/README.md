@@ -34,12 +34,12 @@ The player car has an imported low-poly body, tinted windows, body-kit and wheel
 
 - Physics-driven player car with four-wheel raycast spring/damper suspension, wheel-contact telemetry and chase camera
 - Five-by-five city grid with CC0 Brazilian houses, shops, gas station, workshop, vegetation, asphalt tiles, intersections and sidewalks
-- Ambient traffic following block-based road loops
+- Diverse ambient traffic (cars, electric cars, taxis, ambulance, trucks, buses and service vehicles) following block-based road loops
 - Dynamic day/night lighting and police pursuit
 - Fuel consumption, low-fuel power reduction and paid refueling
 - Repeatable road-based delivery contracts with credits and XP
 - City street circuit with five checkpoints and career rewards
-- Separate asphalt race venue with barriers, pit apron, garage and five AI rivals
+- Separate asphalt race venue with barriers, pit apron, garage, five AI rivals and its own five-checkpoint race event
 - CC0 player-car body and rival-car meshes, tinted glass, headlights and tail lights
 - Three body-kit levels and three wheel packages
 - Five paid engine-swap profiles, engine and tire upgrades, paint controls and automatic transmission
@@ -55,7 +55,7 @@ From the repository root in PowerShell, run one command:
 powershell -ExecutionPolicy Bypass -File .\UnrealProject\Build-UNDERGROUND-Project.ps1
 ```
 
-The generator runs Setup and all 25 gameplay modules in order, downloads the CC0 source assets and prepares the Unreal project. Then:
+The generator runs Setup and all 26 gameplay modules in order, downloads the CC0 source assets and prepares the Unreal project. Then:
 
 1. Open `UnrealProject\UNDERGROUND.uproject` in Unreal Engine 5.9.
 2. On Windows, use Visual Studio 2022 with the C++ desktop workload and a Windows 10/11 SDK. Let Unreal Build Tool compile the project.
