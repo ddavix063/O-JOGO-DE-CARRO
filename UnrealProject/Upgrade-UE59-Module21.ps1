@@ -16,7 +16,7 @@ $cpp=$cpp.Replace('if (Customization) Customization->PurchaseTireUpgrade(2000);'
 $cpp=$cpp.Replace('if(Career && Career->TrySpendCredits(8000)) Engine->CycleEnginePreset();','if(IsNearWorkshop() && Career && Career->TrySpendCredits(8000)) Engine->CycleEnginePreset();')
 $cpp=$cpp.Replace('void AUndergroundVehiclePawn::RepairVehicle() { if (DamageSystem) DamageSystem->Repair(1000); }','void AUndergroundVehiclePawn::RepairVehicle() { if (DamageSystem && IsNearWorkshop()) DamageSystem->Repair(1000); }')
 if($cpp -notmatch 'bool AUndergroundVehiclePawn::IsNearWorkshop'){
-    $cpp += $nl+'bool AUndergroundVehiclePawn::IsNearWorkshop() const'+$nl+'{'+$nl+'    return FVector::Dist2D(GetActorLocation(),FVector(3600.0f,0.0f,0.0f))<=850.0f;'+$nl+'}'+$nl
+    $cpp += $nl+'bool AUndergroundVehiclePawn::IsNearWorkshop() const'+$nl+'{'+$nl+'    return FVector::Dist2D(GetActorLocation(),FVector(4800.0f,0.0f,0.0f))<=850.0f;'+$nl+'}'+$nl
 }
 [System.IO.File]::WriteAllText($cppPath,$cpp,$utf8)
 $hudPath=Join-Path $root "Source/UndergroundGame/Private/UndergroundHUD.cpp"
