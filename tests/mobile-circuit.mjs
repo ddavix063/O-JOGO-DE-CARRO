@@ -37,10 +37,14 @@ try{
  await page.screenshot({path:"artifacts/underground-mobile-racing.png"});
  const before=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState().player);
  await page.locator('[data-control="gas"]').dispatchEvent("pointerdown",{pointerId:7,pointerType:"touch",isPrimary:true,clientX:340,clientY:770,button:0,buttons:1});
+ await page.locator('[data-control="nitro"]').dispatchEvent("pointerdown",{pointerId:9,pointerType:"touch",isPrimary:true,clientX:285,clientY:770,button:0,buttons:1});
  await page.waitForTimeout(900);
+ await page.locator('[data-control="nitro"]').dispatchEvent("pointerup",{pointerId:9,pointerType:"touch",isPrimary:true,clientX:285,clientY:770,button:0,buttons:0});
  await page.locator('[data-control="gas"]').dispatchEvent("pointerup",{pointerId:7,pointerType:"touch",isPrimary:true,clientX:340,clientY:770,button:0,buttons:0});
  const after=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState());
  if(after.player.speed<5)throw new Error("Mobile gas control did not accelerate the car: "+JSON.stringify({before,after}));
+ if(after.nitro>=100)throw new Error("Mobile nitro button did not consume the boost meter: "+JSON.stringify(after));
+ const cameraBefore=after.cameraMode;await page.locator("#cameraBtn").click();const cameraAfter=await page.evaluate(()=>window.__UNDERGROUND_TEST__.getState().cameraMode);if(cameraAfter===cameraBefore)throw new Error("Mobile camera toggle did not change camera mode");
  await page.locator('[data-control="left"]').dispatchEvent("pointerdown",{pointerId:8,pointerType:"touch",isPrimary:true,clientX:50,clientY:770,button:0,buttons:1});
  await page.waitForTimeout(500);
  await page.locator('[data-control="left"]').dispatchEvent("pointerup",{pointerId:8,pointerType:"touch",isPrimary:true,clientX:50,clientY:770,button:0,buttons:0});
@@ -64,5 +68,5 @@ try{
  await desktop.waitForFunction(()=>window.__UNDERGROUND_TEST__?.getState().worldReady===true,null,{timeout:30000});
  const desktopState=await desktop.evaluate(()=>window.__UNDERGROUND_TEST__.getState());
  if(desktopState.canvasWidth<1280||desktopState.canvasHeight<700)throw new Error("Desktop fallback layout failed");
- console.log(JSON.stringify({result:"PASS",mobile:{trackSamples:ready.trackSamples,ai:ready.ai,roadWidth:ready.roadWidth,mobileControls:ready.mobileControls,acceleration:after.player.speed,steeringDelta:steered.player.yaw-before.yaw,finish:finished.mode},desktop:{canvasWidth:desktopState.canvasWidth,canvasHeight:desktopState.canvasHeight},pageErrors,consoleErrors},null,2));
+ console.log(JSON.stringify({result:"PASS",mobile:{trackSamples:ready.trackSamples,ai:ready.ai,roadWidth:ready.roadWidth,mobileControls:ready.mobileControls,acceleration:after.player.speed,nitroRemaining:after.nitro,cameraMode:cameraAfter,steeringDelta:steered.player.yaw-before.yaw,finish:finished.mode},desktop:{canvasWidth:desktopState.canvasWidth,canvasHeight:desktopState.canvasHeight},pageErrors,consoleErrors},null,2));
 }finally{if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));}
