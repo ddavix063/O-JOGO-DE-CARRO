@@ -8,7 +8,7 @@ namespace Underground.Racing
     {
         [SerializeField, Min(1)] private int totalLaps = 3;
         [SerializeField] private Text hudText;
-        [SerializeField] private Vehicle.VehicleController player;
+        [SerializeField] private Underground.Vehicle.VehicleController player;
         [SerializeField] private float currentLapSeconds;
         [SerializeField] private float bestLapSeconds;
         [SerializeField] private int completedLaps;
@@ -25,7 +25,7 @@ namespace Underground.Racing
             UpdateHud();
         }
 
-        public void PassGate(int gateIndex, Vehicle.VehicleController vehicle)
+        public void PassGate(int gateIndex, Underground.Vehicle.VehicleController vehicle)
         {
             if (raceFinished || vehicle == null || (player != null && vehicle != player)) return;
 
@@ -93,7 +93,7 @@ namespace Underground.Racing
 
         private void OnTriggerEnter(Collider other)
         {
-            var vehicle = other.GetComponentInParent<Vehicle.VehicleController>();
+            var vehicle = other.GetComponentInParent<Underground.Vehicle.VehicleController>();
             if (vehicle != null && race != null) race.PassGate(gateIndex, vehicle);
         }
     }
