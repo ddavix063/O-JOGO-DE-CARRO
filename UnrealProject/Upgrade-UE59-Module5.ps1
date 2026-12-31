@@ -88,15 +88,18 @@ void AUndergroundTrafficDirector::SpawnTraffic()
     const float E=CityExtent;
     for (int32 I=0; I<VehicleCount; ++I)
     {
-        const int32 Side=I%4;
-        const int32 StreetIndex=Random.RandRange(0,5);
-        const float StreetCenter=-6000.0f+StreetIndex*2400.0f;
+        const int32 StreetIndex=Random.RandRange(0,4);
+        const float StreetA=-6000.0f+StreetIndex*2400.0f;
+        const float StreetB=StreetA+2400.0f;
         const float LaneOffset=Random.FRandRange(300.0f,420.0f);
-        TArray<FVector> Route;
-        if (Side==0) Route={FVector(-E,StreetCenter+LaneOffset,95),FVector(E,StreetCenter+LaneOffset,95)};
-        else if (Side==1) Route={FVector(StreetCenter-LaneOffset,-E,95),FVector(StreetCenter-LaneOffset,E,95)};
-        else if (Side==2) Route={FVector(E,StreetCenter-LaneOffset,95),FVector(-E,StreetCenter-LaneOffset,95)};
-        else Route={FVector(StreetCenter+LaneOffset,E,95),FVector(StreetCenter+LaneOffset,-E,95)};
+        const float XMin=-6000.0f+LaneOffset;
+        const float XMax=6000.0f-LaneOffset;
+        TArray<FVector> Route={
+            FVector(XMin,StreetA+LaneOffset,95),
+            FVector(XMax,StreetA+LaneOffset,95),
+            FVector(XMax,StreetB-LaneOffset,95),
+            FVector(XMin,StreetB-LaneOffset,95)
+        };
         FActorSpawnParameters Params;
         Params.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
         AUndergroundTrafficVehicle* Car=GetWorld()->SpawnActor<AUndergroundTrafficVehicle>(AUndergroundTrafficVehicle::StaticClass(),Route[0],FRotator::ZeroRotator,Params);
