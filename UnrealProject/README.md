@@ -45,7 +45,7 @@ The player car uses a physics-driven chassis and chase camera. Garage progressio
 Run from the repository root in PowerShell:
 
 1. powershell -ExecutionPolicy Bypass -File .\UnrealProject\Setup-UE59.ps1
-2. Run Upgrade-UE59-Module2.ps1 through Upgrade-UE59-Module25.ps1 in numeric order using the same command pattern.
+2. Run Upgrade-UE59-Module2.ps1 through Upgrade-UE59-Module26.ps1 in numeric order using the same command pattern.
 3. Open UnrealProject\UNDERGROUND.uproject in Unreal Engine 5.9 and let Unreal Build Tool compile.
 4. Run UnrealProject\Import-CC0Assets.bat, or use Tools → Execute Python Script and select Import-CC0Assets.py. Restart the Editor after import so the city and traffic constructors can resolve the meshes.
 5. After a successful Editor compile and asset import, run UnrealProject\Package-UNDERGROUND-Win64.bat to cook and package the Windows Shipping build. The default output folder is UnrealProject\Builds\Windows. Set UE_5_9_ROOT if Unreal Engine 5.9 is installed outside the default Epic Games folder.
